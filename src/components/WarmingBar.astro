@@ -69,6 +69,12 @@ const gross = run;
 const fmt = (v: number) => (v > 0 ? '+' : '') + v.toFixed(2);
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 
+// The marker line matches the live counter's value at page-load time
+// (computed from the same anchor + rate, so line and counter agree).
+const ratePerSecond = (current.warmingRate.perDecadeC / 10) / SECONDS_PER_YEAR;
+const anchorMs = Date.parse(`${current.humanInducedWarming.anchorDate}T00:00:00Z`);
+const nowC = current.humanInducedWarming.valueC + ((Date.now() - anchorMs) / 1000) * ratePerSecond;
+
 const popoverData = Object.fromEntries(
   warmSegs.map((s) => [
     s.id,
@@ -139,7 +145,7 @@ const yTicks = [-0.5, 0, 0.5, 1.0, 1.5, 2.0];
     </text>
 
     {/* current warming marker + live counter under the bar */}
-    <line x1={attX - 26} y1={Y(current.humanInducedWarming.valueC)} x2={attX + attW + 8} y2={Y(current.humanInducedWarming.valueC)} stroke="var(--warm)" stroke-width="2" />
+    <line x1={attX - 26} y1={Y(nowC)} x2={attX + attW + 8} y2={Y(nowC)} stroke="var(--warm)" stroke-width="2" />
     <text
       class="svg-counter"
       data-counter

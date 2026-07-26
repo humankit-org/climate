@@ -11,24 +11,23 @@ interface Ring {
 }
 interface Props {
   rings: Ring[]; // outer ring first; inner ring (optional) second
-  altInner?: Ring; // alternate inner-ring dataset (morph toggle, e.g. population ↔ GDP)
+  altOuter?: Ring; // alternate outer-ring dataset (morph toggle, e.g. territorial ↔ consumption)
+  altInner?: Ring; // alternate inner-ring dataset
   centerValue: string;
   centerLabel: string;
   info: Record<string, string[]>; // hover info lines per segment label
-  altInfo?: Record<string, string[]>; // info when altInner is active
-  restSegments?: Segment[]; // enables "Rest of world" zoom view
-  restInfo?: Record<string, string[]>;
+  altInfo?: Record<string, string[]>; // info when the alternate ring is active
   alignZoom?: boolean; // clicking a segment aligns + zooms the rings
 }
 const {
-  rings, altInner, centerValue, centerLabel,
-  info, altInfo, restSegments, restInfo = {}, alignZoom = false,
+  rings, altOuter, altInner, centerValue, centerLabel,
+  info, altInfo, alignZoom = false,
 } = Astro.props;
 
 const C = 160;
 const ringGeom = [
-  { r: 108, sw: 44, fs: 11.5 },
-  { r: 58, sw: 40, fs: 10 },
+  { r: 108, sw: 44, fs: 11.5, labelThreshold: 0.028 },
+  { r: 58, sw: 40, fs: 10, labelThreshold: 0.055 },
 ];
 const GAP = 3; // px of circumference between segments
 
@@ -57,18 +56,20 @@ const labelPos = (r: number, startFrac: number, frac: number) => {
   return { x: C + r * Math.cos(theta), y: C + r * Math.sin(theta) };
 };
 
+// inner ring shows short names only (no %), to avoid crowding the center
+const INNER_SHORT: Record<string, string> = { 'Rest of world': 'Rest', 'European Union': 'EU' };
+
 const geom = rings.map((ring, i) => ringSegments(ring, ringGeom[i].r));
-const altGeom = altInner ? ringSegments(altInner, ringGeom[1].r) : null;
-const restGeom = restSegments ? ringSegments({ segments: restSegments }, ringGeom[0].r) : null;
+const morphIdx = altOuter ? 0 : altInner ? 1 : -1;
+const altGeom = altOuter ? ringSegments(altOuter, ringGeom[0].r) : altInner ? ringSegments(altInner, ringGeom[1].r) : null;
 
 const clientData = {
   alignZoom,
   info,
   altInfo: altInfo ?? null,
-  restInfo,
-  hasAlt: !!altGeom,
+  morphIdx,
   rings: geom.map((segs) => segs.map((s) => ({ label: s.label, frac: s.frac, startFrac: s.startFrac }))),
-  altInner: altGeom ? altGeom.map((s) => ({ label: s.label, frac: s.frac, startFrac: s.startFrac })) : null,
+  alt: altGeom ? altGeom.map((s) => ({ label: s.label, frac: s.frac, startFrac: s.startFrac })) : null,
 };
 ---
 <div class="donut" data-donut>
@@ -96,9 +97,9 @@ const clientData = {
     {/* on-arc labels (not rotated with the ring groups) */}
     {geom.map((segs, i) => (
       <g class="labels" data-labelring={i} pointer-events="none">
-        {segs.filter((s) => s.frac >= (i === 1 ? 0.055 : 0.028)).map((s) => {
+        {segs.filter((s) => s.frac >= ringGeom[i].labelThreshold).map((s) => {
           const p = labelPos(ringGeom[i].r, s.startFrac, s.frac);
-          const name = s.shortLabel ?? s.label;
+          const name = i === 1 ? (INNER_SHORT[s.label] ?? s.shortLabel ?? s.label) : (s.shortLabel ?? s.label);
           return (
             <text
               class="seg-label"
@@ -107,7 +108,7 @@ const clientData = {
               text-anchor="middle"
               font-size={ringGeom[i].fs}
             >
-              {s.frac >= 0.09 ? `${name} ${(s.frac * 100).toFixed(0)}%` : name}
+              {i === 0 && s.frac >= 0.09 ? `${name} ${(s.frac * 100).toFixed(0)}%` : name}
             </text>
           );
         })}
@@ -117,45 +118,9 @@ const clientData = {
     <text x={C} y={C + 15} text-anchor="middle" class="donut-center-label">{centerLabel}</text>
   </svg>
 
-  {restGeom && (
-    <svg class="zoomview" viewBox="0 0 320 320" role="img" aria-label="Rest of world breakdown">
-      <g class="ring" transform={`rotate(-90 ${C} ${C})`}>
-        {restGeom.map((s) => (
-          <circle
-            class="seg"
-            data-label={s.label}
-            cx={C} cy={C} r={ringGeom[0].r}
-            fill="none"
-            stroke={s.color}
-            stroke-width={ringGeom[0].sw}
-            stroke-dasharray={`${s.arc} ${s.circ - s.arc}`}
-            stroke-dashoffset={-s.start}
-            style={`--c:${s.color}`}
-            tabindex="0"
-          >
-            <title>{s.tooltip}</title>
-          </circle>
-        ))}
-      </g>
-      <g class="labels" data-labelring="0" pointer-events="none">
-        {restGeom.filter((s) => s.frac >= 0.028).map((s) => {
-          const p = labelPos(ringGeom[0].r, s.startFrac, s.frac);
-          const name = s.shortLabel ?? s.label;
-          return (
-            <text class="seg-label" data-label={s.label} x={p.x} y={p.y} text-anchor="middle" font-size={ringGeom[0].fs}>
-              {s.frac >= 0.09 ? `${name} ${(s.frac * 100).toFixed(0)}%` : name}
-            </text>
-          );
-        })}
-      </g>
-      <text x={C} y={C - 5} text-anchor="middle" class="donut-center-value">Rest of</text>
-      <text x={C} y={C + 15} text-anchor="middle" class="donut-center-label">world, breakdown</text>
-    </svg>
-  )}
-
   <button type="button" class="donut-back" hidden>← Back</button>
   <div class="donut-infobox" aria-live="polite"></div>
-  {(restGeom || alignZoom) && <p class="donut-hint">Hover for details · click a segment to zoom</p>}
+  {alignZoom && <p class="donut-hint">Hover for details · click a segment to zoom</p>}
   <div class="donut-data" hidden>{JSON.stringify(clientData)}</div>
 </div>
 
@@ -166,10 +131,31 @@ const clientData = {
     const back = donut.querySelector('.donut-back');
     const svg = donut.querySelector('svg.mainview');
     const C = 160;
+    const RADII = [108, 58];
+    const LABEL_THRESHOLDS = [0.028, 0.055];
     let mode = 'default'; // or 'alt'
     let alignedLabel = null;
 
-    const innerData = () => (mode === 'alt' && data.altInner ? data.altInner : data.rings[1]);
+    // Ring rotation via the unambiguous SVG transform attribute (degrees +
+    // user units), animated with a small rAF tween.
+    const setAngle = (g, deg) => g.setAttribute('transform', `rotate(${deg} 160 160)`);
+    const tween = (g, toDeg, dur = 550) => {
+      const from = g.__angle ?? -90;
+      cancelAnimationFrame(g.__raf);
+      if (Math.abs(from - toDeg) < 0.01) { setAngle(g, toDeg); g.__angle = toDeg; return; }
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+        setAngle(g, from + (toDeg - from) * e);
+        if (k < 1) g.__raf = requestAnimationFrame(step);
+        else g.__angle = toDeg;
+      };
+      g.__raf = requestAnimationFrame(step);
+    };
+
+    const ringData = (i) =>
+      i === data.morphIdx && mode === 'alt' && data.alt ? data.alt : data.rings[i];
     const infoData = () => (mode === 'alt' && data.altInfo ? data.altInfo : data.info);
 
     const showInfo = (label, source) => {
@@ -194,25 +180,20 @@ const clientData = {
 
     const reset = () => {
       alignedLabel = null;
-      donut.classList.remove('restview', 'aligned');
+      donut.classList.remove('aligned');
       svg.classList.remove('dimmed');
+      svg.style.transform = '';
       donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
-      donut.querySelectorAll('svg.mainview .ring').forEach((g) => {
-        g.style.transform = 'rotate(-90deg)';
-        g.style.transformOrigin = '160px 160px';
-      });
+      donut.querySelectorAll('svg.mainview .ring').forEach((g) => tween(g, -90));
       // restore label positions/opacities
       donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
         const ringIdx = Number(t.closest('.labels').dataset.labelring);
-        const segs = ringIdx === 0 ? data.rings[0] : innerData();
-        const seg = segs.find((s) => s.label === t.dataset.label);
+        const seg = ringData(ringIdx).find((s) => s.label === t.dataset.label);
         if (!seg) return;
-        const r = ringIdx === 0 ? 108 : 58;
         const theta = (seg.startFrac + seg.frac / 2) * 2 * Math.PI - Math.PI / 2;
-        t.setAttribute('x', C + r * Math.cos(theta));
-        t.setAttribute('y', C + r * Math.sin(theta));
-        t.setAttribute('font-size', ringIdx === 0 ? '11.5' : '10');
-        t.style.opacity = seg.frac >= 0.028 ? '1' : '0';
+        t.setAttribute('x', C + RADII[ringIdx] * Math.cos(theta));
+        t.setAttribute('y', C + RADII[ringIdx] * Math.sin(theta));
+        t.style.opacity = seg.frac >= LABEL_THRESHOLDS[ringIdx] ? '1' : '0';
       });
       back.hidden = true;
       hideInfo();
@@ -221,20 +202,23 @@ const clientData = {
 
     const align = (label) => {
       if (!data.alignZoom || data.rings.length < 2) return;
-      const outer = data.rings[0].find((s) => s.label === label);
-      const inner = innerData().find((s) => s.label === label);
+      const outer = ringData(0).find((s) => s.label === label);
+      const inner = ringData(1).find((s) => s.label === label);
       if (!outer || !inner) return;
 
       // Rotate both rings so the two arcs share a start angle and the larger
       // arc is centered pointing right (3 o'clock).
       const maxFrac = Math.max(outer.frac, inner.frac);
-      const A = -maxFrac * 180; // absolute start angle, degrees from 3 o'clock
+      const A = -maxFrac * 180;
       const rings = donut.querySelectorAll('svg.mainview .ring');
       const R = [A - outer.startFrac * 360, A - inner.startFrac * 360];
-      rings.forEach((g, i) => {
-        g.style.transformOrigin = '160px 160px';
-        g.style.transform = `rotate(${R[i]}deg)`;
-      });
+      rings.forEach((g, i) => tween(g, R[i]));
+
+      // Zoom level depends on arc size: less zoom for larger arcs so they
+      // stay in frame.
+      const scale = Math.min(1.45, Math.max(1.12, 1 + 0.5 * (1 - Math.sqrt(maxFrac))));
+      const tx = -(scale * 9).toFixed(1);
+      svg.style.transform = `translateX(${tx}%) scale(${scale})`;
 
       // Labels: hide all — the zoom panel carries the numbers
       donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
@@ -243,6 +227,7 @@ const clientData = {
 
       svg.classList.add('dimmed');
       donut.classList.add('aligned');
+      donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
       donut.querySelectorAll(`svg.mainview .seg[data-label="${CSS.escape(label)}"]`)
         .forEach((s) => s.classList.add('active'));
       back.hidden = false;
@@ -254,8 +239,7 @@ const clientData = {
     donut.addEventListener('mouseover', (e) => {
       const seg = e.target.closest?.('.seg');
       if (!seg) return;
-      const isRest = seg.closest('svg').classList.contains('zoomview');
-      showInfo(seg.dataset.label, isRest ? data.restInfo : infoData());
+      showInfo(seg.dataset.label, infoData());
     });
     donut.addEventListener('mouseout', (e) => {
       if (e.target.closest?.('.seg') && !alignedLabel) hideInfo();
@@ -265,15 +249,7 @@ const clientData = {
       const seg = e.target.closest?.('.seg');
       if (!seg) return;
       const label = seg.dataset.label;
-      const inMain = seg.closest('svg').classList.contains('mainview');
-      if (!inMain) return;
       if (alignedLabel === label) { reset(); return; } // click again to unzoom
-      if (label === 'Rest of world' && donut.querySelector('svg.zoomview')) {
-        donut.classList.add('restview');
-        back.hidden = false;
-        hideInfo();
-        return;
-      }
       align(label);
     });
     donut.addEventListener('keydown', (e) => {
@@ -288,34 +264,54 @@ const clientData = {
       reset();
     });
 
-    // ---- morph toggle for the alternate inner ring ----
+    // ---- morph toggle for the alternate ring dataset ----
+    // Animated with rAF (deterministic; avoids dash-transition paint bugs and
+    // mid-transition gaps from independent dasharray/dashoffset interpolation).
+    const tweenDash = (circle, toArc, toOff, dur = 550) => {
+      const fromArc = circle.__dash ?? parseFloat(circle.style.strokeDasharray || circle.getAttribute('stroke-dasharray'));
+      const fromOff = circle.__off ?? parseFloat(circle.style.strokeDashoffset || circle.getAttribute('stroke-dashoffset'));
+      cancelAnimationFrame(circle.__raf2);
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+        const a = fromArc + (toArc - fromArc) * e;
+        const o = fromOff + (toOff - fromOff) * e;
+        circle.style.strokeDasharray = `${a} ${circle.__circ - a}`;
+        circle.style.strokeDashoffset = `${o}`;
+        if (k < 1) circle.__raf2 = requestAnimationFrame(step);
+        else { circle.__dash = toArc; circle.__off = toOff; }
+      };
+      circle.__raf2 = requestAnimationFrame(step);
+    };
+
     donut.addEventListener('donut:set-mode', (e) => {
       const next = e.detail?.mode === 'alt' ? 'alt' : 'default';
-      if (next === mode || !data.altInner) return;
+      if (next === mode || data.morphIdx < 0) return;
       mode = next;
       if (alignedLabel) reset();
-      const ring = donut.querySelector('svg.mainview .ring[data-ring="1"]');
-      const circ = 2 * Math.PI * 58;
-      const segs = innerData();
+      const i = data.morphIdx;
+      const ring = donut.querySelector(`svg.mainview .ring[data-ring="${i}"]`);
+      const circ = 2 * Math.PI * RADII[i];
+      const segs = ringData(i);
       ring.querySelectorAll('.seg').forEach((circle) => {
         const seg = segs.find((s) => s.label === circle.dataset.label);
         if (!seg) return;
+        circle.__circ = circ;
         const arcPx = seg.frac * circ;
-        circle.style.transition = 'stroke-dasharray 0.6s, stroke-dashoffset 0.6s';
-        circle.style.strokeDasharray = `${Math.max(arcPx - (arcPx > 6 ? 3 : 0), 0.4)} ${circ - arcPx}`;
-        circle.style.strokeDashoffset = `${-seg.startFrac * circ}`;
+        tweenDash(circle, Math.max(arcPx - (arcPx > 6 ? 3 : 0), 0.4), -seg.startFrac * circ);
       });
-      // reposition inner labels and refresh their percentages
+      // reposition that ring's labels and refresh their percentages
       donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
-        if (Number(t.closest('.labels').dataset.labelring) !== 1) return;
+        if (Number(t.closest('.labels').dataset.labelring) !== i) return;
         const seg = segs.find((s) => s.label === t.dataset.label);
         if (!seg) return;
         const theta = (seg.startFrac + seg.frac / 2) * 2 * Math.PI - Math.PI / 2;
-        t.setAttribute('x', C + 58 * Math.cos(theta));
-        t.setAttribute('y', C + 58 * Math.sin(theta));
+        t.setAttribute('x', C + RADII[i] * Math.cos(theta));
+        t.setAttribute('y', C + RADII[i] * Math.sin(theta));
         const base = t.textContent.trim().replace(/\s+[\d.]+%\s*$/, '');
         t.textContent = seg.frac >= 0.09 ? `${base} ${(seg.frac * 100).toFixed(0)}%` : base;
-        t.style.opacity = seg.frac >= 0.055 ? '1' : '0';
+        t.style.opacity = seg.frac >= LABEL_THRESHOLDS[i] ? '1' : '0';
       });
     });
   });

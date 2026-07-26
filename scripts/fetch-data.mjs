@@ -199,10 +199,27 @@ console.log(`  latest World year: ${year}`);
 
 const countries = [...latest.values()].filter((r) => r.co2 != null && r.population != null);
 
+// EU-27 member states (ISO codes), bundled as one segment in the by-country chart.
+const EU27 = new Set([
+  'AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU',
+  'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT',
+  'ROU', 'SVK', 'SVN', 'ESP', 'SWE',
+]);
+
 // — by country (territorial fossil CO2) + population ring —
 {
-  const rows = [...countries].sort((a, b) => b.co2 - a.co2);
   const total = world.co2;
+  const euMembers = countries.filter((r) => EU27.has(r.iso_code));
+  const nonEu = countries.filter((r) => !EU27.has(r.iso_code));
+  const sum = (rows, k) => rows.reduce((s, r) => s + (r[k] ?? 0), 0);
+  const eu = {
+    country: 'European Union',
+    iso_code: 'EUU',
+    co2: sum(euMembers, 'co2'),
+    population: sum(euMembers, 'population'),
+    cumulative_co2_including_luc: sum(euMembers, 'cumulative_co2_including_luc'),
+  };
+  const rows = [...nonEu, eu].sort((a, b) => b.co2 - a.co2);
   // International aviation & shipping bunkers are part of the GCP world total
   // but are not attributed to any country in this dataset — fold them into
   // "Rest of world" so ring segments sum to the world total.
@@ -213,13 +230,14 @@ const countries = [...latest.values()].filter((r) => r.co2 != null && r.populati
   const restPop = rest.reduce((s, r) => s + (r.population ?? 0), 0);
   await writeData('emissions-by-country.json', {
     title: 'CO2 emissions by country',
-    metric: 'Territorial fossil CO2 emissions vs share of world population',
+    metric: 'Territorial fossil CO2 emissions vs share of world population. EU-27 bundled as one segment.',
     unit: 'share of global total',
     referenceYear: year,
     worldTotalMt: Math.round(total),
     worldPopulation: world.population,
     notes: [
       `The GCP world total includes international aviation & shipping (~${Math.round(unattributed)} Mt, ${(unattributed / total * 100).toFixed(1)}%) which is not attributed to any country; it is counted under "Rest of world".`,
+      '"European Union" is the sum of the 27 member states.',
     ],
     items: [
       ...top.map((r) => ({
@@ -243,13 +261,22 @@ const countries = [...latest.values()].filter((r) => r.co2 != null && r.populati
         cumulativeShare: null,
       },
     ],
-    // Full remainder list powers the "Rest of world" zoom view.
+    // Full remainder list powers the "Rest of world" zoom panel (EU members excluded).
     restItems: rest.map((r) => ({
       label: r.country,
       emissionsShare: r.co2 / total,
       populationShare: r.population / world.population,
       perCapitaT: Math.round((r.co2 * 1e6 / r.population) * 100) / 100,
     })),
+    // EU-27 member breakdown powers the EU zoom panel.
+    euItems: euMembers
+      .sort((a, b) => b.co2 - a.co2)
+      .map((r) => ({
+        label: r.country,
+        emissionsShare: r.co2 / total,
+        populationShare: r.population / world.population,
+        perCapitaT: Math.round((r.co2 * 1e6 / r.population) * 100) / 100,
+      })),
     sources: [owidSource],
   });
 }
@@ -348,6 +375,11 @@ const countries = [...latest.values()].filter((r) => r.co2 != null && r.populati
     unit: 'share of global total',
     referenceYear: Math.max(...rows.map((r) => r.year)),
     items: top.map((r) => ({ label: r.country, share: r.consumption_co2 / total })),
+    // Full per-country list (for building consumption shares of any segment,
+    // including an EU-27 aggregate).
+    allItems: rows
+      .sort((a, b) => b.consumption_co2 - a.consumption_co2)
+      .map((r) => ({ label: r.country, iso: r.iso_code, share: r.consumption_co2 / total })),
     sources: [owidSource],
   });
 }

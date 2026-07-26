@@ -6,7 +6,6 @@ import LiveCounter from '../components/LiveCounter.astro';
 import SourceNote from '../components/SourceNote.astro';
 
 import byCountry from '../../data/emissions-by-country.json';
-import vsGdp from '../../data/emissions-vs-gdp.json';
 import cumulative from '../../data/cumulative-by-country.json';
 import consumption from '../../data/consumption-by-country.json';
 import byFuel from '../../data/emissions-by-fuel.json';
@@ -27,22 +26,19 @@ const LABEL_COLORS: Record<string, string> = {
   China: '#f47067', 'United States': '#6cb6ff', India: '#eac54f', Russia: '#b083f0',
   Japan: '#76e3ea', Germany: '#57ab5a', Brazil: '#39c5cf', Indonesia: '#ff9d5c',
   Iran: '#f778ba', 'Saudi Arabia': '#d2a8ff', Canada: '#8ddb8c', 'United Kingdom': '#ffdba7',
-  'Rest of world': '#636e7b',
+  'European Union': '#4cc2ff', 'Rest of world': '#636e7b',
   Coal: '#9aa7b4', Oil: '#e3b341', Gas: '#6cb6ff', Cement: '#c9d1d9', Flaring: '#ff9d5c',
   'Other industry': '#b083f0', 'Land-use change': '#57ab5a',
 };
 const PALETTE = ['#6cb6ff', '#f47067', '#eac54f', '#57ab5a', '#b083f0', '#ff9d5c', '#76e3ea', '#f778ba', '#d2a8ff', '#39c5cf', '#8ddb8c'];
 const colorFor = (label: string, i: number) => LABEL_COLORS[label] ?? PALETTE[i % PALETTE.length];
 
-// shorter names for on-arc labels
 const SHORT_LABELS: Record<string, string> = {
   'Manufacturing and construction': 'Manufacturing',
   'Land-use change and forestry': 'Land use',
   'Other fuel combustion': 'Other combustion',
   'Aviation and shipping': 'Aviation/shipping',
-  'Carbon dioxide — fossil fuels & industry': 'CO2 fossil',
-  'Carbon dioxide — land-use change': 'CO2 land use',
-  'Fluorinated gases (residual estimate)': 'F-gases',
+  'European Union': 'EU',
 };
 
 const singleRing = (items: any[], shareKey: string, tip: (it: any) => string) => [
@@ -54,6 +50,36 @@ const singleRing = (items: any[], shareKey: string, tip: (it: any) => string) =>
 const legendOf = (items: any[], values: (it: any) => string[]) =>
   items.map((it, i) => ({ label: it.label, color: colorFor(it.label, i), values: values(it) }));
 
+// ---- EU + consumption helpers ----
+const EU27 = new Set([
+  'AUT','BEL','BGR','HRV','CYP','CZE','DNK','EST','FIN','FRA','DEU','GRC','HUN',
+  'IRL','ITA','LVA','LTU','LUX','MLT','NLD','POL','PRT','ROU','SVK','SVN','ESP','SWE',
+]);
+const consByLabel = Object.fromEntries(consumption.allItems.map((c: any) => [c.label, c.share]));
+const euConsumption = consumption.allItems
+  .filter((c: any) => EU27.has(c.iso))
+  .reduce((s: number, c: any) => s + c.share, 0);
+
+// consumption share for each territorial segment label
+const consumptionShareOf = (it: any): number | null => {
+  if (it.iso === 'EUU') return euConsumption;
+  if (it.iso) return consByLabel[it.label] ?? null;
+  return null; // Rest of world computed below
+};
+const namedConsTotal = byCountry.items
+  .map((it: any) => consumptionShareOf(it))
+  .filter((v): v is number => v != null)
+  .reduce((s: number, v: number) => s + v, 0);
+const restConsShare = 1 - namedConsTotal;
+
+const outerAltSegments = byCountry.items.map((it: any, i: number) => {
+  const share = it.iso ? consumptionShareOf(it)! : restConsShare;
+  return {
+    label: it.label, value: share, color: colorFor(it.label, i),
+    tooltip: `${it.label} — ${pct(share)} of consumption-based CO2 (${consumption.referenceYear})`,
+  };
+});
+
 // ---- hover info boxes ----
 const countryInfo = Object.fromEntries(
   byCountry.items.map((it: any) => {
@@ -64,10 +90,12 @@ const countryInfo = Object.fromEntries(
     return [it.label, lines];
   })
 );
-const gdpInfo = Object.fromEntries(
-  vsGdp.items.map((it: any) => {
-    const lines = [`Emissions: ${pct(it.emissionsShare)}`, `Share of world GDP (PPP): ${pct(it.gdpShare)}`];
-    if (it.gdpShare > 0) lines.push(`Emissions ÷ GDP: ${(it.emissionsShare / it.gdpShare).toFixed(2)}×`);
+const consumptionInfo = Object.fromEntries(
+  byCountry.items.map((it: any) => {
+    const share = it.iso ? consumptionShareOf(it)! : restConsShare;
+    const lines = [`Trade-adjusted emissions: ${pct(share)}`, `Population: ${pct(it.populationShare)}`];
+    if (it.populationShare > 0) lines.push(`Emissions ÷ population: ${(share / it.populationShare).toFixed(1)}×`);
+    lines.push(`Territorial share: ${pct(it.emissionsShare)}`);
     return [it.label, lines];
   })
 );
@@ -76,83 +104,49 @@ const amountInfo = (items: any[], amountKey: string, unit: string) =>
 const shareOnlyInfo = (items: any[], what: string) =>
   Object.fromEntries(items.map((it: any) => [it.label, [`${what}: ${pct(it.share)}`]]));
 
-// ---- "Rest of world" zoom (segments normalized to fill the ring) ----
-const REST_N = 14;
-const restTop = byCountry.restItems.slice(0, REST_N);
-const restOther = byCountry.restItems.slice(REST_N);
-const otherShare = restOther.reduce((s: number, r: any) => s + r.emissionsShare, 0);
-const otherPop = restOther.reduce((s: number, r: any) => s + r.populationShare, 0);
-const restTotal = byCountry.restItems.reduce((s: number, r: any) => s + r.emissionsShare, 0);
-const restSegments = [
-  ...restTop.map((it: any, i: number) => ({
-    label: it.label, value: it.emissionsShare / restTotal, color: colorFor(it.label, i + 3),
-    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2`,
-  })),
-  { label: `Other (${restOther.length})`, value: otherShare / restTotal, color: '#4a5468', tooltip: `${restOther.length} countries — ${pct(otherShare)} of world fossil CO2` },
-];
-const restInfo = Object.fromEntries([
-  ...restTop.map((it: any) => [it.label, [
-    `Emissions: ${pct(it.emissionsShare)}`, `Population: ${pct(it.populationShare)}`,
-    `Emissions ÷ population: ${(it.emissionsShare / it.populationShare).toFixed(1)}×`, `Per person: ${it.perCapitaT} t CO2`,
-  ]]),
-  [`Other (${restOther.length} countries)`, [`Emissions: ${pct(otherShare)}`, `Population: ${pct(otherPop)}`]],
-]);
-
-// ---- ranked lists for the country slide ----
+// ---- ranked lists (territorial + consumption modes) ----
 const namedCountries = byCountry.items.filter((i: any) => i.iso);
-const allPop = [...namedCountries, ...byCountry.restItems];
-const popTopEmitters = namedCountries.slice(0, 5).map((it: any) => ({
-  label: it.label,
-  val: `${(it.emissionsShare / it.populationShare).toFixed(1)}×`,
-  sub: `${pct(it.emissionsShare)} / ${pct(it.populationShare)}`,
-}));
-const popTopRatios = allPop
-  .filter((c: any) => c.emissionsShare >= 0.004)
-  .sort((a: any, b: any) => b.emissionsShare / b.populationShare - a.emissionsShare / a.populationShare)
-  .slice(0, 5)
-  .map((it: any) => ({
-    label: it.label,
-    val: `${(it.emissionsShare / it.populationShare).toFixed(1)}×`,
-    sub: `${pct(it.emissionsShare)} / ${pct(it.populationShare)}`,
-  }));
-const namedGdp = vsGdp.items.filter((i: any) => i.iso);
-const allGdp = [...namedGdp, ...vsGdp.restItems];
-const gdpTopEmitters = namedGdp.slice(0, 5).map((it: any) => ({
-  label: it.label,
-  val: `${(it.emissionsShare / it.gdpShare).toFixed(2)}×`,
-  sub: `${pct(it.emissionsShare)} / ${pct(it.gdpShare)}`,
-}));
-const gdpTopRatios = allGdp
-  .filter((c: any) => c.emissionsShare >= 0.004)
-  .sort((a: any, b: any) => b.emissionsShare / b.gdpShare - a.emissionsShare / a.gdpShare)
-  .slice(0, 5)
-  .map((it: any) => ({
-    label: it.label,
-    val: `${(it.emissionsShare / it.gdpShare).toFixed(2)}×`,
-    sub: `${pct(it.emissionsShare)} / ${pct(it.gdpShare)}`,
-  }));
+const rankLists = (shareOf: (it: any) => number) => {
+  const topEmitters = [...namedCountries]
+    .sort((a: any, b: any) => shareOf(b) - shareOf(a))
+    .slice(0, 5)
+    .map((it: any) => ({
+      label: it.label,
+      val: `${(shareOf(it) / it.populationShare).toFixed(1)}×`,
+      sub: `${pct(shareOf(it))} / ${pct(it.populationShare)}`,
+    }));
+  const pool = [...namedCountries, ...byCountry.restItems];
+  const topRatios = pool
+    .filter((c: any) => shareOf(c) >= 0.004)
+    .sort((a: any, b: any) => shareOf(b) / b.populationShare - shareOf(a) / a.populationShare)
+    .slice(0, 5)
+    .map((it: any) => ({
+      label: it.label,
+      val: `${(shareOf(it) / it.populationShare).toFixed(1)}×`,
+      sub: `${pct(shareOf(it))} / ${pct(it.populationShare)}`,
+    }));
+  return { topEmitters, topRatios };
+};
+const popLists = rankLists((it: any) => it.emissionsShare);
+const consLists = rankLists((it: any) => (it.iso === 'EUU' ? euConsumption : it.iso ? consumptionShareOf(it)! : it.emissionsShare));
 
-// ---- per-country zoom panels (info + import/export bars) ----
-const consumptionByLabel = Object.fromEntries(consumption.items.map((c: any) => [c.label, c.share]));
-const zoomCountries = namedCountries.map((it: any) => {
-  const consumed = consumptionByLabel[it.label];
-  return {
-    label: it.label,
-    info: countryInfo[it.label],
-    produced: it.emissionsShare,
-    producedYear: byCountry.referenceYear,
-    consumed: consumed ?? null,
-    consumedYear: consumption.referenceYear,
-  };
-});
+// ---- per-country zoom panels (EU gets its own breakdown panel instead) ----
+const zoomCountries = namedCountries.filter((it: any) => it.iso !== 'EUU').map((it: any) => ({
+  label: it.label,
+  info: countryInfo[it.label],
+  produced: it.emissionsShare,
+  producedYear: byCountry.referenceYear,
+  consumed: it.iso === 'EUU' ? euConsumption : consumptionShareOf(it),
+  consumedYear: consumption.referenceYear,
+}));
+const restZoomItems = byCountry.restItems.slice(0, 20);
+const euZoomItems = byCountry.euItems;
+const pctSmall = (v: number) => (v > 0 && v < 0.0005 ? '<0.1%' : pct(v));
 
 // ---- counters ----
 const YEAR_NOW = new Date().getUTCFullYear();
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
-const emitted = {
-  iso: `${YEAR_NOW}-01-01T00:00:00Z`,
-  rate: emissionsRate.tonnesPerSecond,
-};
+const emitted = { iso: `${YEAR_NOW}-01-01T00:00:00Z`, rate: emissionsRate.tonnesPerSecond };
 const latestYear = tempSeries.series.at(-1)!;
 ---
 
@@ -174,58 +168,53 @@ const latestYear = tempSeries.series.at(-1)!;
             <DonutChart
               rings={[
                 { segments: byCountry.items.map((it, i) => ({
-                    label: it.label, value: it.emissionsShare, color: colorFor(it.label, i),
-                    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2`,
+                    label: it.label, shortLabel: SHORT_LABELS[it.label], value: it.emissionsShare, color: colorFor(it.label, i),
+                    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2 (territorial, ${byCountry.referenceYear})`,
                   })) },
                 { segments: byCountry.items.map((it, i) => ({
                     label: it.label, value: it.populationShare, color: colorFor(it.label, i),
                     tooltip: `${it.label} — ${pct(it.populationShare)} of world population`,
                   })) },
               ]}
-              altInner={{ segments: vsGdp.items.map((it, i) => ({
-                label: it.label, value: it.gdpShare, color: colorFor(it.label, i),
-                tooltip: `${it.label} — ${pct(it.gdpShare)} of world GDP (PPP)`,
-              })) }}
+              altOuter={{ segments: outerAltSegments }}
               centerValue={gt(byCountry.worldTotalMt)}
               centerLabel={`fossil CO2 · ${byCountry.referenceYear}`}
               info={countryInfo}
-              altInfo={gdpInfo}
-              restSegments={restSegments}
-              restInfo={restInfo}
+              altInfo={consumptionInfo}
               alignZoom
             />
           </div>
           <aside class="slide-info">
             <h2>CO2 emissions by country</h2>
-            <p class="sub">Outer ring: share of world fossil CO2. Inner ring: population or GDP (PPP, {vsGdp.referenceYear}). Hover a segment for details; click to zoom.</p>
-            <div class="mode-toggle" role="group" aria-label="Inner ring">
-              <button type="button" class="active" data-mode="pop">vs population</button>
-              <button type="button" data-mode="gdp">vs GDP</button>
+            <p class="sub">Outer ring: share of world fossil CO2 — territorial or trade-adjusted. Inner ring: share of world population. EU-27 is bundled; click it for its members.</p>
+            <div class="mode-toggle" role="group" aria-label="Outer ring">
+              <button type="button" class="active" data-mode="pop">territorial ({byCountry.referenceYear})</button>
+              <button type="button" data-mode="gdp">trade-adjusted ({consumption.referenceYear})</button>
             </div>
             <div data-panel="pop">
               <h4 class="rank-heading">Largest emitters — emissions ÷ population</h4>
               <ul class="ranklist">
-                {popTopEmitters.map((r) => (
+                {popLists.topEmitters.map((r) => (
                   <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
                 ))}
               </ul>
               <h4 class="rank-heading">Highest ratios (emitters ≥ 0.4% of world CO2)</h4>
               <ul class="ranklist">
-                {popTopRatios.map((r) => (
+                {popLists.topRatios.map((r) => (
                   <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
                 ))}
               </ul>
             </div>
             <div data-panel="gdp" hidden>
-              <h4 class="rank-heading">Largest emitters — emissions ÷ GDP</h4>
+              <h4 class="rank-heading">Largest emitters (trade-adjusted) — emissions ÷ population</h4>
               <ul class="ranklist">
-                {gdpTopEmitters.map((r) => (
+                {consLists.topEmitters.map((r) => (
                   <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
                 ))}
               </ul>
               <h4 class="rank-heading">Highest ratios (emitters ≥ 0.4% of world CO2)</h4>
               <ul class="ranklist">
-                {gdpTopRatios.map((r) => (
+                {consLists.topRatios.map((r) => (
                   <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
                 ))}
               </ul>
@@ -256,17 +245,42 @@ const latestYear = tempSeries.series.at(-1)!;
                     </div>
                     <p class="ie-cap">
                       {zc.consumed > zc.produced
-                        ? 'Consumed > produced: part of this country\'s consumption emissions are produced abroad (net importer of emissions via trade).'
-                        : 'Produced > consumed: part of this country\'s production emissions make goods consumed abroad (net exporter of emissions via trade).'}
+                        ? 'Consumed > produced: part of consumption emissions are produced abroad (net importer of emissions via trade).'
+                        : 'Produced > consumed: part of production emissions make goods consumed abroad (net exporter of emissions via trade).'}
                     </p>
                   </>
                 ) : (
-                  <p class="ie-cap">No trade-adjusted value in the dataset for this country (only the largest consumers are listed).</p>
+                  <p class="ie-cap">No trade-adjusted value in the dataset for this country.</p>
                 )}
               </div>
               <SourceNote short="Our World in Data (CC-BY 4.0)" />
             </div>
           ))}
+          <div class="zoom-panel" data-country="European Union" hidden>
+            <h3>European Union — 27 member states</h3>
+            <ul class="ranklist">
+              {euZoomItems.map((it: any) => (
+                <li>
+                  <span class="rk-name">{it.label}</span>
+                  <span class="rk-val"><b>{pctSmall(it.emissionsShare)}</b> · {pctSmall(it.populationShare)} pop · {it.perCapitaT} t/p</span>
+                </li>
+              ))}
+            </ul>
+            <SourceNote short="Our World in Data (CC-BY 4.0)" />
+          </div>
+          <div class="zoom-panel" data-country="Rest of world" hidden>
+            <h3>Rest of world — largest emitters</h3>
+            <ul class="ranklist">
+              {restZoomItems.map((it: any) => (
+                <li>
+                  <span class="rk-name">{it.label}</span>
+                  <span class="rk-val"><b>{pctSmall(it.emissionsShare)}</b> · {pctSmall(it.populationShare)} pop · {it.perCapitaT} t/p</span>
+                </li>
+              ))}
+            </ul>
+            <p class="ie-cap">"Rest of world" also includes international aviation &amp; shipping (~3.1%), not attributed to any country.</p>
+            <SourceNote short="Our World in Data (CC-BY 4.0)" />
+          </div>
           <div class="corner-counter" title={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/yr (≈${fmtInt(emissionsRate.tonnesPerSecond)} t/s). Not a live sensor.`}>
             Emitted {YEAR_NOW}: <span data-counter data-anchor="0" data-anchor-iso={emitted.iso} data-rate={emitted.rate} data-decimals="0">0</span> t CO2 · est.
           </div>
@@ -293,65 +307,36 @@ const latestYear = tempSeries.series.at(-1)!;
           </aside>
         </section>
 
-        <section class="slide" id="slide-fuel">
+        <section class="slide slide--sources" id="slide-sources">
           <div class="slide-chart">
-            <DonutChart
-              rings={singleRing(byFuel.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.emissionsMt)} Mt)`)}
-              centerValue={gt(byFuel.worldTotalMt)}
-              centerLabel={`CO2 · ${byFuel.referenceYear}`}
-              info={amountInfo(byFuel.items, 'emissionsMt', 'Mt CO2')}
-            />
+            <div class="bargroups">
+              <div class="bargroup">
+                <h3>CO2 by source · {byFuel.referenceYear}</h3>
+                {byFuel.items.map((it, i) => (
+                  <div class="bg-row" title={`${it.label} — ${pct(it.share)} (${fmtInt(it.emissionsMt)} Mt)`}>
+                    <span class="bg-label">{it.label}</span>
+                    <span class="bg-bar"><span style={`width:${(it.share / byFuel.items[0].share) * 100}%;background:${colorFor(it.label, i)}`}></span></span>
+                    <span class="bg-val">{pct(it.share)}</span>
+                  </div>
+                ))}
+                <p class="bg-total">{gt(byFuel.worldTotalMt)} CO2 total</p>
+              </div>
+              <div class="bargroup">
+                <h3>Greenhouse gases · {byGas.referenceYear}</h3>
+                {byGas.items.map((it, i) => (
+                  <div class="bg-row" title={`${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`}>
+                    <span class="bg-label">{SHORT_LABELS[it.label] ?? it.label}</span>
+                    <span class="bg-bar"><span style={`width:${(it.share / byGas.items[0].share) * 100}%;background:${colorFor(it.label, i + 5)}`}></span></span>
+                    <span class="bg-val">{pct(it.share)}</span>
+                  </div>
+                ))}
+                <p class="bg-total">{gt(byGas.worldTotalMtCO2e)} CO2e total</p>
+              </div>
+            </div>
           </div>
           <aside class="slide-info">
-            <h2>{byFuel.title}</h2>
-            <p class="sub">{byFuel.metric}</p>
-            <ul class="legend">
-              {legendOf(byFuel.items, (it: any) => [pct(it.share), `${fmtInt(it.emissionsMt)} Mt`]).map((row) => (
-                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> · {row.values[1]}</span></li>
-              ))}
-            </ul>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </aside>
-        </section>
-
-        <section class="slide" id="slide-gas">
-          <div class="slide-chart">
-            <DonutChart
-              rings={singleRing(byGas.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`)}
-              centerValue={gt(byGas.worldTotalMtCO2e)}
-              centerLabel={`CO2-equivalents · ${byGas.referenceYear}`}
-              info={amountInfo(byGas.items, 'valueMtCO2e', 'MtCO2e')}
-            />
-          </div>
-          <aside class="slide-info">
-            <h2>{byGas.title}</h2>
-            <p class="sub">{byGas.metric}</p>
-            <ul class="legend">
-              {legendOf(byGas.items, (it: any) => [pct(it.share), `${fmtInt(it.valueMtCO2e)} Mt`]).map((row) => (
-                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> · {row.values[1]}</span></li>
-              ))}
-            </ul>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </aside>
-        </section>
-
-        <section class="slide" id="slide-consumption">
-          <div class="slide-chart">
-            <DonutChart
-              rings={singleRing(consumption.items, 'share', (it) => `${it.label} — ${pct(it.share)} of consumption-based CO2`)}
-              centerValue={String(consumption.referenceYear)}
-              centerLabel="consumption-based CO2"
-              info={shareOnlyInfo(consumption.items, 'Share')}
-            />
-          </div>
-          <aside class="slide-info">
-            <h2>{consumption.title}</h2>
-            <p class="sub">{consumption.metric}</p>
-            <ul class="legend">
-              {legendOf(consumption.items, (it: any) => [pct(it.share)]).map((row) => (
-                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em></span></li>
-              ))}
-            </ul>
+            <h2>By source and by gas</h2>
+            <p class="sub">Left: global CO2 by fuel/source. Right: all greenhouse gases in CO2-equivalents. F-gases are a residual estimate.</p>
             <SourceNote short="Our World in Data (CC-BY 4.0)" />
           </aside>
         </section>
@@ -362,7 +347,7 @@ const latestYear = tempSeries.series.at(-1)!;
     {/* ============================ TAB: TEMPERATURE ============================ */}
     <div class="tab-row" data-name="temperature" data-label="Temperature">
       <div class="slides-h">
-        <section class="slide" id="slide-temperature">
+        <section class="slide slide--center" id="slide-temperature">
           <div class="slide-chart">
             <WarmingBar data={attribution} current={warmingCurrent} series={tempSeries.series} />
           </div>
@@ -475,7 +460,7 @@ const latestYear = tempSeries.series.at(-1)!;
   </div>
 
   <script>
-    // ---------- emulated live counters ----------
+    // ---------- emulated live counters (throttled to 8 fps) ----------
     const counterEls = [...document.querySelectorAll('[data-counter]')];
     if (counterEls.length) {
       const items = counterEls.map((el) => ({
@@ -491,9 +476,9 @@ const latestYear = tempSeries.series.at(-1)!;
         items.forEach((c) => {
           c.el.textContent = fmt(c.anchor + ((now - c.t0) / 1000) * c.rate, c.dec);
         });
-        requestAnimationFrame(tick);
       };
       tick();
+      setInterval(tick, 120);
     }
 
     // ---------- minimap + arrows ----------
@@ -584,16 +569,16 @@ const latestYear = tempSeries.series.at(-1)!;
       });
     });
 
-    // ---------- population / GDP toggle ----------
+    // ---------- territorial / trade-adjusted toggle ----------
     document.querySelectorAll('.mode-toggle button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slide = btn.closest('.slide');
         const donut = slide.querySelector('[data-donut]');
-        const isGdp = btn.dataset.mode === 'gdp';
-        donut.dispatchEvent(new CustomEvent('donut:set-mode', { detail: { mode: isGdp ? 'alt' : 'default' } }));
+        const isAlt = btn.dataset.mode === 'gdp';
+        donut.dispatchEvent(new CustomEvent('donut:set-mode', { detail: { mode: isAlt ? 'alt' : 'default' } }));
         slide.querySelectorAll('.mode-toggle button').forEach((b) => b.classList.toggle('active', b === btn));
-        slide.querySelector('[data-panel="pop"]').hidden = isGdp;
-        slide.querySelector('[data-panel="gdp"]').hidden = !isGdp;
+        slide.querySelector('[data-panel="pop"]').hidden = isAlt;
+        slide.querySelector('[data-panel="gdp"]').hidden = !isAlt;
       });
     });
   </script>

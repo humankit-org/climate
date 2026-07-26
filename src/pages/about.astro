@@ -1,8 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import byCountry from '../../data/emissions-by-country.json';
-import vsGdp from '../../data/emissions-vs-gdp.json';
-import perCapita from '../../data/emissions-per-capita.json';
 import cumulative from '../../data/cumulative-by-country.json';
 import consumption from '../../data/consumption-by-country.json';
 import byFuel from '../../data/emissions-by-fuel.json';
@@ -16,7 +14,7 @@ import attribution from '../../data/warming-attribution.json';
 import warmingCurrent from '../../data/warming-current.json';
 
 const files = [
-  byCountry, vsGdp, perCapita, cumulative, consumption, byFuel, byGas, bySector,
+  byCountry, cumulative, consumption, byFuel, byGas, bySector,
   emissionsRate, co2conc, plastic, tempSeries, attribution, warmingCurrent,
 ];
 
@@ -33,7 +31,8 @@ const caveats = [
   'Live counters are emulated estimates: each is anchored to a measured value and ticks at a documented rate. They are not live sensor feeds.',
   'Fluorinated gas (F-gas) emissions are not published as a column in our source dataset; they are estimated as the residual of total GHG minus fossil CO2, methane and N2O, and cross-checked against independent estimates (~3 Gt CO2e).',
   '"Rest of world" includes international aviation and shipping (~3.1% of CO2), which the source dataset does not attribute to any country.',
-  'The GDP chart uses 2022 for both measures because global GDP data (Maddison Project, PPP) lags emissions data by about two years.',
+  '"European Union" is the sum of the 27 member states, not a single country.',
+  'Territorial emissions are for 2024 while trade-adjusted (consumption) emissions are for 2023 — the datasets update on different schedules, so the two views are not exactly comparable year-on-year.',
   'The "by gas" chart combines Global Carbon Project figures (CO2) with Jones et al. figures (methane, N2O, total GHG) via the same OWID dataset; their land-use methodologies differ slightly.',
   'Warming attribution by driver is assessed for 2010–2019 (IPCC AR6). The "today" marker and live counter use a newer assessment (Indicators of Global Climate Change, 2025). The periods differ by design and are labeled.',
   'Uncertainty ranges on warming contributions are per-driver and are not additive.',

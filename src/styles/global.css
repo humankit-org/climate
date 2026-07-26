@@ -158,10 +158,10 @@ a { color: var(--accent); }
 .donut.restview svg.mainview { display: none; }
 .donut.restview svg.zoomview { display: block; }
 .donut.aligned svg.mainview { transform: translateX(-13%) scale(1.45); }
-.seg { cursor: pointer; transition: opacity 0.25s, filter 0.15s, stroke-dasharray 0.6s, stroke-dashoffset 0.6s; }
-.seg:hover, .seg:focus-visible { filter: drop-shadow(0 0 9px var(--c)) brightness(1.18); outline: none; }
+.seg { cursor: pointer; transition: opacity 0.25s, filter 0.15s; }
+.seg:hover, .seg:focus-visible { filter: brightness(1.25); outline: none; }
 svg.dimmed .seg { opacity: 0.13; }
-svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 9px var(--c)); }
+svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
 .seg-label {
   fill: #fff;
   paint-order: stroke;
@@ -170,7 +170,7 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 9px var(--c)); }
   font-weight: 600;
   transition: opacity 0.3s;
 }
-.ring { transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); transform-box: view-box; }
+
 .donut-center-value { font-size: 17px; font-weight: 700; fill: var(--text); }
 .donut-center-label { font-size: 11px; fill: var(--text-dim); }
 .donut-back {
@@ -365,6 +365,40 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 9px var(--c)); }
 .ie-bars .ie-bar > span { display: block; height: 100%; border-radius: 4px; }
 .ie-bars .ie-cap { color: var(--text-faint); font-size: 0.75rem; margin-top: 0.2rem; }
 
+/* ---------- centered slide (temperature) ---------- */
+.slide--center { grid-template-columns: minmax(0, 1fr) 330px; }
+.temp-chart svg { max-height: calc(100dvh - 150px); }
+
+/* sources slide: room for the nav arrow */
+.slide--sources .slide-chart { padding: 0 2rem 0 4rem; }
+
+/* ---------- bar groups (sources slide) ---------- */
+.bargroups {
+  display: flex;
+  gap: 4rem;
+  justify-content: center;
+  align-items: flex-start;
+  width: min(1250px, 96%);
+}
+.bargroup { flex: 1; min-width: 0; }
+.bargroup h3 { margin: 0 0 1rem; font-size: 1.05rem; color: var(--text-dim); font-weight: 600; }
+.bg-row {
+  display: grid;
+  grid-template-columns: 8.5em 1fr 3.4em;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0.15rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: background 0.12s;
+}
+.bg-row:hover { background: var(--bg-hover); }
+.bg-label { color: var(--text); }
+.bg-bar { height: 22px; background: var(--bg-hover); border-radius: 5px; overflow: hidden; }
+.bg-bar > span { display: block; height: 100%; border-radius: 5px; }
+.bg-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.bg-total { color: var(--text-faint); font-size: 0.8rem; margin-top: 0.8rem; }
+
 /* ---------- navigation arrows ---------- */
 .nav-arrow {
   position: fixed;
@@ -414,6 +448,11 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 9px var(--c)); }
   }
   .slide-info { max-height: 38dvh; padding: 0.9rem 1rem; }
   .slide-info h2 { font-size: 1.05rem; }
+  .slide--center { grid-template-columns: 1fr; }
+  .slide--center .slide-info { max-height: 30dvh; }
+  .bargroups { flex-direction: column; gap: 1.4rem; }
+  .slide--sources .slide-chart { padding: 0 0.5rem 0 2.5rem; }
+  .bg-row { grid-template-columns: 7em 1fr 3em; font-size: 0.82rem; }
   .donut svg { width: min(88vw, 52dvh); }
   .donut.aligned svg.mainview { transform: scale(1.15); }
   .zoom-panel { grid-column: 1; grid-row: 2; }

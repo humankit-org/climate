@@ -14,21 +14,33 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 **v1 built: full-screen slide UI.** Astro 5 static site. One graph per
 screen with info panel right; nested scroll-snap shell (vertical = tabs,
 horizontal = graphs); dots-minimap rail + prev/next arrows; brand bar on
-top. **Four tabs:** Emissions (country, sector, fuel, gas, consumption),
-Temperature (hockey stick + driver bar), Stats (live-estimate dashboard),
-Historical (cumulative). The country slide merges the population and GDP
-variants into one donut with an inner-ring morph toggle. Donuts: thick
-rings with on-arc labels, hover glow + info box, "Rest of world"
-normalized zoom, click-to-align (larger arc centered pointing right) with
-a per-country zoom panel (stats + import/export bars). Temperature:
-faded HadCRUT5 hockey stick with the vertical warming-driver bar as its
-final entry (cooling drivers described in text, not drawn), live °C
-counter under the bar. Country slide corner shows the emulated
+top. **Four tabs:** Emissions (country, sector, sources), Temperature
+(hockey stick + driver bar), Stats (live-estimate dashboard), Historical
+(cumulative). The country slide: outer ring morphs territorial ↔
+trade-adjusted emissions, inner ring is population; EU-27 is one bundled
+segment (click for member breakdown); clicking any segment aligns both
+rings (larger arc centered pointing right) and zooms size-dependently,
+opening a per-country panel (stats + import/export bars); "Rest of world"
+zooms in place with a breakdown panel. Donuts: thick rings, on-arc
+labels, hover brightness + info box. Temperature: faded HadCRUT5 hockey
+stick with the vertical warming-driver bar as its final entry (cooling
+drivers described in text, not drawn), live °C counter under the bar with
+a matching marker line. Country slide corner: emulated
 CO2-emitted-this-year counter. `/about` = disclaimer + full source list;
 each slide carries a one-line source credit linking there.
 Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from
 OWID, NOAA, HadCRUT5; curated IPCC/IGCC files are hand-maintained.
-See `data/README.md`.
+See `data/README.md`. Roadmap: PLAN.md.
+
+Gotchas learned (don't reintroduce):
+- Ring rotation must use the SVG `transform` **attribute** with explicit
+  center (`rotate(deg 160 160)`) — CSS transform-origin/transform-box on
+  SVG groups is engine-dependent and was off by ~20 units in Chromium.
+- Morphing ring segments: animate dasharray/dashoffset via rAF tween, NOT
+  CSS transitions (transitions interpolate the two properties
+  independently → mid-animation gaps + stale-paint artifacts).
+- Zoom panels with `hidden` need `.zoom-panel[hidden] { display:none
+  !important }` or the flex rule overrides the attribute.
 
 UI verification: headless Firefox cannot render in this environment
 (SWGL framebuffer error); use Playwright + Chromium installed OUTSIDE the
