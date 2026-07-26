@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SwipeDeck from '../components/SwipeDeck.astro';
 import DonutChart from '../components/DonutChart.astro';
 import WarmingBar from '../components/WarmingBar.astro';
 import LiveCounter from '../components/LiveCounter.astro';
@@ -16,6 +15,8 @@ import byGas from '../../data/emissions-by-gas.json';
 import bySector from '../../data/emissions-by-sector.json';
 import emissionsRate from '../../data/emissions-rate.json';
 import co2conc from '../../data/co2-concentration.json';
+import plastic from '../../data/plastic-production.json';
+import tempSeries from '../../data/temperature-series.json';
 import attribution from '../../data/warming-attribution.json';
 import warmingCurrent from '../../data/warming-current.json';
 
@@ -23,7 +24,6 @@ const pct = (x: number) => (x * 100).toFixed(1) + '%';
 const fmtInt = (n: number) => Math.round(n).toLocaleString('en-US');
 const gt = (mt: number) => (mt / 1000).toFixed(1) + ' Gt';
 
-// Consistent colors for recurring labels across charts.
 const LABEL_COLORS: Record<string, string> = {
   China: '#f47067', 'United States': '#6cb6ff', India: '#eac54f', Russia: '#b083f0',
   Japan: '#76e3ea', Germany: '#57ab5a', Brazil: '#39c5cf', Indonesia: '#ff9d5c',
@@ -41,231 +41,469 @@ const singleRing = (items: any[], shareKey: string, tip: (it: any) => string) =>
 const legendOf = (items: any[], values: (it: any) => string[]) =>
   items.map((it, i) => ({ label: it.label, color: colorFor(it.label, i), values: values(it) }));
 
+// ---- hover info boxes ----
+const countryInfo = Object.fromEntries(
+  byCountry.items.map((it: any) => {
+    const lines = [`Emissions: ${pct(it.emissionsShare)} (${fmtInt(it.emissionsMt)} Mt)`, `Population: ${pct(it.populationShare)}`];
+    if (it.populationShare > 0) lines.push(`Emissions ÷ population: ${(it.emissionsShare / it.populationShare).toFixed(1)}×`);
+    lines.push(`Per person: ${it.perCapitaT} t CO2`);
+    if (it.cumulativeShare != null) lines.push(`All-time share: ${pct(it.cumulativeShare)}`);
+    return [it.label, lines];
+  })
+);
+const gdpInfo = Object.fromEntries(
+  vsGdp.items.map((it: any) => {
+    const lines = [`Emissions: ${pct(it.emissionsShare)}`, `Share of world GDP (PPP): ${pct(it.gdpShare)}`];
+    if (it.gdpShare > 0) lines.push(`Emissions ÷ GDP: ${(it.emissionsShare / it.gdpShare).toFixed(2)}×`);
+    return [it.label, lines];
+  })
+);
+const amountInfo = (items: any[], amountKey: string, unit: string) =>
+  Object.fromEntries(items.map((it: any) => [it.label, [`Share: ${pct(it.share)}`, `Amount: ${fmtInt(it[amountKey])} ${unit}`]]));
+const shareOnlyInfo = (items: any[], what: string) =>
+  Object.fromEntries(items.map((it: any) => [it.label, [`${what}: ${pct(it.share)}`]]));
+
+// ---- "Rest of world" zoom (top 14 of the remainder + Other) ----
+const REST_N = 14;
+const restTop = byCountry.restItems.slice(0, REST_N);
+const restOther = byCountry.restItems.slice(REST_N);
+const otherShare = restOther.reduce((s: number, r: any) => s + r.emissionsShare, 0);
+const otherPop = restOther.reduce((s: number, r: any) => s + r.populationShare, 0);
+const restSegments = [
+  ...restTop.map((it: any, i: number) => ({
+    label: it.label, value: it.emissionsShare, color: colorFor(it.label, i + 3),
+    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2`,
+  })),
+  { label: `Other (${restOther.length} countries)`, value: otherShare, color: '#4a5468', tooltip: `${restOther.length} countries — ${pct(otherShare)} of world fossil CO2` },
+];
+const restInfo = Object.fromEntries([
+  ...restTop.map((it: any) => [it.label, [
+    `Emissions: ${pct(it.emissionsShare)}`, `Population: ${pct(it.populationShare)}`,
+    `Emissions ÷ population: ${(it.emissionsShare / it.populationShare).toFixed(1)}×`, `Per person: ${it.perCapitaT} t CO2`,
+  ]]),
+  [`Other (${restOther.length} countries)`, [`Emissions: ${pct(otherShare)}`, `Population: ${pct(otherPop)}`]],
+]);
+
+// ---- counters ----
 const YEAR_NOW = new Date().getUTCFullYear();
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
+const ppmCounter = {
+  anchor: co2conc.anchor.ppm,
+  iso: `${co2conc.anchor.date}-15T00:00:00Z`,
+  rate: co2conc.trendPpmPerYear / SECONDS_PER_YEAR,
+};
+const latestYear = tempSeries.series.at(-1)!;
+
+// Slides showing 2024 stats get the corner CO2 counter.
+const currentYear = byCountry.referenceYear;
 ---
 
 <Base
-  title="Climateboard — what actually drives climate change"
+  title="climateboard — what actually drives climate change"
   description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; emulated live counters. Every number sourced."
 >
-  <nav class="tabs" role="tablist" aria-label="Topics">
-    <button role="tab" id="tabbtn-emissions" aria-controls="tab-emissions" aria-selected="true" data-tab="emissions">Greenhouse gas emissions</button>
-    <button role="tab" id="tabbtn-temperature" aria-controls="tab-temperature" aria-selected="false" data-tab="temperature">Temperature</button>
-    <button role="tab" id="tabbtn-live" aria-controls="tab-live" aria-selected="false" data-tab="live">Live counters</button>
-  </nav>
+  <nav class="minimap" aria-label="Slide map"></nav>
 
-  {/* ============================== TAB 1 ============================== */}
-  <section class="tab-panel" id="tab-emissions" role="tabpanel" aria-labelledby="tabbtn-emissions">
-    <p class="lede">
-      Where greenhouse gases actually come from — by country, fuel, sector, and gas.
-      Swipe through the charts.
-    </p>
-    <SwipeDeck label="Emissions charts">
-      <article class="deck-card">
-        <h3>{byCountry.title}</h3>
-        <p class="card-sub">{byCountry.metric}. Outer ring: emissions. Inner ring: population.</p>
-        <DonutChart
-          rings={[
-            { segments: byCountry.items.map((it, i) => ({
-                label: it.label, value: it.emissionsShare, color: colorFor(it.label, i),
-                tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2 (${fmtInt(it.emissionsMt)} Mt, ${byCountry.referenceYear})`,
-              })) },
-            { segments: byCountry.items.map((it, i) => ({
-                label: it.label, value: it.populationShare, color: colorFor(it.label, i),
-                tooltip: `${it.label} — ${pct(it.populationShare)} of world population`,
-              })) },
-          ]}
-          centerValue={gt(byCountry.worldTotalMt)}
-          centerLabel={`fossil CO2 · ${byCountry.referenceYear}`}
-          legend={legendOf(byCountry.items, (it: any) => [pct(it.emissionsShare), pct(it.populationShare)])}
-          legendHeaders={['CO2', 'people']}
-        />
-        <SourceNote sources={byCountry.sources} reference={byCountry.referenceYear} />
-      </article>
+  <div class="slides-v" id="slidesV">
+    {/* ============================ TAB: EMISSIONS ============================ */}
+    <div class="tab-row" data-name="emissions" data-label="Emissions">
+      <div class="slides-h">
 
-      <article class="deck-card">
-        <h3>{vsGdp.title}</h3>
-        <p class="card-sub">{vsGdp.metric}. Outer ring: emissions. Inner ring: GDP.</p>
-        <DonutChart
-          rings={[
-            { segments: vsGdp.items.map((it, i) => ({
-                label: it.label, value: it.emissionsShare, color: colorFor(it.label, i),
-                tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2 (${vsGdp.referenceYear})`,
-              })) },
-            { segments: vsGdp.items.map((it, i) => ({
-                label: it.label, value: it.gdpShare, color: colorFor(it.label, i),
-                tooltip: `${it.label} — ${pct(it.gdpShare)} of world GDP (PPP, 2011 international-$)`,
-              })) },
-          ]}
-          centerValue={gt(vsGdp.worldTotalMt)}
-          centerLabel={`fossil CO2 · ${vsGdp.referenceYear}`}
-          legend={legendOf(vsGdp.items, (it: any) => [pct(it.emissionsShare), pct(it.gdpShare)])}
-          legendHeaders={['CO2', 'GDP']}
-        />
-        <SourceNote sources={vsGdp.sources} reference={vsGdp.referenceYear} />
-      </article>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={[
+                { segments: byCountry.items.map((it, i) => ({
+                    label: it.label, value: it.emissionsShare, color: colorFor(it.label, i),
+                    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2`,
+                  })) },
+                { segments: byCountry.items.map((it, i) => ({
+                    label: it.label, value: it.populationShare, color: colorFor(it.label, i),
+                    tooltip: `${it.label} — ${pct(it.populationShare)} of world population`,
+                  })) },
+              ]}
+              centerValue={gt(byCountry.worldTotalMt)}
+              centerLabel={`fossil CO2 · ${byCountry.referenceYear}`}
+              info={countryInfo}
+              restSegments={restSegments}
+              restInfo={restInfo}
+              alignZoom
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{byCountry.title}</h2>
+            <p class="sub">Outer ring: share of world fossil CO2. Inner ring: share of world population. Hover a segment for details; click to zoom.</p>
+            <ul class="legend">
+              {legendOf(byCountry.items, (it: any) => [pct(it.emissionsShare), pct(it.populationShare)]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> / {row.values[1]} people</span></li>
+              ))}
+            </ul>
+            <p class="extra">China emits 1.8× its population share; India 0.5×; the United States 3.0×.</p>
+            <SourceNote sources={byCountry.sources} reference={byCountry.referenceYear} />
+          </aside>
+          <div class="corner-counter" title={`Emulated estimate — anchored to the ${co2conc.anchor.date} Mauna Loa monthly mean (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/yr. Not a live sensor.`}>
+            CO2 <span data-counter data-anchor={ppmCounter.anchor} data-anchor-iso={ppmCounter.iso} data-rate={ppmCounter.rate} data-decimals="4">{ppmCounter.anchor.toFixed(4)}</span> ppm · est.
+          </div>
+        </section>
 
-      <article class="deck-card">
-        <h3>{bySector.title}</h3>
-        <p class="card-sub">{bySector.metric}</p>
-        <DonutChart
-          rings={singleRing(bySector.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e, ${bySector.referenceYear})`)}
-          centerValue={gt(bySector.worldTotalMtCO2e)}
-          centerLabel={`CO2-equivalents · ${bySector.referenceYear}`}
-          legend={legendOf(bySector.items, (it: any) => [pct(it.share), `${fmtInt(it.valueMtCO2e)} Mt`])}
-        />
-        <SourceNote sources={bySector.sources} reference={bySector.referenceYear} />
-      </article>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={[
+                { segments: vsGdp.items.map((it, i) => ({
+                    label: it.label, value: it.emissionsShare, color: colorFor(it.label, i),
+                    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2`,
+                  })) },
+                { segments: vsGdp.items.map((it, i) => ({
+                    label: it.label, value: it.gdpShare, color: colorFor(it.label, i),
+                    tooltip: `${it.label} — ${pct(it.gdpShare)} of world GDP (PPP)`,
+                  })) },
+              ]}
+              centerValue={gt(vsGdp.worldTotalMt)}
+              centerLabel={`fossil CO2 · ${vsGdp.referenceYear}`}
+              info={gdpInfo}
+              alignZoom
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{vsGdp.title}</h2>
+            <p class="sub">Outer ring: fossil CO2. Inner ring: share of world GDP, adjusted for price differences (PPP, 2011 international-$). GDP data lags, so both measures use {vsGdp.referenceYear}.</p>
+            <ul class="legend">
+              {legendOf(vsGdp.items, (it: any) => [pct(it.emissionsShare), pct(it.gdpShare)]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> / {row.values[1]} GDP</span></li>
+              ))}
+            </ul>
+            <p class="extra">Above 1× the rings bulge outward: emissions outrun economic output. Below 1×, output outruns emissions.</p>
+            <SourceNote sources={vsGdp.sources} reference={vsGdp.referenceYear} />
+          </aside>
+        </section>
 
-      <article class="deck-card">
-        <h3>{byFuel.title}</h3>
-        <p class="card-sub">{byFuel.metric}</p>
-        <DonutChart
-          rings={singleRing(byFuel.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.emissionsMt)} Mt, ${byFuel.referenceYear})`)}
-          centerValue={gt(byFuel.worldTotalMt)}
-          centerLabel={`CO2 · ${byFuel.referenceYear}`}
-          legend={legendOf(byFuel.items, (it: any) => [pct(it.share), `${fmtInt(it.emissionsMt)} Mt`])}
-        />
-        <SourceNote sources={byFuel.sources} reference={byFuel.referenceYear} />
-      </article>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={singleRing(bySector.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`)}
+              centerValue={gt(bySector.worldTotalMtCO2e)}
+              centerLabel={`CO2-equivalents · ${bySector.referenceYear}`}
+              info={amountInfo(bySector.items, 'valueMtCO2e', 'MtCO2e')}
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{bySector.title}</h2>
+            <p class="sub">{bySector.metric}</p>
+            <ul class="legend">
+              {legendOf(bySector.items, (it: any) => [pct(it.share), `${fmtInt(it.valueMtCO2e)} Mt`]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> · {row.values[1]}</span></li>
+              ))}
+            </ul>
+            <SourceNote sources={bySector.sources} reference={bySector.referenceYear} />
+          </aside>
+        </section>
 
-      <article class="deck-card">
-        <h3>{byGas.title}</h3>
-        <p class="card-sub">{byGas.metric}</p>
-        <DonutChart
-          rings={singleRing(byGas.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e, ${byGas.referenceYear})`)}
-          centerValue={gt(byGas.worldTotalMtCO2e)}
-          centerLabel={`CO2-equivalents · ${byGas.referenceYear}`}
-          legend={legendOf(byGas.items, (it: any) => [pct(it.share), `${fmtInt(it.valueMtCO2e)} Mt`])}
-        />
-        <SourceNote sources={byGas.sources} reference={byGas.referenceYear} />
-      </article>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={singleRing(byFuel.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.emissionsMt)} Mt)`)}
+              centerValue={gt(byFuel.worldTotalMt)}
+              centerLabel={`CO2 · ${byFuel.referenceYear}`}
+              info={amountInfo(byFuel.items, 'emissionsMt', 'Mt CO2')}
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{byFuel.title}</h2>
+            <p class="sub">{byFuel.metric}</p>
+            <ul class="legend">
+              {legendOf(byFuel.items, (it: any) => [pct(it.share), `${fmtInt(it.emissionsMt)} Mt`]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> · {row.values[1]}</span></li>
+              ))}
+            </ul>
+            <p class="extra">Coal alone is over a third of all CO2 — more than oil and gas individually.</p>
+            <SourceNote sources={byFuel.sources} reference={byFuel.referenceYear} />
+          </aside>
+          <div class="corner-counter" title={`Emulated estimate — anchored to the ${co2conc.anchor.date} Mauna Loa monthly mean (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/yr. Not a live sensor.`}>
+            CO2 <span data-counter data-anchor={ppmCounter.anchor} data-anchor-iso={ppmCounter.iso} data-rate={ppmCounter.rate} data-decimals="4">{ppmCounter.anchor.toFixed(4)}</span> ppm · est.
+          </div>
+        </section>
 
-      <article class="deck-card">
-        <h3>{cumulative.title}</h3>
-        <p class="card-sub">{cumulative.metric}</p>
-        <DonutChart
-          rings={singleRing(cumulative.items, 'share', (it) => `${it.label} — ${pct(it.share)} of all-time CO2`)}
-          centerValue={`1750→${cumulative.referenceYear}`}
-          centerLabel="all-time CO2 incl. land use"
-          legend={legendOf(cumulative.items, (it: any) => [pct(it.share)])}
-        />
-        <SourceNote sources={cumulative.sources} reference={cumulative.referenceYear} />
-      </article>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={singleRing(byGas.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`)}
+              centerValue={gt(byGas.worldTotalMtCO2e)}
+              centerLabel={`CO2-equivalents · ${byGas.referenceYear}`}
+              info={amountInfo(byGas.items, 'valueMtCO2e', 'MtCO2e')}
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{byGas.title}</h2>
+            <p class="sub">{byGas.metric}</p>
+            <ul class="legend">
+              {legendOf(byGas.items, (it: any) => [pct(it.share), `${fmtInt(it.valueMtCO2e)} Mt`]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> · {row.values[1]}</span></li>
+              ))}
+            </ul>
+            <SourceNote sources={byGas.sources} reference={byGas.referenceYear} />
+          </aside>
+          <div class="corner-counter" title={`Emulated estimate — anchored to the ${co2conc.anchor.date} Mauna Loa monthly mean (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/yr. Not a live sensor.`}>
+            CO2 <span data-counter data-anchor={ppmCounter.anchor} data-anchor-iso={ppmCounter.iso} data-rate={ppmCounter.rate} data-decimals="4">{ppmCounter.anchor.toFixed(4)}</span> ppm · est.
+          </div>
+        </section>
 
-      <article class="deck-card">
-        <h3>{consumption.title}</h3>
-        <p class="card-sub">{consumption.metric}</p>
-        <DonutChart
-          rings={singleRing(consumption.items, 'share', (it) => `${it.label} — ${pct(it.share)} of consumption-based CO2`)}
-          centerValue={String(consumption.referenceYear)}
-          centerLabel="consumption-based CO2"
-          legend={legendOf(consumption.items, (it: any) => [pct(it.share)])}
-        />
-        <SourceNote sources={consumption.sources} reference={consumption.referenceYear} />
-      </article>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={singleRing(cumulative.items, 'share', (it) => `${it.label} — ${pct(it.share)} of all-time CO2`)}
+              centerValue={`1750→${cumulative.referenceYear}`}
+              centerLabel="all-time CO2 incl. land use"
+              info={shareOnlyInfo(cumulative.items, 'Share of all-time CO2')}
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{cumulative.title}</h2>
+            <p class="sub">{cumulative.metric}</p>
+            <ul class="legend">
+              {legendOf(cumulative.items, (it: any) => [pct(it.share)]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em></span></li>
+              ))}
+            </ul>
+            <p class="extra">The CO2 that warmed the planet so far came mostly from today's rich countries: the US and Europe dominate the all-time total, while China's share is still growing.</p>
+            <SourceNote sources={cumulative.sources} reference={cumulative.referenceYear} />
+          </aside>
+        </section>
 
-      <article class="deck-card">
-        <h3>{perCapita.title}</h3>
-        <p class="card-sub">{perCapita.metric}</p>
-        <ul class="barlist">
-          {perCapita.items.map((it) => (
-            <li>
-              <span>{it.label}</span>
-              <span class="bar"><span style={`width:${(it.value / perCapita.items[0].value) * 100}%`}></span></span>
-              <span class="val">{it.value.toFixed(1)} t</span>
-            </li>
-          ))}
-          <li class="world-avg">
-            <span>World average</span>
-            <span class="bar"><span style={`width:${(perCapita.worldAverage / perCapita.items[0].value) * 100}%`}></span></span>
-            <span class="val">{perCapita.worldAverage.toFixed(1)} t</span>
-          </li>
-        </ul>
-        <SourceNote sources={perCapita.sources} reference={perCapita.referenceYear} />
-      </article>
-    </SwipeDeck>
-  </section>
+        <section class="slide">
+          <div class="slide-chart">
+            <DonutChart
+              rings={singleRing(consumption.items, 'share', (it) => `${it.label} — ${pct(it.share)} of consumption-based CO2`)}
+              centerValue={String(consumption.referenceYear)}
+              centerLabel="consumption-based CO2"
+              info={shareOnlyInfo(consumption.items, 'Share')}
+            />
+          </div>
+          <aside class="slide-info">
+            <h2>{consumption.title}</h2>
+            <p class="sub">{consumption.metric}</p>
+            <ul class="legend">
+              {legendOf(consumption.items, (it: any) => [pct(it.share)]).map((row) => (
+                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em></span></li>
+              ))}
+            </ul>
+            <p class="extra">Compared to territorial emissions, rich countries' shares rise and China's falls — part of its output is emitted making goods consumed elsewhere.</p>
+            <SourceNote sources={consumption.sources} reference={consumption.referenceYear} />
+          </aside>
+        </section>
 
-  {/* ============================== TAB 2 ============================== */}
-  <section class="tab-panel" id="tab-temperature" role="tabpanel" aria-labelledby="tabbtn-temperature" hidden>
-    <p class="lede">
-      Human activity has caused about {warmingCurrent.humanInducedWarming.valueC} °C of warming so far
-      ({warmingCurrent.humanInducedWarming.period}). This is how each driver contributes —
-      and how close that takes us to the Paris limits.
-    </p>
-    <WarmingBar data={attribution} current={warmingCurrent} />
-    <div class="warming-card" style="margin-top:1rem">
-      <h2>Where we stand now</h2>
-      <p class="card-sub" style="margin-bottom:0.6rem">
-        Human-induced warming ({warmingCurrent.humanInducedWarming.period}): ≈{warmingCurrent.humanInducedWarming.valueC} °C
-        ({warmingCurrent.humanInducedWarming.note}) Warming rate: {warmingCurrent.warmingRate.perDecadeC} °C per decade
-        ({warmingCurrent.warmingRate.period}). The hottest single year on record, {warmingCurrent.latestSingleYearObserved.year},
-        averaged {warmingCurrent.latestSingleYearObserved.valueC} ± {warmingCurrent.latestSingleYearObserved.uncertaintyC} °C
-        above 1850–1900 — individual years wiggle around the human-caused trend.
-      </p>
-      <SourceNote sources={warmingCurrent.sources} reference={null} />
-      <SourceNote sources={attribution.sources} reference={attribution.referencePeriod} />
+        <section class="slide">
+          <div class="slide-chart">
+            <ul class="barlist">
+              {perCapita.items.map((it) => (
+                <li>
+                  <span>{it.label}</span>
+                  <span class="bar"><span style={`width:${(it.value / perCapita.items[0].value) * 100}%`}></span></span>
+                  <span class="val">{it.value.toFixed(1)} t</span>
+                </li>
+              ))}
+              <li class="world-avg">
+                <span>World average</span>
+                <span class="bar"><span style={`width:${(perCapita.worldAverage / perCapita.items[0].value) * 100}%`}></span></span>
+                <span class="val">{perCapita.worldAverage.toFixed(1)} t</span>
+              </li>
+            </ul>
+          </div>
+          <aside class="slide-info">
+            <h2>{perCapita.title}</h2>
+            <p class="sub">{perCapita.metric}</p>
+            <p class="extra">The biggest per-person emitters are oil and gas producers. The US emits 3× the world average per person; India (not in the top 10) sits far below it.</p>
+            <SourceNote sources={perCapita.sources} reference={perCapita.referenceYear} />
+          </aside>
+          <div class="corner-counter" title={`Emulated estimate — anchored to the ${co2conc.anchor.date} Mauna Loa monthly mean (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/yr. Not a live sensor.`}>
+            CO2 <span data-counter data-anchor={ppmCounter.anchor} data-anchor-iso={ppmCounter.iso} data-rate={ppmCounter.rate} data-decimals="4">{ppmCounter.anchor.toFixed(4)}</span> ppm · est.
+          </div>
+        </section>
+
+      </div>
     </div>
-  </section>
 
-  {/* ============================== TAB 3 ============================== */}
-  <section class="tab-panel" id="tab-live" role="tabpanel" aria-labelledby="tabbtn-live" hidden>
-    <p class="lede">
-      Emulated real-time estimates, debt-clock style. Each counter is anchored to a measured value
-      and ticks at a documented rate — <strong>not</strong> a live sensor feed.
-    </p>
-    <div class="counters">
-      <LiveCounter
-        label="Carbon dioxide in the atmosphere"
-        unit="ppm"
-        anchorValue={co2conc.anchor.ppm}
-        anchorISO={`${co2conc.anchor.date}-15T00:00:00Z`}
-        ratePerSecond={co2conc.trendPpmPerYear / SECONDS_PER_YEAR}
-        decimals={4}
-        note={`Emulated estimate — anchored to the ${co2conc.anchor.date} monthly mean at Mauna Loa (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/year. Extra decimals shown so the slow rise is visible; real precision is 0.01 ppm.`}
-        sources={co2conc.sources}
-        reference={`anchor ${co2conc.anchor.date}`}
-      />
-      <LiveCounter
-        label="Human-induced warming vs 1850–1900"
-        unit="°C"
-        anchorValue={warmingCurrent.humanInducedWarming.valueC}
-        anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
-        ratePerSecond={(warmingCurrent.warmingRate.perDecadeC / 10) / SECONDS_PER_YEAR}
-        decimals={9}
-        note={`Emulated estimate — anchored to ${warmingCurrent.humanInducedWarming.valueC} °C (${warmingCurrent.humanInducedWarming.period}), rising at the measured rate of +${warmingCurrent.warmingRate.perDecadeC} °C/decade. Real single years vary around this trend.`}
-        sources={warmingCurrent.sources}
-        reference={warmingCurrent.humanInducedWarming.period}
-      />
-      <LiveCounter
-        label={`Fossil CO2 emitted so far in ${YEAR_NOW}`}
-        unit="t CO2"
-        anchorValue={0}
-        anchorISO={`${YEAR_NOW}-01-01T00:00:00Z`}
-        ratePerSecond={emissionsRate.tonnesPerSecond}
-        decimals={0}
-        note={`Emulated estimate — assumes the ${emissionsRate.referenceYear} emission rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tonnes/second), reset at midnight UTC on 1 January.`}
-        sources={emissionsRate.sources}
-        reference={emissionsRate.referenceYear}
-      />
+    {/* ============================ TAB: TEMPERATURE ============================ */}
+    <div class="tab-row" data-name="temperature" data-label="Temperature">
+      <div class="slides-h">
+        <section class="slide">
+          <div class="slide-chart">
+            <WarmingBar data={attribution} current={warmingCurrent} series={tempSeries.series} />
+          </div>
+          <aside class="slide-info">
+            <h2>What is causing the warming?</h2>
+            <p class="sub">
+              The faded bars are the annual global temperature since {tempSeries.series[0].year} — the "hockey stick".
+              The final bar decomposes human-caused warming by driver ({attribution.referencePeriod}):
+              warming gases stack up, cooling aerosols pull back down.
+            </p>
+            <p class="extra">
+              Human-induced warming so far: ≈{warmingCurrent.humanInducedWarming.valueC} °C
+              ({warmingCurrent.humanInducedWarming.period}); rate {warmingCurrent.warmingRate.perDecadeC} °C/decade
+              ({warmingCurrent.warmingRate.period}). {latestYear.year} averaged {latestYear.anomalyC.toFixed(2)} °C above
+              1850–1900 — single years wiggle around the human-caused trend.
+            </p>
+            <SourceNote sources={attribution.sources} reference={attribution.referencePeriod} />
+            <SourceNote sources={tempSeries.sources} reference={`${tempSeries.series[0].year}–${latestYear.year}`} />
+            <SourceNote sources={warmingCurrent.sources} reference={null} />
+          </aside>
+        </section>
+      </div>
     </div>
-  </section>
+
+    {/* ============================ TAB: LIVE ============================ */}
+    <div class="tab-row" data-name="live" data-label="Live">
+      <div class="slides-h">
+        <section class="slide">
+          <div class="slide-chart" style="overflow-y:auto">
+            <div class="counters">
+              <LiveCounter
+                label="Carbon dioxide in the atmosphere"
+                unit="ppm"
+                anchorValue={co2conc.anchor.ppm}
+                anchorISO={ppmCounter.iso}
+                ratePerSecond={ppmCounter.rate}
+                decimals={4}
+                note={`Emulated estimate — anchored to the ${co2conc.anchor.date} monthly mean at Mauna Loa (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/year. Extra decimals make the slow rise visible; real precision is 0.01 ppm.`}
+                sources={co2conc.sources}
+                reference={`anchor ${co2conc.anchor.date}`}
+              />
+              <LiveCounter
+                label="Human-induced warming vs 1850–1900"
+                unit="°C"
+                anchorValue={warmingCurrent.humanInducedWarming.valueC}
+                anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
+                ratePerSecond={(warmingCurrent.warmingRate.perDecadeC / 10) / SECONDS_PER_YEAR}
+                decimals={9}
+                note={`Emulated estimate — anchored to ${warmingCurrent.humanInducedWarming.valueC} °C (${warmingCurrent.humanInducedWarming.period}), rising at the measured rate of +${warmingCurrent.warmingRate.perDecadeC} °C/decade.`}
+                sources={warmingCurrent.sources}
+                reference={warmingCurrent.humanInducedWarming.period}
+              />
+              <LiveCounter
+                label={`Fossil CO2 emitted so far in ${YEAR_NOW}`}
+                unit="t CO2"
+                anchorValue={0}
+                anchorISO={`${YEAR_NOW}-01-01T00:00:00Z`}
+                ratePerSecond={emissionsRate.tonnesPerSecond}
+                decimals={0}
+                note={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tonnes/second), reset at midnight UTC on 1 January.`}
+                sources={emissionsRate.sources}
+                reference={emissionsRate.referenceYear}
+              />
+              <LiveCounter
+                label={`Plastic produced worldwide in ${YEAR_NOW}`}
+                unit="t"
+                anchorValue={0}
+                anchorISO={`${YEAR_NOW}-01-01T00:00:00Z`}
+                ratePerSecond={plastic.tonnesPerSecond}
+                decimals={0}
+                note={`Emulated estimate — assumes the ${plastic.referenceYear} production rate of ${(plastic.tonnesPerYear / 1e6).toFixed(0)} million tonnes/year (≈${plastic.tonnesPerSecond.toFixed(1)} tonnes/second). Production, not waste; most plastic is not recycled.`}
+                sources={plastic.sources}
+                reference={plastic.referenceYear}
+              />
+            </div>
+          </div>
+          <aside class="slide-info">
+            <h2>Live estimates</h2>
+            <p class="sub">
+              Debt-clock style counters. Each is anchored to a measured value and ticks at a documented rate —
+              emulated, <strong>not</strong> a live sensor feed.
+            </p>
+            <p class="extra">
+              Atmospheric CO2 is measured monthly at Mauna Loa (NOAA). Human-induced warming is assessed yearly
+              by the Indicators of Global Climate Change project. Emission and plastic rates come from the latest
+              full-year totals.
+            </p>
+          </aside>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- emulated live counters ----------
+    const counterEls = [...document.querySelectorAll('[data-counter]')];
+    if (counterEls.length) {
+      const items = counterEls.map((el) => ({
+        el,
+        anchor: Number(el.dataset.anchor),
+        t0: Date.parse(el.dataset.anchorIso),
+        rate: Number(el.dataset.rate),
+        dec: Number(el.dataset.decimals),
+      }));
+      const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      const tick = () => {
+        const now = Date.now();
+        items.forEach((c) => {
+          c.el.textContent = fmt(c.anchor + ((now - c.t0) / 1000) * c.rate, c.dec);
+        });
+        requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    // ---------- minimap ----------
+    const slidesV = document.getElementById('slidesV');
+    const rows = [...document.querySelectorAll('.tab-row')];
+    const minimap = document.querySelector('.minimap');
+
+    const groups = rows.map((row) => {
+      const g = document.createElement('div');
+      g.className = 'mm-group';
+      const label = document.createElement('span');
+      label.className = 'mm-label';
+      label.textContent = row.dataset.label;
+      const dotsBox = document.createElement('div');
+      dotsBox.className = 'mm-dots';
+      const dots = [...row.querySelectorAll('.slide')].map((slide, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'mm-dot';
+        d.setAttribute('aria-label', `${row.dataset.label} chart ${i + 1}`);
+        d.addEventListener('click', () => slide.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }));
+        dotsBox.appendChild(d);
+        return d;
+      });
+      g.append(label, dotsBox);
+      minimap.appendChild(g);
+      return { row, g, dots };
+    });
+
+    // active row tracking
+    const rowIO = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        const grp = groups.find((x) => x.row === e.target);
+        if (grp && e.isIntersecting) {
+          groups.forEach((x) => x.g.classList.toggle('active', x === grp));
+          activeRow = grp;
+        }
+      }),
+      { root: slidesV, threshold: 0.5 }
+    );
+    rows.forEach((r) => rowIO.observe(r));
+
+    // active slide tracking within each row
+    let activeRow = groups[0];
+    groups.forEach(({ row, dots }) => {
+      const h = row.querySelector('.slides-h');
+      const slideIO = new IntersectionObserver(
+        (entries) => entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const idx = [...row.querySelectorAll('.slide')].indexOf(e.target);
+          dots.forEach((d, j) => d.classList.toggle('active', j === idx));
+        }),
+        { root: h, threshold: 0.6 }
+      );
+      row.querySelectorAll('.slide').forEach((s) => slideIO.observe(s));
+    });
+
+    // ---------- keyboard navigation ----------
+    addEventListener('keydown', (e) => {
+      const h = activeRow?.row.querySelector('.slides-h');
+      if (e.key === 'ArrowDown') { e.preventDefault(); slidesV.scrollBy({ top: innerHeight, behavior: 'smooth' }); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); slidesV.scrollBy({ top: -innerHeight, behavior: 'smooth' }); }
+      else if (e.key === 'ArrowRight' && h) { e.preventDefault(); h.scrollBy({ left: innerWidth, behavior: 'smooth' }); }
+      else if (e.key === 'ArrowLeft' && h) { e.preventDefault(); h.scrollBy({ left: -innerWidth, behavior: 'smooth' }); }
+    });
+  </script>
 </Base>
-
-<script>
-  const buttons = [...document.querySelectorAll('.tabs [role="tab"]')];
-  const panels = [...document.querySelectorAll('.tab-panel')];
-
-  function activate(name, pushHash = true) {
-    buttons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-    panels.forEach((p) => (p.hidden = p.id !== `tab-${name}`));
-    if (pushHash) history.replaceState(null, '', `#${name}`);
-  }
-
-  buttons.forEach((b) => b.addEventListener('click', () => activate(b.dataset.tab)));
-
-  const initial = location.hash.slice(1);
-  if (initial && document.getElementById(`tab-${initial}`)) activate(initial, false);
-</script>

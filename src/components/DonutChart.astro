@@ -8,24 +8,21 @@ interface Segment {
 interface Ring {
   segments: Segment[];
 }
-interface LegendRow {
-  label: string;
-  color: string;
-  values: string[]; // one per ring
-}
 interface Props {
-  rings: Ring[]; // outer ring first, inner ring second (optional)
+  rings: Ring[]; // outer ring first; inner ring (optional) second
   centerValue: string;
   centerLabel: string;
-  legend: LegendRow[];
-  legendHeaders?: string[];
+  info: Record<string, string[]>; // hover info lines per segment label
+  restSegments?: Segment[]; // enables "Rest of world" zoom view
+  restInfo?: Record<string, string[]>;
+  alignZoom?: boolean; // clicking a segment rotates the inner ring to line up
 }
-const { rings, centerValue, centerLabel, legend, legendHeaders = [] } = Astro.props;
+const { rings, centerValue, centerLabel, info, restSegments, restInfo = {}, alignZoom = false } = Astro.props;
 
-const C = 130;
+const C = 160;
 const ringGeom = [
-  { r: 104, sw: 26 },
-  { r: 62, sw: 26 },
+  { r: 118, sw: 30 },
+  { r: 74, sw: 30 },
 ];
 
 function ringSegments(ring: Ring, r: number) {
@@ -34,55 +31,181 @@ function ringSegments(ring: Ring, r: number) {
   return ring.segments
     .filter((s) => s.value > 0)
     .map((s) => {
-      const arc = Math.max(s.value * circ - (s.value * circ > 3 ? 1.5 : 0), 0.4);
-      const out = { ...s, arc, circ, offset: acc };
-      acc += s.value * circ;
+      const arcPx = s.value * circ;
+      const out = {
+        ...s,
+        arc: Math.max(arcPx - (arcPx > 3 ? 1.6 : 0), 0.4),
+        circ,
+        start: acc, // px along circumference, 0 = 3 o'clock
+      };
+      acc += arcPx;
       return out;
     });
 }
+
+const geom = rings.map((ring, i) => ringSegments(ring, ringGeom[i].r));
+const restGeom = restSegments ? ringSegments({ segments: restSegments }, ringGeom[0].r) : null;
+
+// Per-segment data for the client script (start angles per ring, info lines).
+const clientData = {
+  alignZoom,
+  info,
+  restInfo,
+  rings: geom.map((segs) => segs.map((s) => ({ label: s.label, startDeg: (s.start / s.circ) * 360 }))),
+};
 ---
-<div class="donut-wrap">
-  <svg viewBox="0 0 260 260" role="img" aria-label={centerLabel}>
-    {rings.map((ring, i) => {
-      const { r, sw } = ringGeom[i];
-      return ringSegments(ring, r).map((s) => (
-        <circle
-          cx={C} cy={C} r={r}
-          fill="none"
-          stroke={s.color}
-          stroke-width={sw}
-          stroke-dasharray={`${s.arc} ${s.circ - s.arc}`}
-          stroke-dashoffset={-s.offset}
-          transform={`rotate(-90 ${C} ${C})`}
-        >
-          <title>{s.tooltip}</title>
-        </circle>
-      ));
-    })}
-    <text x={C} y={C - 4} text-anchor="middle" class="donut-center-value">{centerValue}</text>
-    <text x={C} y={C + 14} text-anchor="middle" class="donut-center-label">{centerLabel}</text>
-  </svg>
-  <ul class="legend">
-    {legendHeaders.length > 0 && (
-      <li aria-hidden="true">
-        <span class="swatch" style="visibility:hidden"></span>
-        <span class="legend-label"></span>
-        <span class="legend-vals">{legendHeaders.join(' / ')}</span>
-      </li>
-    )}
-    {legend.map((row) => (
-      <li>
-        <span class="swatch" style={`background:${row.color}`}></span>
-        <span class="legend-label">{row.label}</span>
-        <span class="legend-vals">
-          {row.values.map((v, i) => (
-            <>
-              {i > 0 && ' / '}
-              {i === 0 ? <em>{v}</em> : v}
-            </>
-          ))}
-        </span>
-      </li>
+<div class="donut" data-donut>
+  <svg class="mainview" viewBox="0 0 320 320" role="img" aria-label={centerLabel}>
+    {geom.map((segs, i) => (
+      <g class="ring" data-ring={i} transform={`rotate(-90 ${C} ${C})`}>
+        {segs.map((s) => (
+          <circle
+            class="seg"
+            data-label={s.label}
+            cx={C} cy={C} r={ringGeom[i].r}
+            fill="none"
+            stroke={s.color}
+            stroke-width={ringGeom[i].sw}
+            stroke-dasharray={`${s.arc} ${s.circ - s.arc}`}
+            stroke-dashoffset={-s.start}
+            style={`--c:${s.color}`}
+            tabindex="0"
+          >
+            <title>{s.tooltip}</title>
+          </circle>
+        ))}
+      </g>
     ))}
-  </ul>
+    <text x={C} y={C - 5} text-anchor="middle" class="donut-center-value">{centerValue}</text>
+    <text x={C} y={C + 15} text-anchor="middle" class="donut-center-label">{centerLabel}</text>
+  </svg>
+
+  {restGeom && (
+    <svg class="zoomview" viewBox="0 0 320 320" role="img" aria-label="Rest of world breakdown">
+      <g class="ring" transform={`rotate(-90 ${C} ${C})`}>
+        {restGeom.map((s) => (
+          <circle
+            class="seg"
+            data-label={s.label}
+            cx={C} cy={C} r={ringGeom[0].r}
+            fill="none"
+            stroke={s.color}
+            stroke-width={ringGeom[0].sw}
+            stroke-dasharray={`${s.arc} ${s.circ - s.arc}`}
+            stroke-dashoffset={-s.start}
+            style={`--c:${s.color}`}
+            tabindex="0"
+          >
+            <title>{s.tooltip}</title>
+          </circle>
+        ))}
+      </g>
+      <text x={C} y={C - 5} text-anchor="middle" class="donut-center-value">Rest of</text>
+      <text x={C} y={C + 15} text-anchor="middle" class="donut-center-label">world, breakdown</text>
+    </svg>
+  )}
+
+  <button type="button" class="donut-back" hidden>← Back</button>
+  <div class="donut-infobox" aria-live="polite"></div>
+  {(restGeom || alignZoom) && <p class="donut-hint">Hover for details · click a segment to zoom</p>}
+  <div class="donut-data" hidden>{JSON.stringify(clientData)}</div>
 </div>
+
+<script>
+  document.querySelectorAll('[data-donut]').forEach((donut) => {
+    const data = JSON.parse(donut.querySelector('.donut-data').textContent);
+    const box = donut.querySelector('.donut-infobox');
+    const back = donut.querySelector('.donut-back');
+    const svg = donut.querySelector('svg.mainview');
+
+    const showInfo = (label, infoSource) => {
+      const lines = infoSource[label];
+      if (!lines) return;
+      box.replaceChildren();
+      const h = document.createElement('h4');
+      h.textContent = label;
+      const ul = document.createElement('ul');
+      lines.forEach((line) => {
+        const li = document.createElement('li');
+        const [k, ...v] = line.split(': ');
+        li.innerHTML = '';
+        const b = document.createElement('b');
+        b.textContent = v.join(': ');
+        li.append(`${k}: `, b);
+        ul.appendChild(li);
+      });
+      box.append(h, ul);
+      box.classList.add('show');
+    };
+    const hideInfo = () => box.classList.remove('show');
+
+    const reset = () => {
+      donut.classList.remove('zoomed');
+      svg.classList.remove('dimmed');
+      donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
+      donut.querySelectorAll('svg.mainview .ring').forEach((g, i) => {
+        g.style.transform = `rotate(-90deg)`;
+        g.style.transformOrigin = '160px 160px';
+      });
+      back.hidden = true;
+      hideInfo();
+    };
+
+    const align = (label) => {
+      if (!data.alignZoom || data.rings.length < 2) return;
+      const outer = data.rings[0].find((s) => s.label === label);
+      const inner = data.rings[1].find((s) => s.label === label);
+      if (!outer || !inner) return;
+      const rings = donut.querySelectorAll('svg.mainview .ring');
+      rings[0].style.transformOrigin = '160px 160px';
+      rings[1].style.transformOrigin = '160px 160px';
+      rings[0].style.transform = `rotate(${-90 - outer.startDeg}deg)`;
+      rings[1].style.transform = `rotate(${-90 - inner.startDeg}deg)`;
+      svg.classList.add('dimmed');
+      donut.querySelectorAll(`svg.mainview .seg[data-label="${CSS.escape(label)}"]`)
+        .forEach((s) => s.classList.add('active'));
+      back.hidden = false;
+      showInfo(label, data.info);
+    };
+
+    donut.addEventListener('mouseover', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (!seg) return;
+      const isZoom = seg.closest('svg').classList.contains('zoomview');
+      showInfo(seg.dataset.label, isZoom ? data.restInfo : data.info);
+    });
+    donut.addEventListener('mouseout', (e) => {
+      if (e.target.closest?.('.seg')) hideInfo();
+    });
+    donut.addEventListener('focusin', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (seg) showInfo(seg.dataset.label, data.info);
+    });
+
+    donut.addEventListener('click', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (!seg) return;
+      const label = seg.dataset.label;
+      if (seg.closest('svg').classList.contains('mainview')) {
+        if (label === 'Rest of world' && donut.querySelector('svg.zoomview')) {
+          donut.classList.add('zoomed');
+          back.hidden = false;
+          hideInfo();
+        } else {
+          align(label);
+        }
+      }
+    });
+    donut.addEventListener('keydown', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (seg && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        seg.dispatchEvent(new Event('click', { bubbles: true }));
+      }
+    });
+    back?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      reset();
+    });
+  });
+</script>

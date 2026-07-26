@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import byCountry from '../../data/emissions-by-country.json';
+import vsGdp from '../../data/emissions-vs-gdp.json';
+import perCapita from '../../data/emissions-per-capita.json';
+import cumulative from '../../data/cumulative-by-country.json';
+import consumption from '../../data/consumption-by-country.json';
+import byFuel from '../../data/emissions-by-fuel.json';
+import byGas from '../../data/emissions-by-gas.json';
+import bySector from '../../data/emissions-by-sector.json';
+import emissionsRate from '../../data/emissions-rate.json';
+import co2conc from '../../data/co2-concentration.json';
+import plastic from '../../data/plastic-production.json';
+import tempSeries from '../../data/temperature-series.json';
+import attribution from '../../data/warming-attribution.json';
+import warmingCurrent from '../../data/warming-current.json';
+
+const files = [
+  byCountry, vsGdp, perCapita, cumulative, consumption, byFuel, byGas, bySector,
+  emissionsRate, co2conc, plastic, tempSeries, attribution, warmingCurrent,
+];
+
+// Unique sources by name, with license/url/rawUrl/fetch date.
+const seen = new Map<string, any>();
+for (const f of files) {
+  for (const s of f.sources as any[]) {
+    if (!seen.has(s.name)) seen.set(s.name, s);
+  }
+}
+const sources = [...seen.values()];
+
+const caveats = [
+  'Live counters are emulated estimates: each is anchored to a measured value and ticks at a documented rate. They are not live sensor feeds.',
+  'Fluorinated gas (F-gas) emissions are not published as a column in our source dataset; they are estimated as the residual of total GHG minus fossil CO2, methane and N2O, and cross-checked against independent estimates (~3 Gt CO2e).',
+  '"Rest of world" includes international aviation and shipping (~3.1% of CO2), which the source dataset does not attribute to any country.',
+  'The GDP chart uses 2022 for both measures because global GDP data (Maddison Project, PPP) lags emissions data by about two years.',
+  'The "by gas" chart combines Global Carbon Project figures (CO2) with Jones et al. figures (methane, N2O, total GHG) via the same OWID dataset; their land-use methodologies differ slightly.',
+  'Warming attribution by driver is assessed for 2010–2019 (IPCC AR6). The "today" marker and live counter use a newer assessment (Indicators of Global Climate Change, 2025). The periods differ by design and are labeled.',
+  'Uncertainty ranges on warming contributions are per-driver and are not additive.',
+  'The temperature series is re-baselined from its native 1961–1990 reference to 1850–1900 by subtracting its own 1850–1900 mean — the standard pre-industrial method.',
+  'The plastic counter tracks production (~460 Mt/year, 2019), not waste or pollution; most plastic ever produced has never been recycled.',
+  'The per-capita chart excludes countries with fewer than 1 million people.',
+  'Shares are rounded and may not sum to exactly 100%.',
+];
+---
+
+<Base
+  title="About & sources — climateboard"
+  description="How climateboard's numbers may be inaccurate, and the complete list of data sources."
+>
+  <div class="page">
+    <h1>About &amp; sources</h1>
+    <p>
+      Climateboard shows what actually drives climate change, with every number cited.
+      It is a <a href="https://humankit.org">HumanKit</a> tool: static, no tracking, no accounts.
+      Code is MIT-licensed <a href="https://github.com/humankit-org/climate">open source</a>.
+      Data remains the property of its publishers, under the licenses listed below.
+    </p>
+
+    <h2>How these numbers may be inaccurate</h2>
+    <ul>
+      {caveats.map((c) => <li>{c}</li>)}
+    </ul>
+    <p>
+      Every figure on the dashboard links to the dataset it came from. To re-verify a number,
+      open the corresponding file in <code>data/</code> of the source repository — each file stores
+      its values next to the exact source, raw URL, reference period, and fetch date.
+    </p>
+
+    <h2>Sources</h2>
+    {sources.map((s) => (
+      <div class="src">
+        <h3>{s.url ? <a href={s.url}>{s.name}</a> : s.name}</h3>
+        <p>{s.publisher}</p>
+        <p class="meta">
+          License: {s.license}
+          {s.doi && <> · DOI: <a href={`https://doi.org/${s.doi}`}>{s.doi}</a></>}
+          {s.rawUrl && <> · Data: <a href={s.rawUrl}>raw file</a></>}
+          {s.fetchedAt && <> · fetched {s.fetchedAt}</>}
+        </p>
+      </div>
+    ))}
+
+    <h2>Attribution</h2>
+    <p>
+      Figures derived from Our World in Data are published under CC-BY 4.0 — credit is shown on
+      every chart as required. IPCC AR6 figure data (via CEDA) is CC-BY 4.0. NOAA data is in the
+      public domain. HadCRUT5 is published under the Open Government Licence v3.
+    </p>
+  </div>
+</Base>

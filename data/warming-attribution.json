@@ -66,6 +66,13 @@
       "doi": "10.5285/c1eb6dad1598427f8f9f3eae346ece2f",
       "license": "CC-BY 4.0",
       "fetchedAt": "2026-07-24"
+    },
+    {
+      "name": "Global Methane Assessment (UNEP & Climate and Clean Air Coalition, 2021)",
+      "publisher": "United Nations Environment Programme",
+      "url": "https://www.unep.org/news-and-stories/story/methane-emissions-are-driving-climate-change-heres-how-reduce-them",
+      "license": "UNEP report, cited with attribution",
+      "fetchedAt": "2026-07-24"
     }
   ]
 }

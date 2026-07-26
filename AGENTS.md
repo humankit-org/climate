@@ -11,11 +11,17 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 
 ## Current status
 
-**v1 prototype built.** Astro 5 static site; all three tabs implemented with
-real sourced data: swipeable donut deck (Tab 1), warming-attribution
-waterfall with drill-down popovers (Tab 2), emulated live counters (Tab 3).
-Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from OWID
-and NOAA; curated IPCC/IGCC files are hand-maintained. See `data/README.md`.
+**v1 built: full-screen slide UI.** Astro 5 static site. One graph per
+screen with info panel right; nested scroll-snap shell (vertical = tabs,
+horizontal = graphs); dots-minimap rail on the left; brand bar on top.
+Interactive donuts (hover glow + info box, "Rest of world" zoom, click a
+country to rotate/align the inner ring), vertical warming-attribution
+waterfall as the final bar of a faded HadCRUT5 hockey stick with a live
+counter on it, CO2-ppm corner counters on current-year slides, live-stats
+dashboard (ppm, warming, emitted CO2, plastic production), and an
+`/about` disclaimer + sources page. Data pipeline
+(`scripts/fetch-data.mjs`) regenerates `data/*.json` from OWID, NOAA,
+HadCRUT5; curated IPCC/IGCC files are hand-maintained. See `data/README.md`.
 
 Stack: **Astro 5** (chosen 2026-07), static output to `dist/`. Rationale:
 pre-renders SVG charts from data at build time, ships plain HTML/CSS/JS,
@@ -126,23 +132,40 @@ Node.js 20 (via nvm) and npm.
 - `npm run fetch-data` — regenerate `data/*.json` from OWID + NOAA (run
   ~yearly; review the diff before committing)
 
-## Future UI direction (user decision, 2026-07 — not yet scheduled)
+## UI direction (user decision, 2026-07 — being implemented)
 
-The current card-deck UI is a **prototype shell**. The target design:
+Full-screen slide interface, replacing the card deck:
 
-- Each graph fills the entire screen, with an info panel on the right.
-- Swiping up/down moves between tabs; swiping left/right moves between
-  graphs within a tab — the whole screen transitions.
-- Graphs become highly interactive: e.g. clicking the US arc of a donut
-  zooms into it and re-divides the arc into sub-segments (that country's
-  sectors/sources).
+- **Each graph fills the screen** (one whole screen per graph), with its
+  text block (title, description, legend, source) in a panel on the right.
+  Background: modern dark fade. "climateboard" brand at the top.
+- **Navigation:** swiping up/down moves between tabs; left/right moves
+  between graphs within a tab — the entire screen transitions. A grey dot
+  **"minimap" rail on the left** shows every graph of every tab and current
+  position; dots are clickable.
+- **Hover on a graph part** → glow highlight on that segment + small info
+  box. For the country charts the box includes the emissions-vs-population
+  ratio and per-country context (per-capita, cumulative share, GDP share).
+  Longer term: curated, sourced per-country "why" notes.
+- **Donut zoom interactions:** clicking "Rest of world" zooms in and shows
+  its sub-sections (the remaining countries). Clicking a country zooms to
+  it and rotates the inner ring so the country's arcs line up for direct
+  comparison.
+- **Temperature tab:** vertical bar chart, presented as the final bar of a
+  faded hockey-stick temperature series to its left. Segments clickable.
+  Live warming counter sits on the main bar.
+- **Live counters:** the CO2-ppm counter appears in the corner of the
+  emissions slides, but only on current-year (2024) stats, not historical
+  ones. The "Live" tab becomes a dashboard of single-number stats (CO2 ppm,
+  warming, plastic pollution, other relevant numbers).
+- **Disclaimer page:** separate page with accuracy caveats and the full
+  source list. Citations stay visible on each graph.
 
-Consequence for code written now: **chart components must stay
-layout-agnostic** — plain data in, SVG out, no assumptions about cards,
-decks, or screen size. The shell (tabs, deck, future full-screen pager)
-owns layout; charts and `data/*.json` survive a redesign untouched.
-Theme: dark first; a light/dark switcher may come later (colors are already
-CSS custom properties for this reason).
+Engineering consequence: **chart components stay layout-agnostic** — plain
+data in, SVG out, no assumptions about the shell. The shell (slide pager,
+minimap) owns layout; charts and `data/*.json` survive redesigns untouched.
+Theme: dark first; colors are CSS custom properties so a light theme can
+be added later.
 
 ## Backlog / ideas (not scheduled)
 

@@ -16,13 +16,15 @@ interface Attribution {
   referencePeriod: string;
 }
 interface Current {
-  humanInducedWarming: { valueC: number; period: string };
+  humanInducedWarming: { valueC: number; period: string; anchorDate: string };
+  warmingRate: { perDecadeC: number };
 }
 interface Props {
   data: Attribution;
   current: Current;
+  series: { year: number; anomalyC: number }[];
 }
-const { data, current } = Astro.props;
+const { data, current, series } = Astro.props;
 
 const COLORS: Record<string, string> = {
   co2: '#ff7b72',
@@ -34,93 +36,155 @@ const COLORS: Record<string, string> = {
   'land-use': '#56d4bc',
 };
 
-const W = 1000, H = 260, PAD = 12;
-const X = (v: number) => PAD + (v / 2) * (W - 2 * PAD);
-const BAR_Y = 74, BAR_H = 54, AXIS_Y = 214;
+// --- geometry ---
+const W = 1180, H = 700;
+const TOP = 40, BOTTOM = 600; // plot area
+const Y_MIN = -0.6, Y_MAX = 2.0;
+const Y = (v: number) => BOTTOM - ((v - Y_MIN) / (Y_MAX - Y_MIN)) * (BOTTOM - TOP);
 
+const PAD_L = 46, PAD_R = 24;
+const plotW = W - PAD_L - PAD_R;
+const barZone = 120; // width reserved for the attribution bar at the right
+const seriesW = plotW - barZone;
+const n = series.length;
+const slotW = seriesW / (n + 1); // +1 gap before the attribution bar
+const barW = Math.max(slotW * 0.62, 1.5);
+const X_YEAR = (i: number) => PAD_L + i * slotW + (slotW - barW) / 2;
+
+const attX = PAD_L + n * slotW + slotW * 0.5;
+const attW = Math.min(barZone * 0.52, 64);
+
+// vertical waterfall of attribution segments
 let run = 0;
-const rects = data.segments.map((s) => {
-  const x0 = X(run);
+const wrects = data.segments.map((s) => {
+  const y0 = run;
   run += s.warmingC;
-  const x1 = X(run);
-  return { ...s, x: Math.min(x0, x1), w: Math.abs(x1 - x0), color: COLORS[s.id] ?? '#8b949e' };
+  const y1 = run;
+  return { ...s, yTop: Y(Math.max(y0, y1)), yBot: Y(Math.min(y0, y1)), color: COLORS[s.id] ?? '#8b949e' };
 });
 const net = run;
+const gross = data.segments.filter((s) => s.warmingC > 0).reduce((sum, s) => sum + s.warmingC, 0);
+
 const fmt = (v: number) => (v > 0 ? '+' : '') + v.toFixed(2);
+const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 
 const popoverData = Object.fromEntries(
   data.segments.map((s) => [
     s.id,
-    {
-      label: s.label,
-      warmingC: s.warmingC,
-      low: s.low,
-      high: s.high,
-      detail: s.detail,
-      detailNote: s.detailNote,
-      detailSource: s.detailSource,
-    },
+    { label: s.label, warmingC: s.warmingC, low: s.low, high: s.high, detail: s.detail, detailNote: s.detailNote, detailSource: s.detailSource },
   ])
 );
----
-<div class="warming-card warming-bar">
-  <h2>What is causing the warming?</h2>
-  <p class="card-sub">
-    Attributed warming by driver, {data.referencePeriod}. Warming drivers stack up from zero;
-    cooling drivers (aerosols, land-use) pull the total back down.
-    Observed warming in that period: {data.observedWarmingC.value} °C
-    (very likely {data.observedWarmingC.low}–{data.observedWarmingC.high} °C).
-  </p>
 
-  <svg class="warming-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Waterfall of warming contributions by driver">
-    {/* Paris limit markers */}
+const yearTicks = [1850, 1900, 1950, 2000];
+const yTicks = [-0.5, 0, 0.5, 1.0, 1.5, 2.0];
+---
+<div class="temp-chart warming-bar">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Temperature rise since 1850 with a breakdown of warming drivers">
+    {/* Paris limit lines */}
     {data.parisLimitsC.map((p) => (
       <>
-        <line x1={X(p)} y1={34} x2={X(p)} y2={AXIS_Y} stroke="var(--paris)" stroke-dasharray="5 4" stroke-width="1.5" />
-        <text x={p >= 2 ? W - PAD : X(p)} y={26} text-anchor={p >= 2 ? 'end' : 'middle'} font-size="12" fill="var(--paris)">Paris limit {p} °C</text>
+        <line x1={PAD_L} y1={Y(p)} x2={W - PAD_R} y2={Y(p)} stroke="var(--paris)" stroke-dasharray="6 5" stroke-width="1.5" />
+        <text x={W - PAD_R} y={Y(p) - 6} text-anchor="end" font-size="13" fill="var(--paris)">Paris limit {p} °C</text>
       </>
     ))}
 
-    {/* Waterfall segments */}
-    {rects.map((r) => (
+    {/* zero line */}
+    <line x1={PAD_L} y1={Y(0)} x2={W - PAD_R} y2={Y(0)} stroke="var(--border)" />
+
+    {/* hockey stick: faded annual anomalies */}
+    {series.map((s, i) => {
+      const yA = Y(Math.max(s.anomalyC, 0));
+      const yB = Y(Math.min(s.anomalyC, 0));
+      const latest = i === series.length - 1;
+      return (
+        <rect
+          x={X_YEAR(i)}
+          y={yA}
+          width={barW}
+          height={Math.max(yB - yA, 0.5)}
+          fill={latest ? 'var(--text-dim)' : '#5a6a84'}
+          opacity={latest ? 0.9 : 0.38}
+        >
+          <title>{s.year}: {fmt(s.anomalyC)} °C</title>
+        </rect>
+      );
+    })}
+
+    {/* attribution waterfall bar */}
+    {wrects.map((r) => (
       <rect
         class="wb-seg"
         data-seg={r.id}
-        x={r.x} y={BAR_Y} width={Math.max(r.w, 1.5)} height={BAR_H}
-        rx="4" fill={r.color} tabindex="0" role="button"
+        x={attX}
+        y={r.yTop}
+        width={attW}
+        height={Math.max(r.yBot - r.yTop, 1.5)}
+        rx="3"
+        fill={r.color}
+        tabindex="0"
+        role="button"
         aria-label={`${r.label}: ${fmt(r.warmingC)} degrees. Activate for details.`}
       >
         <title>{r.label}: {fmt(r.warmingC)} °C</title>
       </rect>
     ))}
 
-    {/* Net marker */}
-    <line x1={X(net)} y1={52} x2={X(net)} y2={AXIS_Y} stroke="var(--text)" stroke-dasharray="3 3" />
-    <text x={X(net)} y={BAR_Y + BAR_H + 18} text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--text)">
-      Net human-caused warming ≈ {fmt(net)} °C
+    {/* net marker */}
+    <line x1={attX - 8} y1={Y(net)} x2={attX + attW + 8} y2={Y(net)} stroke="var(--text)" stroke-dasharray="3 3" />
+    <text x={attX + attW / 2} y={Y(gross) - 34} text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--text)">
+      net ≈ {fmt(net)} °C
+    </text>
+    <text x={attX + attW / 2} y={Y(gross) - 20} text-anchor="middle" font-size="10" fill="var(--text-faint)">
+      ({data.referencePeriod})
     </text>
 
-    {/* Current warming marker */}
-    <line x1={X(current.humanInducedWarming.valueC)} y1={BAR_Y - 14} x2={X(current.humanInducedWarming.valueC)} y2={AXIS_Y} stroke="var(--warm)" stroke-width="2" />
-    <text x={X(current.humanInducedWarming.valueC)} y={BAR_Y - 20} text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--warm)">
-      Today: ≈{current.humanInducedWarming.valueC.toFixed(2)} °C ({current.humanInducedWarming.period})
+    {/* current warming marker + live counter on the bar */}
+    <line x1={attX - 8} y1={Y(current.humanInducedWarming.valueC)} x2={attX + attW + 34} y2={Y(current.humanInducedWarming.valueC)} stroke="var(--warm)" stroke-width="2" />
+    <text
+      class="svg-counter"
+      data-counter
+      data-anchor={current.humanInducedWarming.valueC}
+      data-anchor-iso={`${current.humanInducedWarming.anchorDate}T00:00:00Z`}
+      data-rate={(current.warmingRate.perDecadeC / 10) / SECONDS_PER_YEAR}
+      data-decimals="9"
+      x={attX + attW / 2}
+      y={Y(current.humanInducedWarming.valueC) - 12}
+      text-anchor="middle"
+      font-size="14"
+      font-weight="bold"
+      fill="var(--warm)"
+    >{current.humanInducedWarming.valueC.toFixed(9)}</text>
+    <text x={attX + attW / 2} y={Y(current.humanInducedWarming.valueC) - 30} text-anchor="middle" font-size="10.5" fill="var(--warm)">
+      °C human-caused, live estimate
     </text>
 
-    {/* Axis */}
-    <line x1={PAD} y1={AXIS_Y} x2={W - PAD} y2={AXIS_Y} stroke="var(--border)" />
-    {[0, 0.5, 1.0, 1.5, 2.0].map((t) => (
+    {/* axes */}
+    <line x1={PAD_L} y1={TOP} x2={PAD_L} y2={BOTTOM} stroke="var(--border)" />
+    {yTicks.map((t) => (
       <>
-        <line x1={X(t)} y1={AXIS_Y} x2={X(t)} y2={AXIS_Y + 5} stroke="var(--border)" />
-        <text x={X(t)} y={AXIS_Y + 20} text-anchor="middle" font-size="12" fill="var(--text-dim)">{t.toFixed(1)}</text>
+        <line x1={PAD_L - 5} y1={Y(t)} x2={PAD_L} y2={Y(t)} stroke="var(--border)" />
+        <text x={PAD_L - 9} y={Y(t) + 4} text-anchor="end" font-size="12" fill="var(--text-dim)">{t.toFixed(1)}</text>
+        <line x1={PAD_L} y1={Y(t)} x2={W - PAD_R} y2={Y(t)} stroke="var(--border)" stroke-dasharray="2 6" opacity="0.4" />
       </>
     ))}
-    <text x={W - PAD} y={AXIS_Y + 38} text-anchor="end" font-size="11" fill="var(--text-faint)">
-      °C above 1850–1900 average
+    {yearTicks.map((t) => {
+      const i = series.findIndex((s) => s.year === t);
+      if (i < 0) return null;
+      return (
+        <>
+          <line x1={X_YEAR(i) + barW / 2} y1={BOTTOM} x2={X_YEAR(i) + barW / 2} y2={BOTTOM + 6} stroke="var(--border)" />
+          <text x={X_YEAR(i) + barW / 2} y={BOTTOM + 22} text-anchor="middle" font-size="12" fill="var(--text-dim)">{t}</text>
+        </>
+      );
+    })}
+    <text x={attX + attW / 2} y={BOTTOM + 22} text-anchor="middle" font-size="11" fill="var(--text-faint)">drivers</text>
+    <text x={PAD_L} y={BOTTOM + 44} font-size="11.5" fill="var(--text-faint)">
+      Annual global temperature anomaly, {series[0].year}–{series[n - 1].year} (°C vs 1850–1900) →
     </text>
   </svg>
 
   <div class="wb-chips">
-    {rects.map((r) => (
+    {wrects.map((r) => (
       <button type="button" class="wb-chip" data-seg={r.id}>
         <span class="swatch" style={`background:${r.color}`}></span>
         {r.label} {fmt(r.warmingC)} °C
@@ -129,7 +193,7 @@ const popoverData = Object.fromEntries(
   </div>
 
   <div class="wb-popover" aria-live="polite">
-    <p class="hint">Click a bar segment (or a chip) for its breakdown, uncertainty range, and source.</p>
+    <p class="hint">Click a colored segment of the final bar (or a chip) for its breakdown, uncertainty range, and source.</p>
   </div>
 
   <div class="wb-data" hidden>{JSON.stringify(popoverData)}</div>
@@ -185,15 +249,15 @@ const popoverData = Object.fromEntries(
           pop.appendChild(src);
         }
       }
-      root.querySelectorAll('.wb-chip').forEach((c) => c.classList.toggle('active', c.dataset.seg === id));
+      root.querySelectorAll('.wb-chip').forEach((c) => c.classList.toggle('active', (c as HTMLElement).dataset.seg === id));
     }
 
     root.querySelectorAll('[data-seg]').forEach((el) => {
-      el.addEventListener('click', () => show(el.dataset.seg));
+      el.addEventListener('click', () => show((el as HTMLElement).dataset.seg));
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          show(el.dataset.seg);
+          show((el as HTMLElement).dataset.seg);
         }
       });
     });

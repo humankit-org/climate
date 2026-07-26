@@ -1,0 +1,18 @@
+{
+  "title": "Global plastics production",
+  "metric": "Annual world plastics production; used as the rate for the \"plastic produced this year\" counter",
+  "unit": "tonnes per year",
+  "referenceYear": 2019,
+  "tonnesPerYear": 459746016,
+  "tonnesPerSecond": 14.568472127157959,
+  "sources": [
+    {
+      "name": "Global annual plastics production (Our World in Data, based on Geyer et al.)",
+      "publisher": "Our World in Data",
+      "url": "https://ourworldindata.org/grapher/global-plastics-production",
+      "rawUrl": "https://ourworldindata.org/grapher/global-plastics-production.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

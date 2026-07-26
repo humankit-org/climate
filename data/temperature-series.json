@@ -1,0 +1,725 @@
+{
+  "title": "Global surface temperature anomaly since 1850",
+  "metric": "Annual global mean surface temperature anomaly, °C relative to 1850–1900",
+  "unit": "°C",
+  "baseline": "1850–1900",
+  "notes": [
+    "Native baseline is 1961–1990; re-baselined to 1850–1900 by subtracting this series' own 1850–1900 mean (-0.356 °C)."
+  ],
+  "series": [
+    {
+      "year": 1850,
+      "anomalyC": -0.061
+    },
+    {
+      "year": 1851,
+      "anomalyC": 0.123
+    },
+    {
+      "year": 1852,
+      "anomalyC": 0.127
+    },
+    {
+      "year": 1853,
+      "anomalyC": 0.086
+    },
+    {
+      "year": 1854,
+      "anomalyC": 0.065
+    },
+    {
+      "year": 1855,
+      "anomalyC": 0.06
+    },
+    {
+      "year": 1856,
+      "anomalyC": 0.036
+    },
+    {
+      "year": 1857,
+      "anomalyC": -0.111
+    },
+    {
+      "year": 1858,
+      "anomalyC": -0.032
+    },
+    {
+      "year": 1859,
+      "anomalyC": 0.075
+    },
+    {
+      "year": 1860,
+      "anomalyC": -0.034
+    },
+    {
+      "year": 1861,
+      "anomalyC": -0.073
+    },
+    {
+      "year": 1862,
+      "anomalyC": -0.18
+    },
+    {
+      "year": 1863,
+      "anomalyC": 0.012
+    },
+    {
+      "year": 1864,
+      "anomalyC": -0.109
+    },
+    {
+      "year": 1865,
+      "anomalyC": 0.024
+    },
+    {
+      "year": 1866,
+      "anomalyC": 0.015
+    },
+    {
+      "year": 1867,
+      "anomalyC": 0
+    },
+    {
+      "year": 1868,
+      "anomalyC": 0.005
+    },
+    {
+      "year": 1869,
+      "anomalyC": 0.04
+    },
+    {
+      "year": 1870,
+      "anomalyC": 0.029
+    },
+    {
+      "year": 1871,
+      "anomalyC": -0.012
+    },
+    {
+      "year": 1872,
+      "anomalyC": 0.028
+    },
+    {
+      "year": 1873,
+      "anomalyC": 0.015
+    },
+    {
+      "year": 1874,
+      "anomalyC": -0.017
+    },
+    {
+      "year": 1875,
+      "anomalyC": -0.019
+    },
+    {
+      "year": 1876,
+      "anomalyC": -0.068
+    },
+    {
+      "year": 1877,
+      "anomalyC": 0.255
+    },
+    {
+      "year": 1878,
+      "anomalyC": 0.345
+    },
+    {
+      "year": 1879,
+      "anomalyC": 0.053
+    },
+    {
+      "year": 1880,
+      "anomalyC": 0.041
+    },
+    {
+      "year": 1881,
+      "anomalyC": 0.124
+    },
+    {
+      "year": 1882,
+      "anomalyC": 0.061
+    },
+    {
+      "year": 1883,
+      "anomalyC": 0.01
+    },
+    {
+      "year": 1884,
+      "anomalyC": -0.136
+    },
+    {
+      "year": 1885,
+      "anomalyC": -0.115
+    },
+    {
+      "year": 1886,
+      "anomalyC": -0.064
+    },
+    {
+      "year": 1887,
+      "anomalyC": -0.142
+    },
+    {
+      "year": 1888,
+      "anomalyC": -0.023
+    },
+    {
+      "year": 1889,
+      "anomalyC": 0.107
+    },
+    {
+      "year": 1890,
+      "anomalyC": -0.15
+    },
+    {
+      "year": 1891,
+      "anomalyC": -0.045
+    },
+    {
+      "year": 1892,
+      "anomalyC": -0.151
+    },
+    {
+      "year": 1893,
+      "anomalyC": -0.138
+    },
+    {
+      "year": 1894,
+      "anomalyC": -0.127
+    },
+    {
+      "year": 1895,
+      "anomalyC": -0.092
+    },
+    {
+      "year": 1896,
+      "anomalyC": 0.072
+    },
+    {
+      "year": 1897,
+      "anomalyC": 0.097
+    },
+    {
+      "year": 1898,
+      "anomalyC": -0.129
+    },
+    {
+      "year": 1899,
+      "anomalyC": 0.001
+    },
+    {
+      "year": 1900,
+      "anomalyC": 0.122
+    },
+    {
+      "year": 1901,
+      "anomalyC": 0.063
+    },
+    {
+      "year": 1902,
+      "anomalyC": -0.082
+    },
+    {
+      "year": 1903,
+      "anomalyC": -0.177
+    },
+    {
+      "year": 1904,
+      "anomalyC": -0.241
+    },
+    {
+      "year": 1905,
+      "anomalyC": -0.051
+    },
+    {
+      "year": 1906,
+      "anomalyC": 0.037
+    },
+    {
+      "year": 1907,
+      "anomalyC": -0.148
+    },
+    {
+      "year": 1908,
+      "anomalyC": -0.157
+    },
+    {
+      "year": 1909,
+      "anomalyC": -0.179
+    },
+    {
+      "year": 1910,
+      "anomalyC": -0.174
+    },
+    {
+      "year": 1911,
+      "anomalyC": -0.183
+    },
+    {
+      "year": 1912,
+      "anomalyC": -0.119
+    },
+    {
+      "year": 1913,
+      "anomalyC": -0.111
+    },
+    {
+      "year": 1914,
+      "anomalyC": 0.094
+    },
+    {
+      "year": 1915,
+      "anomalyC": 0.165
+    },
+    {
+      "year": 1916,
+      "anomalyC": -0.064
+    },
+    {
+      "year": 1917,
+      "anomalyC": -0.186
+    },
+    {
+      "year": 1918,
+      "anomalyC": -0.068
+    },
+    {
+      "year": 1919,
+      "anomalyC": 0.031
+    },
+    {
+      "year": 1920,
+      "anomalyC": 0.058
+    },
+    {
+      "year": 1921,
+      "anomalyC": 0.116
+    },
+    {
+      "year": 1922,
+      "anomalyC": 0.017
+    },
+    {
+      "year": 1923,
+      "anomalyC": 0.039
+    },
+    {
+      "year": 1924,
+      "anomalyC": 0.045
+    },
+    {
+      "year": 1925,
+      "anomalyC": 0.074
+    },
+    {
+      "year": 1926,
+      "anomalyC": 0.234
+    },
+    {
+      "year": 1927,
+      "anomalyC": 0.127
+    },
+    {
+      "year": 1928,
+      "anomalyC": 0.15
+    },
+    {
+      "year": 1929,
+      "anomalyC": -0.036
+    },
+    {
+      "year": 1930,
+      "anomalyC": 0.18
+    },
+    {
+      "year": 1931,
+      "anomalyC": 0.253
+    },
+    {
+      "year": 1932,
+      "anomalyC": 0.211
+    },
+    {
+      "year": 1933,
+      "anomalyC": 0.034
+    },
+    {
+      "year": 1934,
+      "anomalyC": 0.182
+    },
+    {
+      "year": 1935,
+      "anomalyC": 0.15
+    },
+    {
+      "year": 1936,
+      "anomalyC": 0.187
+    },
+    {
+      "year": 1937,
+      "anomalyC": 0.337
+    },
+    {
+      "year": 1938,
+      "anomalyC": 0.344
+    },
+    {
+      "year": 1939,
+      "anomalyC": 0.316
+    },
+    {
+      "year": 1940,
+      "anomalyC": 0.432
+    },
+    {
+      "year": 1941,
+      "anomalyC": 0.395
+    },
+    {
+      "year": 1942,
+      "anomalyC": 0.358
+    },
+    {
+      "year": 1943,
+      "anomalyC": 0.363
+    },
+    {
+      "year": 1944,
+      "anomalyC": 0.501
+    },
+    {
+      "year": 1945,
+      "anomalyC": 0.4
+    },
+    {
+      "year": 1946,
+      "anomalyC": 0.238
+    },
+    {
+      "year": 1947,
+      "anomalyC": 0.265
+    },
+    {
+      "year": 1948,
+      "anomalyC": 0.232
+    },
+    {
+      "year": 1949,
+      "anomalyC": 0.213
+    },
+    {
+      "year": 1950,
+      "anomalyC": 0.13
+    },
+    {
+      "year": 1951,
+      "anomalyC": 0.295
+    },
+    {
+      "year": 1952,
+      "anomalyC": 0.372
+    },
+    {
+      "year": 1953,
+      "anomalyC": 0.434
+    },
+    {
+      "year": 1954,
+      "anomalyC": 0.24
+    },
+    {
+      "year": 1955,
+      "anomalyC": 0.159
+    },
+    {
+      "year": 1956,
+      "anomalyC": 0.093
+    },
+    {
+      "year": 1957,
+      "anomalyC": 0.321
+    },
+    {
+      "year": 1958,
+      "anomalyC": 0.339
+    },
+    {
+      "year": 1959,
+      "anomalyC": 0.308
+    },
+    {
+      "year": 1960,
+      "anomalyC": 0.241
+    },
+    {
+      "year": 1961,
+      "anomalyC": 0.336
+    },
+    {
+      "year": 1962,
+      "anomalyC": 0.292
+    },
+    {
+      "year": 1963,
+      "anomalyC": 0.32
+    },
+    {
+      "year": 1964,
+      "anomalyC": 0.051
+    },
+    {
+      "year": 1965,
+      "anomalyC": 0.152
+    },
+    {
+      "year": 1966,
+      "anomalyC": 0.208
+    },
+    {
+      "year": 1967,
+      "anomalyC": 0.239
+    },
+    {
+      "year": 1968,
+      "anomalyC": 0.188
+    },
+    {
+      "year": 1969,
+      "anomalyC": 0.325
+    },
+    {
+      "year": 1970,
+      "anomalyC": 0.271
+    },
+    {
+      "year": 1971,
+      "anomalyC": 0.151
+    },
+    {
+      "year": 1972,
+      "anomalyC": 0.263
+    },
+    {
+      "year": 1973,
+      "anomalyC": 0.406
+    },
+    {
+      "year": 1974,
+      "anomalyC": 0.184
+    },
+    {
+      "year": 1975,
+      "anomalyC": 0.246
+    },
+    {
+      "year": 1976,
+      "anomalyC": 0.141
+    },
+    {
+      "year": 1977,
+      "anomalyC": 0.46
+    },
+    {
+      "year": 1978,
+      "anomalyC": 0.362
+    },
+    {
+      "year": 1979,
+      "anomalyC": 0.447
+    },
+    {
+      "year": 1980,
+      "anomalyC": 0.553
+    },
+    {
+      "year": 1981,
+      "anomalyC": 0.607
+    },
+    {
+      "year": 1982,
+      "anomalyC": 0.391
+    },
+    {
+      "year": 1983,
+      "anomalyC": 0.58
+    },
+    {
+      "year": 1984,
+      "anomalyC": 0.404
+    },
+    {
+      "year": 1985,
+      "anomalyC": 0.406
+    },
+    {
+      "year": 1986,
+      "anomalyC": 0.452
+    },
+    {
+      "year": 1987,
+      "anomalyC": 0.6
+    },
+    {
+      "year": 1988,
+      "anomalyC": 0.639
+    },
+    {
+      "year": 1989,
+      "anomalyC": 0.536
+    },
+    {
+      "year": 1990,
+      "anomalyC": 0.717
+    },
+    {
+      "year": 1991,
+      "anomalyC": 0.695
+    },
+    {
+      "year": 1992,
+      "anomalyC": 0.481
+    },
+    {
+      "year": 1993,
+      "anomalyC": 0.522
+    },
+    {
+      "year": 1994,
+      "anomalyC": 0.59
+    },
+    {
+      "year": 1995,
+      "anomalyC": 0.733
+    },
+    {
+      "year": 1996,
+      "anomalyC": 0.633
+    },
+    {
+      "year": 1997,
+      "anomalyC": 0.779
+    },
+    {
+      "year": 1998,
+      "anomalyC": 0.934
+    },
+    {
+      "year": 1999,
+      "anomalyC": 0.681
+    },
+    {
+      "year": 2000,
+      "anomalyC": 0.688
+    },
+    {
+      "year": 2001,
+      "anomalyC": 0.846
+    },
+    {
+      "year": 2002,
+      "anomalyC": 0.9
+    },
+    {
+      "year": 2003,
+      "anomalyC": 0.901
+    },
+    {
+      "year": 2004,
+      "anomalyC": 0.824
+    },
+    {
+      "year": 2005,
+      "anomalyC": 0.963
+    },
+    {
+      "year": 2006,
+      "anomalyC": 0.929
+    },
+    {
+      "year": 2007,
+      "anomalyC": 0.948
+    },
+    {
+      "year": 2008,
+      "anomalyC": 0.822
+    },
+    {
+      "year": 2009,
+      "anomalyC": 0.953
+    },
+    {
+      "year": 2010,
+      "anomalyC": 1.037
+    },
+    {
+      "year": 2011,
+      "anomalyC": 0.894
+    },
+    {
+      "year": 2012,
+      "anomalyC": 0.934
+    },
+    {
+      "year": 2013,
+      "anomalyC": 0.98
+    },
+    {
+      "year": 2014,
+      "anomalyC": 1.029
+    },
+    {
+      "year": 2015,
+      "anomalyC": 1.182
+    },
+    {
+      "year": 2016,
+      "anomalyC": 1.289
+    },
+    {
+      "year": 2017,
+      "anomalyC": 1.202
+    },
+    {
+      "year": 2018,
+      "anomalyC": 1.119
+    },
+    {
+      "year": 2019,
+      "anomalyC": 1.248
+    },
+    {
+      "year": 2020,
+      "anomalyC": 1.279
+    },
+    {
+      "year": 2021,
+      "anomalyC": 1.118
+    },
+    {
+      "year": 2022,
+      "anomalyC": 1.158
+    },
+    {
+      "year": 2023,
+      "anomalyC": 1.457
+    },
+    {
+      "year": 2024,
+      "anomalyC": 1.537
+    },
+    {
+      "year": 2025,
+      "anomalyC": 1.547
+    }
+  ],
+  "sources": [
+    {
+      "name": "HadCRUT.5.0.2.0 global annual mean surface temperature anomalies (Met Office Hadley Centre / CRU, Morice et al. 2021)",
+      "publisher": "Met Office Hadley Centre",
+      "url": "https://www.metoffice.gov.uk/hadobs/hadcrut5/",
+      "rawUrl": "https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.0.2.0/analysis/diagnostics/HadCRUT.5.0.2.0.analysis.summary_series.global.annual.csv",
+      "license": "Open Government Licence v3",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

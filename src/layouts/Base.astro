@@ -6,6 +6,7 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
+const path = Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="en">
@@ -17,23 +18,15 @@ const { title, description } = Astro.props;
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="brand">
-        <h1>Climateboard</h1>
-        <span class="tagline">What actually drives climate change — every number sourced.</span>
-      </div>
+    <header class="brandbar">
+      <a class="brand" href="/">climate<span>board</span></a>
+      <span class="tagline">what actually drives climate change — every number sourced</span>
+      <span class="spacer"></span>
+      <nav>
+        <a href="/" class={path === '/' ? 'active' : ''}>Dashboard</a>
+        <a href="/about" class={path.startsWith('/about') ? 'active' : ''}>About &amp; sources</a>
+      </nav>
     </header>
-    <main>
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <div class="inner">
-        <p>
-          Climateboard is a <a href="https://humankit.org">HumanKit</a> tool. Code is MIT-licensed open source.
-          Data: Our World in Data (CC-BY 4.0), IPCC AR6 / CEDA (CC-BY 4.0), NOAA GML (public domain),
-          UNEP &amp; WMO (cited with attribution). No tracking, no accounts, no ads.
-        </p>
-      </div>
-    </footer>
+    <slot />
   </body>
 </html>

@@ -228,6 +228,10 @@ const countries = [...latest.values()].filter((r) => r.co2 != null && r.populati
         emissionsMt: Math.round(r.co2 * 10) / 10,
         emissionsShare: r.co2 / total,
         populationShare: r.population / world.population,
+        perCapitaT: Math.round((r.co2 * 1e6 / r.population) * 100) / 100,
+        cumulativeShare: r.cumulative_co2_including_luc != null
+          ? r.cumulative_co2_including_luc / world.cumulative_co2_including_luc
+          : null,
       })),
       {
         label: 'Rest of world',
@@ -235,8 +239,17 @@ const countries = [...latest.values()].filter((r) => r.co2 != null && r.populati
         emissionsMt: Math.round((restCo2 + unattributed) * 10) / 10,
         emissionsShare: (restCo2 + unattributed) / total,
         populationShare: restPop / world.population,
+        perCapitaT: Math.round((restCo2 * 1e6 / restPop) * 100) / 100,
+        cumulativeShare: null,
       },
     ],
+    // Full remainder list powers the "Rest of world" zoom view.
+    restItems: rest.map((r) => ({
+      label: r.country,
+      emissionsShare: r.co2 / total,
+      populationShare: r.population / world.population,
+      perCapitaT: Math.round((r.co2 * 1e6 / r.population) * 100) / 100,
+    })),
     sources: [owidSource],
   });
 }
@@ -423,5 +436,79 @@ await writeData('co2-concentration.json', {
   trendPpmPerYear: Math.round(noaa.trend * 1000) / 1000,
   sources: [noaaSource],
 });
+
+/* -------------------------------- 4. HadCRUT5 global temperature series */
+
+const HADCRUT_URL = 'https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.0.2.0/analysis/diagnostics/HadCRUT.5.0.2.0.analysis.summary_series.global.annual.csv';
+const hadcrutSource = {
+  name: 'HadCRUT.5.0.2.0 global annual mean surface temperature anomalies (Met Office Hadley Centre / CRU, Morice et al. 2021)',
+  publisher: 'Met Office Hadley Centre',
+  url: 'https://www.metoffice.gov.uk/hadobs/hadcrut5/',
+  rawUrl: HADCRUT_URL,
+  license: 'Open Government Licence v3',
+  fetchedAt: FETCHED_AT,
+};
+
+console.log('Fetching HadCRUT5 temperature series…');
+{
+  let header = null;
+  const rows = [];
+  for await (const line of linesOf(HADCRUT_URL)) {
+    if (!header) { header = line; continue; }
+    const [y, anomaly] = line.split(',');
+    const a = Number(anomaly);
+    if (Number.isFinite(a)) rows.push({ year: Number(y), raw: a });
+  }
+  // Re-baseline from the file's native 1961–1990 reference to 1850–1900 by
+  // subtracting this series' own 1850–1900 mean (the standard approach used
+  // by the Met Office itself for pre-industrial comparisons).
+  const base = rows.filter((r) => r.year >= 1850 && r.year <= 1900);
+  const baseMean = base.reduce((s, r) => s + r.raw, 0) / base.length;
+  await writeData('temperature-series.json', {
+    title: 'Global surface temperature anomaly since 1850',
+    metric: 'Annual global mean surface temperature anomaly, °C relative to 1850–1900',
+    unit: '°C',
+    baseline: '1850–1900',
+    notes: [
+      `Native baseline is 1961–1990; re-baselined to 1850–1900 by subtracting this series' own 1850–1900 mean (${baseMean.toFixed(3)} °C).`,
+    ],
+    series: rows.map((r) => ({ year: r.year, anomalyC: Math.round((r.raw - baseMean) * 1000) / 1000 })),
+    sources: [hadcrutSource],
+  });
+}
+
+/* ------------------------------------ 5. Global plastic production (OWID) */
+
+const PLASTIC_URL = 'https://ourworldindata.org/grapher/global-plastics-production.csv';
+const plasticSource = {
+  name: 'Global annual plastics production (Our World in Data, based on Geyer et al.)',
+  publisher: 'Our World in Data',
+  url: 'https://ourworldindata.org/grapher/global-plastics-production',
+  rawUrl: PLASTIC_URL,
+  license: 'CC-BY 4.0',
+  fetchedAt: FETCHED_AT,
+};
+
+console.log('Fetching OWID plastics data…');
+{
+  let header = null;
+  let latestRow = null;
+  for await (const line of linesOf(PLASTIC_URL)) {
+    if (!header) { header = line; continue; }
+    const [entity, , y, tonnes] = line.split(',');
+    if (entity === 'World' && Number(tonnes) > 0) {
+      if (!latestRow || Number(y) > latestRow.year) latestRow = { year: Number(y), tonnes: Number(tonnes) };
+    }
+  }
+  await writeData('plastic-production.json', {
+    title: 'Global plastics production',
+    metric: 'Annual world plastics production; used as the rate for the "plastic produced this year" counter',
+    unit: 'tonnes per year',
+    referenceYear: latestRow.year,
+    tonnesPerYear: latestRow.tonnes,
+    tonnesPerSecond: latestRow.tonnes / (365.25 * 24 * 3600),
+    sources: [plasticSource],
+  });
+}
 
 console.log('Done. Review the files in data/ before committing.');
