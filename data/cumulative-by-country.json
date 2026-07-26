@@ -1,0 +1,58 @@
+{
+  "title": "Cumulative historical CO2 emissions by country",
+  "metric": "All-time CO2 including land-use change (1750 → latest year), share of world total",
+  "unit": "share of global total",
+  "referenceYear": 2024,
+  "items": [
+    {
+      "label": "United States",
+      "share": 0.20372201860127964
+    },
+    {
+      "label": "China",
+      "share": 0.13070919516115595
+    },
+    {
+      "label": "Russia",
+      "share": 0.08250782276640133
+    },
+    {
+      "label": "Brazil",
+      "share": 0.05067930096782515
+    },
+    {
+      "label": "India",
+      "share": 0.03837629216818401
+    },
+    {
+      "label": "Germany",
+      "share": 0.03449295344537447
+    },
+    {
+      "label": "Indonesia",
+      "share": 0.0315960293355898
+    },
+    {
+      "label": "United Kingdom",
+      "share": 0.02899211876558068
+    },
+    {
+      "label": "Canada",
+      "share": 0.027636479572946328
+    },
+    {
+      "label": "Rest of world",
+      "share": null
+    }
+  ],
+  "sources": [
+    {
+      "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (combining Global Carbon Project, EIA, UN population data)",
+      "url": "https://github.com/owid/co2-data",
+      "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

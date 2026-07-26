@@ -1,0 +1,93 @@
+{
+  "title": "CO2 emissions by country",
+  "metric": "Territorial fossil CO2 emissions vs share of world population",
+  "unit": "share of global total",
+  "referenceYear": 2024,
+  "worldTotalMt": 38599,
+  "worldPopulation": 8161972574,
+  "notes": [
+    "The GCP world total includes international aviation & shipping (~1201 Mt, 3.1%) which is not attributed to any country; it is counted under \"Rest of world\"."
+  ],
+  "items": [
+    {
+      "label": "China",
+      "iso": "CHN",
+      "emissionsMt": 12289,
+      "emissionsShare": 0.3183805631388804,
+      "populationShare": 0.17389439515163949
+    },
+    {
+      "label": "United States",
+      "iso": "USA",
+      "emissionsMt": 4904.1,
+      "emissionsShare": 0.12705442153853438,
+      "populationShare": 0.04232145634749593
+    },
+    {
+      "label": "India",
+      "iso": "IND",
+      "emissionsMt": 3193.5,
+      "emissionsShare": 0.08273563860305942,
+      "populationShare": 0.17776778491292194
+    },
+    {
+      "label": "Russia",
+      "iso": "RUS",
+      "emissionsMt": 1780.5,
+      "emissionsShare": 0.04612926414024889,
+      "populationShare": 0.017743311397703798
+    },
+    {
+      "label": "Japan",
+      "iso": "JPN",
+      "emissionsMt": 961.9,
+      "emissionsShare": 0.024919752225069015,
+      "populationShare": 0.015162148595575518
+    },
+    {
+      "label": "Indonesia",
+      "iso": "IDN",
+      "emissionsMt": 812.2,
+      "emissionsShare": 0.02104274411352667,
+      "populationShare": 0.034732772063343124
+    },
+    {
+      "label": "Iran",
+      "iso": "IRN",
+      "emissionsMt": 792.6,
+      "emissionsShare": 0.020535238370698525,
+      "populationShare": 0.011218824391996786
+    },
+    {
+      "label": "Saudi Arabia",
+      "iso": "SAU",
+      "emissionsMt": 692.1,
+      "emissionsShare": 0.017931567323542334,
+      "populationShare": 0.004161095947343476
+    },
+    {
+      "label": "South Korea",
+      "iso": "KOR",
+      "emissionsMt": 583.7,
+      "emissionsShare": 0.015121774693357874,
+      "populationShare": 0.006336407839049423
+    },
+    {
+      "label": "Rest of world",
+      "iso": null,
+      "emissionsMt": 12588.9,
+      "emissionsShare": 0.3261490358530831,
+      "populationShare": 0.5154754445515244
+    }
+  ],
+  "sources": [
+    {
+      "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (combining Global Carbon Project, EIA, UN population data)",
+      "url": "https://github.com/owid/co2-data",
+      "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

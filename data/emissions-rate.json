@@ -1,0 +1,17 @@
+{
+  "title": "Global fossil CO2 emission rate",
+  "metric": "Latest annual fossil CO2 emissions, used as the rate for the \"emitted this year\" counter",
+  "referenceYear": 2024,
+  "tonnesPerYear": 38598578000,
+  "tonnesPerSecond": 1223.115129160646,
+  "sources": [
+    {
+      "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (combining Global Carbon Project, EIA, UN population data)",
+      "url": "https://github.com/owid/co2-data",
+      "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

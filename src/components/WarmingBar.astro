@@ -1,0 +1,201 @@
+---
+interface Segment {
+  id: string;
+  label: string;
+  warmingC: number;
+  low?: number;
+  high?: number;
+  detail?: { label: string; warmingC?: number; shareOfGas?: number; low?: number; high?: number }[];
+  detailNote?: string;
+  detailSource?: { name: string; url?: string };
+}
+interface Attribution {
+  segments: Segment[];
+  observedWarmingC: { value: number; low: number; high: number };
+  parisLimitsC: number[];
+  referencePeriod: string;
+}
+interface Current {
+  humanInducedWarming: { valueC: number; period: string };
+}
+interface Props {
+  data: Attribution;
+  current: Current;
+}
+const { data, current } = Astro.props;
+
+const COLORS: Record<string, string> = {
+  co2: '#ff7b72',
+  ch4: '#ffa657',
+  n2o: '#e3b341',
+  fgases: '#d2a8ff',
+  'other-warming': '#bc8cff',
+  'aerosol-cooling': '#79c0ff',
+  'land-use': '#56d4bc',
+};
+
+const W = 1000, H = 260, PAD = 12;
+const X = (v: number) => PAD + (v / 2) * (W - 2 * PAD);
+const BAR_Y = 74, BAR_H = 54, AXIS_Y = 214;
+
+let run = 0;
+const rects = data.segments.map((s) => {
+  const x0 = X(run);
+  run += s.warmingC;
+  const x1 = X(run);
+  return { ...s, x: Math.min(x0, x1), w: Math.abs(x1 - x0), color: COLORS[s.id] ?? '#8b949e' };
+});
+const net = run;
+const fmt = (v: number) => (v > 0 ? '+' : '') + v.toFixed(2);
+
+const popoverData = Object.fromEntries(
+  data.segments.map((s) => [
+    s.id,
+    {
+      label: s.label,
+      warmingC: s.warmingC,
+      low: s.low,
+      high: s.high,
+      detail: s.detail,
+      detailNote: s.detailNote,
+      detailSource: s.detailSource,
+    },
+  ])
+);
+---
+<div class="warming-card warming-bar">
+  <h2>What is causing the warming?</h2>
+  <p class="card-sub">
+    Attributed warming by driver, {data.referencePeriod}. Warming drivers stack up from zero;
+    cooling drivers (aerosols, land-use) pull the total back down.
+    Observed warming in that period: {data.observedWarmingC.value} °C
+    (very likely {data.observedWarmingC.low}–{data.observedWarmingC.high} °C).
+  </p>
+
+  <svg class="warming-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Waterfall of warming contributions by driver">
+    {/* Paris limit markers */}
+    {data.parisLimitsC.map((p) => (
+      <>
+        <line x1={X(p)} y1={34} x2={X(p)} y2={AXIS_Y} stroke="var(--paris)" stroke-dasharray="5 4" stroke-width="1.5" />
+        <text x={p >= 2 ? W - PAD : X(p)} y={26} text-anchor={p >= 2 ? 'end' : 'middle'} font-size="12" fill="var(--paris)">Paris limit {p} °C</text>
+      </>
+    ))}
+
+    {/* Waterfall segments */}
+    {rects.map((r) => (
+      <rect
+        class="wb-seg"
+        data-seg={r.id}
+        x={r.x} y={BAR_Y} width={Math.max(r.w, 1.5)} height={BAR_H}
+        rx="4" fill={r.color} tabindex="0" role="button"
+        aria-label={`${r.label}: ${fmt(r.warmingC)} degrees. Activate for details.`}
+      >
+        <title>{r.label}: {fmt(r.warmingC)} °C</title>
+      </rect>
+    ))}
+
+    {/* Net marker */}
+    <line x1={X(net)} y1={52} x2={X(net)} y2={AXIS_Y} stroke="var(--text)" stroke-dasharray="3 3" />
+    <text x={X(net)} y={BAR_Y + BAR_H + 18} text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--text)">
+      Net human-caused warming ≈ {fmt(net)} °C
+    </text>
+
+    {/* Current warming marker */}
+    <line x1={X(current.humanInducedWarming.valueC)} y1={BAR_Y - 14} x2={X(current.humanInducedWarming.valueC)} y2={AXIS_Y} stroke="var(--warm)" stroke-width="2" />
+    <text x={X(current.humanInducedWarming.valueC)} y={BAR_Y - 20} text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--warm)">
+      Today: ≈{current.humanInducedWarming.valueC.toFixed(2)} °C ({current.humanInducedWarming.period})
+    </text>
+
+    {/* Axis */}
+    <line x1={PAD} y1={AXIS_Y} x2={W - PAD} y2={AXIS_Y} stroke="var(--border)" />
+    {[0, 0.5, 1.0, 1.5, 2.0].map((t) => (
+      <>
+        <line x1={X(t)} y1={AXIS_Y} x2={X(t)} y2={AXIS_Y + 5} stroke="var(--border)" />
+        <text x={X(t)} y={AXIS_Y + 20} text-anchor="middle" font-size="12" fill="var(--text-dim)">{t.toFixed(1)}</text>
+      </>
+    ))}
+    <text x={W - PAD} y={AXIS_Y + 38} text-anchor="end" font-size="11" fill="var(--text-faint)">
+      °C above 1850–1900 average
+    </text>
+  </svg>
+
+  <div class="wb-chips">
+    {rects.map((r) => (
+      <button type="button" class="wb-chip" data-seg={r.id}>
+        <span class="swatch" style={`background:${r.color}`}></span>
+        {r.label} {fmt(r.warmingC)} °C
+      </button>
+    ))}
+  </div>
+
+  <div class="wb-popover" aria-live="polite">
+    <p class="hint">Click a bar segment (or a chip) for its breakdown, uncertainty range, and source.</p>
+  </div>
+
+  <div class="wb-data" hidden>{JSON.stringify(popoverData)}</div>
+</div>
+
+<script>
+  document.querySelectorAll('.warming-bar').forEach((rootEl) => {
+    const root = rootEl as HTMLElement;
+    const data = JSON.parse(root.querySelector('.wb-data').textContent);
+    const pop = root.querySelector('.wb-popover') as HTMLElement;
+    const fmt = (v) => (v > 0 ? '+' : '') + v.toFixed(3);
+
+    function show(id) {
+      const s = data[id];
+      if (!s) return;
+      pop.replaceChildren();
+      const h = document.createElement('h4');
+      h.textContent = `${s.label}: ${fmt(s.warmingC)} °C`;
+      pop.appendChild(h);
+      if (s.low != null && s.high != null) {
+        const r = document.createElement('p');
+        r.className = 'wb-range';
+        r.textContent = `Very likely range: ${fmt(s.low)} to ${fmt(s.high)} °C`;
+        pop.appendChild(r);
+      }
+      if (s.detail) {
+        if (s.detailNote) {
+          const n = document.createElement('p');
+          n.className = 'wb-range';
+          n.textContent = s.detailNote;
+          pop.appendChild(n);
+        }
+        const ul = document.createElement('ul');
+        s.detail.forEach((d) => {
+          const li = document.createElement('li');
+          li.textContent =
+            d.warmingC != null
+              ? `${d.label}: ${fmt(d.warmingC)} °C` + (d.low != null ? ` (range ${fmt(d.low)} to ${fmt(d.high)})` : '')
+              : `${d.label}: ~${Math.round(d.shareOfGas * 100)}%`;
+          ul.appendChild(li);
+        });
+        pop.appendChild(ul);
+        if (s.detailSource) {
+          const src = document.createElement('p');
+          src.className = 'wb-range';
+          src.textContent = 'Breakdown source: ';
+          if (s.detailSource.url) {
+            const a = document.createElement('a');
+            a.href = s.detailSource.url;
+            a.textContent = s.detailSource.name;
+            src.appendChild(a);
+          } else src.append(s.detailSource.name);
+          pop.appendChild(src);
+        }
+      }
+      root.querySelectorAll('.wb-chip').forEach((c) => c.classList.toggle('active', c.dataset.seg === id));
+    }
+
+    root.querySelectorAll('[data-seg]').forEach((el) => {
+      el.addEventListener('click', () => show(el.dataset.seg));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          show(el.dataset.seg);
+        }
+      });
+    });
+  });
+</script>

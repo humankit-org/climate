@@ -1,0 +1,88 @@
+---
+interface Segment {
+  label: string;
+  value: number; // share, 0..1
+  color: string;
+  tooltip: string;
+}
+interface Ring {
+  segments: Segment[];
+}
+interface LegendRow {
+  label: string;
+  color: string;
+  values: string[]; // one per ring
+}
+interface Props {
+  rings: Ring[]; // outer ring first, inner ring second (optional)
+  centerValue: string;
+  centerLabel: string;
+  legend: LegendRow[];
+  legendHeaders?: string[];
+}
+const { rings, centerValue, centerLabel, legend, legendHeaders = [] } = Astro.props;
+
+const C = 130;
+const ringGeom = [
+  { r: 104, sw: 26 },
+  { r: 62, sw: 26 },
+];
+
+function ringSegments(ring: Ring, r: number) {
+  const circ = 2 * Math.PI * r;
+  let acc = 0;
+  return ring.segments
+    .filter((s) => s.value > 0)
+    .map((s) => {
+      const arc = Math.max(s.value * circ - (s.value * circ > 3 ? 1.5 : 0), 0.4);
+      const out = { ...s, arc, circ, offset: acc };
+      acc += s.value * circ;
+      return out;
+    });
+}
+---
+<div class="donut-wrap">
+  <svg viewBox="0 0 260 260" role="img" aria-label={centerLabel}>
+    {rings.map((ring, i) => {
+      const { r, sw } = ringGeom[i];
+      return ringSegments(ring, r).map((s) => (
+        <circle
+          cx={C} cy={C} r={r}
+          fill="none"
+          stroke={s.color}
+          stroke-width={sw}
+          stroke-dasharray={`${s.arc} ${s.circ - s.arc}`}
+          stroke-dashoffset={-s.offset}
+          transform={`rotate(-90 ${C} ${C})`}
+        >
+          <title>{s.tooltip}</title>
+        </circle>
+      ));
+    })}
+    <text x={C} y={C - 4} text-anchor="middle" class="donut-center-value">{centerValue}</text>
+    <text x={C} y={C + 14} text-anchor="middle" class="donut-center-label">{centerLabel}</text>
+  </svg>
+  <ul class="legend">
+    {legendHeaders.length > 0 && (
+      <li aria-hidden="true">
+        <span class="swatch" style="visibility:hidden"></span>
+        <span class="legend-label"></span>
+        <span class="legend-vals">{legendHeaders.join(' / ')}</span>
+      </li>
+    )}
+    {legend.map((row) => (
+      <li>
+        <span class="swatch" style={`background:${row.color}`}></span>
+        <span class="legend-label">{row.label}</span>
+        <span class="legend-vals">
+          {row.values.map((v, i) => (
+            <>
+              {i > 0 && ' / '}
+              {i === 0 ? <em>{v}</em> : v}
+            </>
+          ))}
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>

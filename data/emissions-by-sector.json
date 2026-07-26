@@ -1,0 +1,74 @@
+{
+  "title": "Greenhouse gas emissions by sector",
+  "metric": "Global GHG by sector (CO2-equivalents)",
+  "unit": "share of global total",
+  "referenceYear": 2023,
+  "worldTotalMtCO2e": 51986,
+  "items": [
+    {
+      "label": "Electricity and heat",
+      "valueMtCO2e": 17006,
+      "share": 0.32713545806839894
+    },
+    {
+      "label": "Transport",
+      "valueMtCO2e": 8483,
+      "share": 0.16318513329700005
+    },
+    {
+      "label": "Agriculture",
+      "valueMtCO2e": 6241,
+      "share": 0.12005918644369257
+    },
+    {
+      "label": "Manufacturing and construction",
+      "valueMtCO2e": 6205,
+      "share": 0.11935360966276475
+    },
+    {
+      "label": "Fugitive emissions",
+      "valueMtCO2e": 3432,
+      "share": 0.06601321248561871
+    },
+    {
+      "label": "Buildings",
+      "valueMtCO2e": 3202,
+      "share": 0.061593181348082816
+    },
+    {
+      "label": "Industry",
+      "valueMtCO2e": 3173,
+      "share": 0.061030146027357506
+    },
+    {
+      "label": "Waste",
+      "valueMtCO2e": 1949,
+      "share": 0.037487896820852386
+    },
+    {
+      "label": "Aviation and shipping",
+      "valueMtCO2e": 1224,
+      "share": 0.023543211925204408
+    },
+    {
+      "label": "Other fuel combustion",
+      "valueMtCO2e": 604,
+      "share": 0.01162098849898878
+    },
+    {
+      "label": "Land-use change and forestry",
+      "valueMtCO2e": 467,
+      "share": 0.008977975422039057
+    }
+  ],
+  "sources": [
+    {
+      "name": "Our World in Data — Greenhouse gas emissions by sector",
+      "publisher": "Our World in Data, based on Climate Watch / CAIT (World Resources Institute)",
+      "url": "https://ourworldindata.org/grapher/ghg-emissions-by-sector",
+      "rawUrl": "https://ourworldindata.org/grapher/ghg-emissions-by-sector.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

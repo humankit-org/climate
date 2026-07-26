@@ -1,0 +1,39 @@
+{
+  "title": "Current global warming",
+  "metric": "Human-induced warming relative to 1850–1900. Used as the anchor for the emulated temperature counter.",
+  "unit": "°C",
+  "humanInducedWarming": {
+    "valueC": 1.37,
+    "period": "single year 2025",
+    "note": "Best estimate (p50). Decadal 2016–2025: 1.24 °C [1.0–1.5].",
+    "anchorDate": "2025-07-01"
+  },
+  "warmingRate": {
+    "perDecadeC": 0.27,
+    "low": 0.2,
+    "high": 0.4,
+    "period": "2016–2025"
+  },
+  "latestSingleYearObserved": {
+    "valueC": 1.55,
+    "uncertaintyC": 0.13,
+    "year": 2024,
+    "note": "Single-year observed anomaly vs 1850–1900 (WMO State of the Global Climate 2024). Single years wiggle around the human-induced trend."
+  },
+  "sources": [
+    {
+      "name": "Indicators of Global Climate Change 2025 (Forster et al., 2026, Earth System Science Data 18, 3889)",
+      "publisher": "Copernicus / ESSD",
+      "url": "https://essd.copernicus.org/articles/18/3889/2026/",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-24"
+    },
+    {
+      "name": "WMO State of the Global Climate 2024",
+      "publisher": "World Meteorological Organization",
+      "url": "https://wmo.int/publication-series/state-of-global-climate-2024",
+      "license": "WMO, cited with attribution",
+      "fetchedAt": "2026-07-24"
+    }
+  ]
+}

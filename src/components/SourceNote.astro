@@ -1,0 +1,24 @@
+---
+interface Source {
+  name: string;
+  url?: string;
+  license?: string;
+  fetchedAt?: string;
+}
+interface Props {
+  sources: Source[];
+  reference?: string | number | null;
+}
+const { sources, reference } = Astro.props;
+---
+<p class="source-note">
+  Source:
+  {sources.map((s, i) => (
+    <>
+      {i > 0 && ' · '}
+      {s.url ? <a href={s.url}>{s.name}</a> : s.name}
+      {s.license ? ` (${s.license})` : ''}
+    </>
+  ))}
+  {reference != null && <> · Reference: {reference}</>}
+</p>

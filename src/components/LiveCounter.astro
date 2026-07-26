@@ -1,0 +1,59 @@
+---
+import SourceNote from './SourceNote.astro';
+
+interface Source {
+  name: string;
+  url?: string;
+  license?: string;
+}
+interface Props {
+  label: string;
+  unit: string;
+  anchorValue: number;
+  anchorISO: string; // when the anchor value was valid
+  ratePerSecond: number;
+  decimals: number;
+  note: string;
+  sources: Source[];
+  reference?: string | number;
+}
+const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, sources, reference } = Astro.props;
+---
+<div
+  class="counter-card counter"
+  data-anchor={anchorValue}
+  data-anchor-iso={anchorISO}
+  data-rate={ratePerSecond}
+  data-decimals={decimals}
+>
+  <span class="counter-label">{label}</span>
+  <div class="counter-value" aria-live="off">
+    <span class="counter-num">{anchorValue.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}</span><span class="counter-unit">{unit}</span>
+  </div>
+  <p class="counter-note">{note}</p>
+  <SourceNote sources={sources} reference={reference} />
+</div>
+
+<script>
+  const counters = [...document.querySelectorAll('.counter')];
+  if (counters.length) {
+    const items = counters.map((el) => ({
+      num: el.querySelector('.counter-num'),
+      anchor: Number(el.dataset.anchor),
+      t0: new Date(el.dataset.anchorIso).getTime(),
+      rate: Number(el.dataset.rate),
+      decimals: Number(el.dataset.decimals),
+    }));
+    const fmt = (v, d) =>
+      v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const tick = () => {
+      const now = Date.now();
+      items.forEach((c) => {
+        const v = c.anchor + ((now - c.t0) / 1000) * c.rate;
+        c.num.textContent = fmt(v, c.decimals);
+      });
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+</script>

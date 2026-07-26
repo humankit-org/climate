@@ -1,0 +1,54 @@
+{
+  "title": "CO2 emissions by source",
+  "metric": "Global CO2 by fuel/source, including land-use change",
+  "unit": "share of global total",
+  "referenceYear": 2024,
+  "worldTotalMt": 43184,
+  "items": [
+    {
+      "label": "Coal",
+      "emissionsMt": 15805,
+      "share": 0.36599717006875315
+    },
+    {
+      "label": "Oil",
+      "emissionsMt": 12471,
+      "share": 0.28877757010869376
+    },
+    {
+      "label": "Gas",
+      "emissionsMt": 8010,
+      "share": 0.18548100402166653
+    },
+    {
+      "label": "Cement",
+      "emissionsMt": 1473,
+      "share": 0.03410557147808702
+    },
+    {
+      "label": "Flaring",
+      "emissionsMt": 416,
+      "share": 0.009626416100300648
+    },
+    {
+      "label": "Other industry",
+      "emissionsMt": 424,
+      "share": 0.009827138181081885
+    },
+    {
+      "label": "Land-use change",
+      "emissionsMt": 4586,
+      "share": 0.10618513004141711
+    }
+  ],
+  "sources": [
+    {
+      "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (combining Global Carbon Project, EIA, UN population data)",
+      "url": "https://github.com/owid/co2-data",
+      "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

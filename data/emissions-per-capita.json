@@ -1,0 +1,59 @@
+{
+  "title": "Fossil CO2 emissions per person",
+  "metric": "Territorial fossil CO2 per capita, countries with population ≥ 1 million",
+  "unit": "tonnes CO2 per person per year",
+  "referenceYear": 2024,
+  "worldAverage": 4.73,
+  "items": [
+    {
+      "label": "Qatar",
+      "value": 41.27
+    },
+    {
+      "label": "Kuwait",
+      "value": 26.25
+    },
+    {
+      "label": "Bahrain",
+      "value": 24.27
+    },
+    {
+      "label": "Trinidad and Tobago",
+      "value": 22.93
+    },
+    {
+      "label": "Saudi Arabia",
+      "value": 20.38
+    },
+    {
+      "label": "United Arab Emirates",
+      "value": 20.13
+    },
+    {
+      "label": "Oman",
+      "value": 15.65
+    },
+    {
+      "label": "Australia",
+      "value": 14.48
+    },
+    {
+      "label": "United States",
+      "value": 14.2
+    },
+    {
+      "label": "Kazakhstan",
+      "value": 13.94
+    }
+  ],
+  "sources": [
+    {
+      "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (combining Global Carbon Project, EIA, UN population data)",
+      "url": "https://github.com/owid/co2-data",
+      "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

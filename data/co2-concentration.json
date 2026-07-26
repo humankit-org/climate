@@ -1,0 +1,20 @@
+{
+  "title": "Atmospheric CO2 concentration",
+  "metric": "Mauna Loa monthly mean, with linear trend of the most recent 120 months",
+  "unit": "ppm",
+  "anchor": {
+    "date": "2026-06",
+    "ppm": 431.44
+  },
+  "trendPpmPerYear": 2.6,
+  "sources": [
+    {
+      "name": "Trends in Atmospheric Carbon Dioxide — Mauna Loa monthly means",
+      "publisher": "NOAA Global Monitoring Laboratory",
+      "url": "https://gml.noaa.gov/ccgg/trends/",
+      "rawUrl": "https://gml.noaa.gov/aftp/products/trends/co2/co2_mm_mlo.txt",
+      "license": "Public domain (US Government)",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}

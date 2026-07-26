@@ -1,0 +1,229 @@
+/* Climateboard — dark dashboard theme.
+   Colors are CSS custom properties so a light theme can be added later
+   by swapping values under a [data-theme="light"] selector. */
+:root {
+  --bg: #0b0e13;
+  --bg-elev: #131821;
+  --bg-hover: #1a2130;
+  --border: #242e3d;
+  --text: #e8edf3;
+  --text-dim: #93a1b3;
+  --text-faint: #6b7a8d;
+  --accent: #58a6ff;
+  --warm: #ff7b72;
+  --cool: #79c0ff;
+  --paris: #ffa657;
+  --radius: 14px;
+  --maxw: 1080px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+
+.site-header {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 1.2rem 1rem 0;
+}
+.brand { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.brand h1 { font-size: 1.35rem; margin: 0; letter-spacing: 0.2px; }
+.brand .tagline { color: var(--text-dim); font-size: 0.85rem; }
+
+/* --- Tabs --- */
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tabs button {
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.tab-panel { padding: 1.4rem 0 2.5rem; }
+
+main { max-width: var(--maxw); margin: 0 auto; padding: 0 1rem; }
+
+.lede { color: var(--text-dim); max-width: 62ch; margin: 0.2rem 0 1.2rem; }
+
+/* --- Swipe deck --- */
+.deck { position: relative; }
+.deck-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.6rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.deck-card {
+  scroll-snap-align: start;
+  flex: 0 0 min(100%, 560px);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+.deck-card h3 { margin: 0 0 0.15rem; font-size: 1.05rem; }
+.card-sub { margin: 0 0 0.9rem; color: var(--text-dim); font-size: 0.8rem; }
+
+.deck-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+.deck-nav button {
+  appearance: none;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  width: 2.2rem; height: 2.2rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.deck-nav button:hover { background: var(--bg-hover); }
+.deck-dots { display: flex; gap: 0.45rem; }
+.deck-dots .dot {
+  width: 8px; height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.2s, transform 0.2s;
+}
+.deck-dots .dot.active { background: var(--accent); transform: scale(1.25); }
+.deck-hint { text-align: center; color: var(--text-faint); font-size: 0.75rem; margin-top: 0.5rem; }
+
+/* --- Donut chart --- */
+.donut-wrap { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+.donut-wrap svg { flex: 0 0 auto; max-width: 250px; width: 55%; min-width: 180px; height: auto; }
+.donut-center-value { font-size: 15px; font-weight: 700; fill: var(--text); }
+.donut-center-label { font-size: 10.5px; fill: var(--text-dim); }
+.legend { list-style: none; margin: 0; padding: 0; flex: 1 1 200px; font-size: 0.83rem; }
+.legend li { display: flex; align-items: center; gap: 0.5rem; padding: 0.18rem 0; }
+.legend .swatch { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; }
+.legend .legend-label { flex: 1; }
+.legend .legend-vals { color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend .legend-vals em { font-style: normal; color: var(--text); }
+
+/* --- Bar list (per-capita) --- */
+.barlist { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+.barlist li { display: grid; grid-template-columns: 9.5em 1fr 4.2em; align-items: center; gap: 0.6rem; padding: 0.22rem 0; }
+.barlist .bar { height: 14px; background: var(--bg-hover); border-radius: 4px; overflow: hidden; }
+.barlist .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.barlist li.world-avg .bar > span { background: var(--text-faint); }
+.barlist .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+
+/* --- Warming bar (Tab 2) --- */
+.warming-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.2rem 1rem;
+}
+.warming-card h2 { margin: 0 0 0.2rem; font-size: 1.2rem; }
+.warming-svg { width: 100%; height: auto; display: block; margin-top: 0.8rem; }
+.wb-seg { cursor: pointer; }
+.wb-seg:hover, .wb-seg:focus-visible { filter: brightness(1.25); outline: none; }
+.wb-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+.wb-chip {
+  appearance: none;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.wb-chip:hover, .wb-chip.active { background: var(--bg-hover); border-color: var(--text-faint); }
+.wb-chip .swatch { width: 9px; height: 9px; border-radius: 3px; }
+.wb-popover {
+  margin-top: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  min-height: 3.2rem;
+}
+.wb-popover h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.wb-popover .wb-range { color: var(--text-dim); }
+.wb-popover ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--text-dim); }
+.wb-popover .hint { color: var(--text-faint); margin: 0; }
+
+/* --- Counters (Tab 3) --- */
+.counters { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.counter-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.3rem 1.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.counter-label { color: var(--text-dim); font-size: 0.9rem; }
+.counter-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  word-break: break-all;
+}
+.counter-unit { font-size: 0.55em; color: var(--text-dim); font-weight: 400; margin-left: 0.3em; }
+.counter-note { color: var(--text-faint); font-size: 0.78rem; margin: 0; }
+
+/* --- Source note --- */
+.source-note {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+.source-note a { color: var(--text-dim); }
+
+/* --- Footer --- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+  padding: 1.5rem 1rem 2.5rem;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+.site-footer .inner { max-width: var(--maxw); margin: 0 auto; }
+
+@media (max-width: 640px) {
+  .deck-card { flex-basis: 88%; }
+  .legend .legend-vals { white-space: normal; text-align: right; }
+}

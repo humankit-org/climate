@@ -1,0 +1,84 @@
+{
+  "title": "CO2 emissions vs economic output, by country",
+  "metric": "Territorial fossil CO2 share vs share of world GDP (PPP, inflation- and living-cost-adjusted, 2011 international-$, Maddison Project)",
+  "unit": "share of global total",
+  "referenceYear": 2022,
+  "worldTotalMt": 37528,
+  "worldGdpInternationalDollars2011": 130112562171125,
+  "notes": [
+    "GDP data lags emissions data; this chart uses 2022 for both measures.",
+    "International aviation & shipping (~1050 Mt) is not attributed to any country and is counted under \"Rest of world\"."
+  ],
+  "items": [
+    {
+      "label": "China",
+      "iso": "CHN",
+      "emissionsShare": 0.31208374661613947,
+      "gdpShare": 0.20725144860109737
+    },
+    {
+      "label": "United States",
+      "iso": "USA",
+      "emissionsShare": 0.13471097792027253,
+      "gdpShare": 0.14981774132773928
+    },
+    {
+      "label": "India",
+      "iso": "IND",
+      "emissionsShare": 0.07544098073711968,
+      "gdpShare": 0.08051681152628876
+    },
+    {
+      "label": "Russia",
+      "iso": "RUS",
+      "emissionsShare": 0.04464589465513981,
+      "gdpShare": 0.0286785592975364
+    },
+    {
+      "label": "Japan",
+      "iso": "JPN",
+      "emissionsShare": 0.027436879880935114,
+      "gdpShare": 0.03669511050273954
+    },
+    {
+      "label": "Iran",
+      "iso": "IRN",
+      "emissionsShare": 0.020442939686295798,
+      "gdpShare": 0.012083453195043682
+    },
+    {
+      "label": "Indonesia",
+      "iso": "IDN",
+      "emissionsShare": 0.020198933733691044,
+      "gdpShare": 0.026900505074026988
+    },
+    {
+      "label": "Germany",
+      "iso": "DEU",
+      "emissionsShare": 0.017795966736422114,
+      "gdpShare": 0.03004792687732218
+    },
+    {
+      "label": "Saudi Arabia",
+      "iso": "SAU",
+      "emissionsShare": 0.01777334349149895,
+      "gdpShare": 0.014017756332683784
+    },
+    {
+      "label": "Rest of world",
+      "iso": null,
+      "emissionsShare": 0.329470336542485,
+      "gdpShare": 0.41527713607113276
+    }
+  ],
+  "sources": [
+    {
+      "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (combining Global Carbon Project, EIA, UN population data)",
+      "url": "https://github.com/owid/co2-data",
+      "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-26"
+    }
+  ]
+}
