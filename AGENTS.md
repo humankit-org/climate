@@ -28,9 +28,13 @@ pre-renders SVG charts from data at build time, ships plain HTML/CSS/JS,
 zero framework JS to the browser. Nothing in the product spec is limited by
 Astro; ejecting later is easy since output is near-handwritten HTML.
 
-Deployment: Cloudflare Pages, git-connected (user set this up). Build
-command `npm run build`, output dir `dist`. Assume pushes to the connected
-branch go live.
+Deployment: **Cloudflare Workers Static Assets**, git-connected (Cloudflare's
+autoconfig set it up as a Workers project, not Pages). `wrangler.jsonc`
+must keep `assets.directory = "./dist"` — the bot initially guessed `"."`,
+which served a stale placeholder `index.html` from the repo root. Build
+command in the Cloudflare dashboard: `npm run build`; deploy command
+`npx wrangler deploy` is correct. Assume pushes to the connected branch
+go live.
 
 ## Product spec (v1)
 
