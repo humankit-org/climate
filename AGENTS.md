@@ -13,15 +13,26 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 
 **v1 built: full-screen slide UI.** Astro 5 static site. One graph per
 screen with info panel right; nested scroll-snap shell (vertical = tabs,
-horizontal = graphs); dots-minimap rail on the left; brand bar on top.
-Interactive donuts (hover glow + info box, "Rest of world" zoom, click a
-country to rotate/align the inner ring), vertical warming-attribution
-waterfall as the final bar of a faded HadCRUT5 hockey stick with a live
-counter on it, CO2-ppm corner counters on current-year slides, live-stats
-dashboard (ppm, warming, emitted CO2, plastic production), and an
-`/about` disclaimer + sources page. Data pipeline
-(`scripts/fetch-data.mjs`) regenerates `data/*.json` from OWID, NOAA,
-HadCRUT5; curated IPCC/IGCC files are hand-maintained. See `data/README.md`.
+horizontal = graphs); dots-minimap rail + prev/next arrows; brand bar on
+top. **Four tabs:** Emissions (country, sector, fuel, gas, consumption),
+Temperature (hockey stick + driver bar), Stats (live-estimate dashboard),
+Historical (cumulative). The country slide merges the population and GDP
+variants into one donut with an inner-ring morph toggle. Donuts: thick
+rings with on-arc labels, hover glow + info box, "Rest of world"
+normalized zoom, click-to-align (larger arc centered pointing right) with
+a per-country zoom panel (stats + import/export bars). Temperature:
+faded HadCRUT5 hockey stick with the vertical warming-driver bar as its
+final entry (cooling drivers described in text, not drawn), live °C
+counter under the bar. Country slide corner shows the emulated
+CO2-emitted-this-year counter. `/about` = disclaimer + full source list;
+each slide carries a one-line source credit linking there.
+Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from
+OWID, NOAA, HadCRUT5; curated IPCC/IGCC files are hand-maintained.
+See `data/README.md`.
+
+UI verification: headless Firefox cannot render in this environment
+(SWGL framebuffer error); use Playwright + Chromium installed OUTSIDE the
+repo (e.g. /tmp) to screenshot slides (`/#slide-<id>` deep links work).
 
 Stack: **Astro 5** (chosen 2026-07), static output to `dist/`. Rationale:
 pre-renders SVG charts from data at build time, ships plain HTML/CSS/JS,

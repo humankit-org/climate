@@ -1,11 +1,6 @@
 ---
 import SourceNote from './SourceNote.astro';
 
-interface Source {
-  name: string;
-  url?: string;
-  license?: string;
-}
 interface Props {
   label: string;
   unit: string;
@@ -14,10 +9,9 @@ interface Props {
   ratePerSecond: number;
   decimals: number;
   note: string;
-  sources: Source[];
-  reference?: string | number;
+  short: string; // compact source credit
 }
-const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, sources, reference } = Astro.props;
+const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, short } = Astro.props;
 ---
 <div class="counter-card">
   <span class="counter-label">{label}</span>
@@ -31,5 +25,5 @@ const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, sour
     >{anchorValue.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}</span><span class="counter-unit">{unit}</span>
   </div>
   <p class="counter-note">{note}</p>
-  <SourceNote sources={sources} reference={reference} />
+  <SourceNote short={short} />
 </div>

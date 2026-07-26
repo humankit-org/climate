@@ -54,22 +54,23 @@ const X_YEAR = (i: number) => PAD_L + i * slotW + (slotW - barW) / 2;
 const attX = PAD_L + n * slotW + slotW * 0.5;
 const attW = Math.min(barZone * 0.52, 64);
 
-// vertical waterfall of attribution segments
+// vertical stack of warming drivers (cooling drivers are described in the
+// info panel, not drawn, to keep the chart uncluttered)
+const warmSegs = data.segments.filter((s) => s.warmingC > 0);
 let run = 0;
-const wrects = data.segments.map((s) => {
+const wrects = warmSegs.map((s) => {
   const y0 = run;
   run += s.warmingC;
   const y1 = run;
   return { ...s, yTop: Y(Math.max(y0, y1)), yBot: Y(Math.min(y0, y1)), color: COLORS[s.id] ?? '#8b949e' };
 });
-const net = run;
-const gross = data.segments.filter((s) => s.warmingC > 0).reduce((sum, s) => sum + s.warmingC, 0);
+const gross = run;
 
 const fmt = (v: number) => (v > 0 ? '+' : '') + v.toFixed(2);
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 
 const popoverData = Object.fromEntries(
-  data.segments.map((s) => [
+  warmSegs.map((s) => [
     s.id,
     { label: s.label, warmingC: s.warmingC, low: s.low, high: s.high, detail: s.detail, detailNote: s.detailNote, detailSource: s.detailSource },
   ])
@@ -84,7 +85,7 @@ const yTicks = [-0.5, 0, 0.5, 1.0, 1.5, 2.0];
     {data.parisLimitsC.map((p) => (
       <>
         <line x1={PAD_L} y1={Y(p)} x2={W - PAD_R} y2={Y(p)} stroke="var(--paris)" stroke-dasharray="6 5" stroke-width="1.5" />
-        <text x={W - PAD_R} y={Y(p) - 6} text-anchor="end" font-size="13" fill="var(--paris)">Paris limit {p} °C</text>
+        <text x={PAD_L + 6} y={Y(p) - 6} font-size="13" fill="var(--paris)">Paris limit {p} °C</text>
       </>
     ))}
 
@@ -129,17 +130,16 @@ const yTicks = [-0.5, 0, 0.5, 1.0, 1.5, 2.0];
       </rect>
     ))}
 
-    {/* net marker */}
-    <line x1={attX - 8} y1={Y(net)} x2={attX + attW + 8} y2={Y(net)} stroke="var(--text)" stroke-dasharray="3 3" />
+    {/* total label above the stack */}
     <text x={attX + attW / 2} y={Y(gross) - 34} text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--text)">
-      net ≈ {fmt(net)} °C
+      warming drivers together ≈ {fmt(gross)} °C
     </text>
     <text x={attX + attW / 2} y={Y(gross) - 20} text-anchor="middle" font-size="10" fill="var(--text-faint)">
-      ({data.referencePeriod})
+      ({data.referencePeriod}, before cooling effects)
     </text>
 
-    {/* current warming marker + live counter on the bar */}
-    <line x1={attX - 8} y1={Y(current.humanInducedWarming.valueC)} x2={attX + attW + 34} y2={Y(current.humanInducedWarming.valueC)} stroke="var(--warm)" stroke-width="2" />
+    {/* current warming marker + live counter under the bar */}
+    <line x1={attX - 26} y1={Y(current.humanInducedWarming.valueC)} x2={attX + attW + 8} y2={Y(current.humanInducedWarming.valueC)} stroke="var(--warm)" stroke-width="2" />
     <text
       class="svg-counter"
       data-counter
@@ -148,14 +148,14 @@ const yTicks = [-0.5, 0, 0.5, 1.0, 1.5, 2.0];
       data-rate={(current.warmingRate.perDecadeC / 10) / SECONDS_PER_YEAR}
       data-decimals="9"
       x={attX + attW / 2}
-      y={Y(current.humanInducedWarming.valueC) - 12}
+      y={BOTTOM + 42}
       text-anchor="middle"
       font-size="14"
       font-weight="bold"
       fill="var(--warm)"
     >{current.humanInducedWarming.valueC.toFixed(9)}</text>
-    <text x={attX + attW / 2} y={Y(current.humanInducedWarming.valueC) - 30} text-anchor="middle" font-size="10.5" fill="var(--warm)">
-      °C human-caused, live estimate
+    <text x={attX + attW / 2} y={BOTTOM + 58} text-anchor="middle" font-size="10.5" fill="var(--warm)">
+      °C human-caused · live estimate
     </text>
 
     {/* axes */}
@@ -178,7 +178,7 @@ const yTicks = [-0.5, 0, 0.5, 1.0, 1.5, 2.0];
       );
     })}
     <text x={attX + attW / 2} y={BOTTOM + 22} text-anchor="middle" font-size="11" fill="var(--text-faint)">drivers</text>
-    <text x={PAD_L} y={BOTTOM + 44} font-size="11.5" fill="var(--text-faint)">
+    <text x={PAD_L} y={BOTTOM + 24} font-size="11.5" fill="var(--text-faint)">
       Annual global temperature anomaly, {series[0].year}–{series[n - 1].year} (°C vs 1850–1900) →
     </text>
   </svg>

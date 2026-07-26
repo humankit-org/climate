@@ -71,6 +71,783 @@
       "gdpShare": 0.41527713607113276
     }
   ],
+  "restItems": [
+    {
+      "label": "South Korea",
+      "emissionsShare": 0.016171409904872317,
+      "gdpShare": 0.016428533955757992
+    },
+    {
+      "label": "Canada",
+      "emissionsShare": 0.014593405262816954,
+      "gdpShare": 0.01353670694845384
+    },
+    {
+      "label": "Brazil",
+      "emissionsShare": 0.01279207268707365,
+      "gdpShare": 0.024497349483986727
+    },
+    {
+      "label": "Mexico",
+      "emissionsShare": 0.012092350910351114,
+      "gdpShare": 0.015628295752969708
+    },
+    {
+      "label": "Turkey",
+      "emissionsShare": 0.011820658795820364,
+      "gdpShare": 0.018337940121330637
+    },
+    {
+      "label": "South Africa",
+      "emissionsShare": 0.011425724622668124,
+      "gdpShare": 0.005561025867874075
+    },
+    {
+      "label": "Australia",
+      "emissionsShare": 0.010234500192697284,
+      "gdpShare": 0.010331450107215864
+    },
+    {
+      "label": "Italy",
+      "emissionsShare": 0.00906302113903748,
+      "gdpShare": 0.016416626224358757
+    },
+    {
+      "label": "Vietnam",
+      "emissionsShare": 0.00859771241954592,
+      "gdpShare": 0.006408327490695133
+    },
+    {
+      "label": "Poland",
+      "emissionsShare": 0.008390905583446158,
+      "gdpShare": 0.00946120280528295
+    },
+    {
+      "label": "United Kingdom",
+      "emissionsShare": 0.008290340063611021,
+      "gdpShare": 0.020099755098715446
+    },
+    {
+      "label": "France",
+      "emissionsShare": 0.0078689454873861,
+      "gdpShare": 0.02053275043125608
+    },
+    {
+      "label": "Malaysia",
+      "emissionsShare": 0.0075113436653968255,
+      "gdpShare": 0.006744807601857803
+    },
+    {
+      "label": "Kazakhstan",
+      "emissionsShare": 0.00731047909504249,
+      "gdpShare": 0.003870756629529874
+    },
+    {
+      "label": "Taiwan",
+      "emissionsShare": 0.00730096614046349,
+      "gdpShare": 0.009590728736036929
+    },
+    {
+      "label": "Thailand",
+      "emissionsShare": 0.0072632340853266185,
+      "gdpShare": 0.008639778817747957
+    },
+    {
+      "label": "Egypt",
+      "emissionsShare": 0.006659041558367985,
+      "gdpShare": 0.01122433780448682
+    },
+    {
+      "label": "Spain",
+      "emissionsShare": 0.006241324258703014,
+      "gdpShare": 0.012490261212284822
+    },
+    {
+      "label": "Iraq",
+      "emissionsShare": 0.00579954477980881,
+      "gdpShare": 0.004055252759576319
+    },
+    {
+      "label": "Pakistan",
+      "emissionsShare": 0.005648350089945385,
+      "gdpShare": 0.010136107900338313
+    },
+    {
+      "label": "United Arab Emirates",
+      "emissionsShare": 0.005518659473878186,
+      "gdpShare": 0.005992515306696757
+    },
+    {
+      "label": "Algeria",
+      "emissionsShare": 0.005136968825728081,
+      "gdpShare": 0.004579266268843227
+    },
+    {
+      "label": "Argentina",
+      "emissionsShare": 0.004896853325136026,
+      "gdpShare": 0.0065705751209372875
+    },
+    {
+      "label": "Philippines",
+      "emissionsShare": 0.004022700734200241,
+      "gdpShare": 0.007799485361715597
+    },
+    {
+      "label": "Ukraine",
+      "emissionsShare": 0.0038115770951822796,
+      "gdpShare": 0.002376147771699259
+    },
+    {
+      "label": "Nigeria",
+      "emissionsShare": 0.003502499335625378,
+      "gdpShare": 0.008718978101114978
+    },
+    {
+      "label": "Netherlands",
+      "emissionsShare": 0.003397563719008852,
+      "gdpShare": 0.006760370374600199
+    },
+    {
+      "label": "Uzbekistan",
+      "emissionsShare": 0.003173782787483819,
+      "gdpShare": 0.0030248613795674133
+    },
+    {
+      "label": "Kuwait",
+      "emissionsShare": 0.0030870203782142895,
+      "gdpShare": 0.001682860006284563
+    },
+    {
+      "label": "Qatar",
+      "emissionsShare": 0.002920343821094846,
+      "gdpShare": 0.0029342140423603575
+    },
+    {
+      "label": "Venezuela",
+      "emissionsShare": 0.0028891669111300584,
+      "gdpShare": 0.001150404390762339
+    },
+    {
+      "label": "Bangladesh",
+      "emissionsShare": 0.002721904121515551,
+      "gdpShare": 0.006595396268404605
+    },
+    {
+      "label": "Turkmenistan",
+      "emissionsShare": 0.0027196657792616682,
+      "gdpShare": 0.0007493737968111289
+    },
+    {
+      "label": "Czechia",
+      "emissionsShare": 0.0025325243786781595,
+      "gdpShare": 0.002635924186704797
+    },
+    {
+      "label": "Colombia",
+      "emissionsShare": 0.0023832216209578967,
+      "gdpShare": 0.0057082647593640744
+    },
+    {
+      "label": "Belgium",
+      "emissionsShare": 0.002369311922665915,
+      "gdpShare": 0.0037634982065219143
+    },
+    {
+      "label": "Chile",
+      "emissionsShare": 0.002284814502581861,
+      "gdpShare": 0.003445771092743085
+    },
+    {
+      "label": "Oman",
+      "emissionsShare": 0.0020783007827296332,
+      "gdpShare": 0.001363089045466197
+    },
+    {
+      "label": "Romania",
+      "emissionsShare": 0.0019501823356264708,
+      "gdpShare": 0.003879269294783082
+    },
+    {
+      "label": "Morocco",
+      "emissionsShare": 0.0018593962396862716,
+      "gdpShare": 0.002395271774028315
+    },
+    {
+      "label": "Peru",
+      "emissionsShare": 0.0017263214633066555,
+      "gdpShare": 0.0026260157181873267
+    },
+    {
+      "label": "Israel",
+      "emissionsShare": 0.001659224489553377,
+      "gdpShare": 0.0025879327701820213
+    },
+    {
+      "label": "Austria",
+      "emissionsShare": 0.0016375605341675883,
+      "gdpShare": 0.003065156911025048
+    },
+    {
+      "label": "Libya",
+      "emissionsShare": 0.0015714761438148754,
+      "gdpShare": 0.0007028105466459998
+    },
+    {
+      "label": "Greece",
+      "emissionsShare": 0.0015351030821892896,
+      "gdpShare": 0.0020281875041852334
+    },
+    {
+      "label": "Belarus",
+      "emissionsShare": 0.0015220993795714976,
+      "gdpShare": 0.0013509364225248366
+    },
+    {
+      "label": "North Korea",
+      "emissionsShare": 0.0014999291324854262,
+      "gdpShare": 0.0003111832307532978
+    },
+    {
+      "label": "Singapore",
+      "emissionsShare": 0.0013039409506127634,
+      "gdpShare": 0.0035492431381501485
+    },
+    {
+      "label": "Bulgaria",
+      "emissionsShare": 0.0012505937935619043,
+      "gdpShare": 0.0010636187174455011
+    },
+    {
+      "label": "Hungary",
+      "emissionsShare": 0.0012062266524581675,
+      "gdpShare": 0.0021933718364385082
+    },
+    {
+      "label": "Serbia",
+      "emissionsShare": 0.0011847758725251297,
+      "gdpShare": 0.0008979504839612506
+    },
+    {
+      "label": "Ecuador",
+      "emissionsShare": 0.0011209298244262988,
+      "gdpShare": 0.001345211267746774
+    },
+    {
+      "label": "Azerbaijan",
+      "emissionsShare": 0.001097187408376191,
+      "gdpShare": 0.001347837204184415
+    },
+    {
+      "label": "Norway",
+      "emissionsShare": 0.0010880741577710992,
+      "gdpShare": 0.003707009096920542
+    },
+    {
+      "label": "Portugal",
+      "emissionsShare": 0.0010851163483641835,
+      "gdpShare": 0.0022727468087752833
+    },
+    {
+      "label": "Mongolia",
+      "emissionsShare": 0.0010776818544495032,
+      "gdpShare": 0.00034438998421279466
+    },
+    {
+      "label": "Bahrain",
+      "emissionsShare": 0.0010079734814000287,
+      "gdpShare": 0.00045168398188720303
+    },
+    {
+      "label": "Trinidad and Tobago",
+      "emissionsShare": 0.0009990734062476877,
+      "gdpShare": 0.00028831485098004697
+    },
+    {
+      "label": "Ireland",
+      "emissionsShare": 0.0009773028631355238,
+      "gdpShare": 0.00237018559480369
+    },
+    {
+      "label": "Sweden",
+      "emissionsShare": 0.0009684027879831824,
+      "gdpShare": 0.003798361302792619
+    },
+    {
+      "label": "Finland",
+      "emissionsShare": 0.0009682695533252133,
+      "gdpShare": 0.0017381476752303092
+    },
+    {
+      "label": "Switzerland",
+      "emissionsShare": 0.0008780430429484851,
+      "gdpShare": 0.004299238587380154
+    },
+    {
+      "label": "New Zealand",
+      "emissionsShare": 0.0008517958153285568,
+      "gdpShare": 0.0015417631989458926
+    },
+    {
+      "label": "Myanmar",
+      "emissionsShare": 0.0008430822686973724,
+      "gdpShare": 0.0022367178101699485
+    },
+    {
+      "label": "Slovakia",
+      "emissionsShare": 0.0008417499221176806,
+      "gdpShare": 0.001155618058295131
+    },
+    {
+      "label": "Syria",
+      "emissionsShare": 0.0008373265314731039,
+      "gdpShare": 0.0004023680612494954
+    },
+    {
+      "label": "Dominican Republic",
+      "emissionsShare": 0.0008320504390175245,
+      "gdpShare": 0.0014693612905382306
+    },
+    {
+      "label": "Tunisia",
+      "emissionsShare": 0.0008203257891162367,
+      "gdpShare": 0.00099496895034421
+    },
+    {
+      "label": "Hong Kong",
+      "emissionsShare": 0.0008197662035527661,
+      "gdpShare": 0.0027413993462512714
+    },
+    {
+      "label": "Denmark",
+      "emissionsShare": 0.0007752658277910602,
+      "gdpShare": 0.0023013074743558487
+    },
+    {
+      "label": "Bolivia",
+      "emissionsShare": 0.0006258831292760165,
+      "gdpShare": 0.0006007514579967798
+    },
+    {
+      "label": "Cuba",
+      "emissionsShare": 0.0006197809819410281,
+      "gdpShare": 0.0006467859063317711
+    },
+    {
+      "label": "Laos",
+      "emissionsShare": 0.0006008616605094046,
+      "gdpShare": 0.00042235662709281076
+    },
+    {
+      "label": "Jordan",
+      "emissionsShare": 0.0005976373817865504,
+      "gdpShare": 0.0007630456571013014
+    },
+    {
+      "label": "Angola",
+      "emissionsShare": 0.0005619571403824042,
+      "gdpShare": 0.001216994227058121
+    },
+    {
+      "label": "Cambodia",
+      "emissionsShare": 0.0005559882277053849,
+      "gdpShare": 0.0005006172571587045
+    },
+    {
+      "label": "Ghana",
+      "emissionsShare": 0.0005527905959141247,
+      "gdpShare": 0.0011177389239997206
+    },
+    {
+      "label": "Bosnia and Herzegovina",
+      "emissionsShare": 0.000552737302050937,
+      "gdpShare": 0.00036175706364996734
+    },
+    {
+      "label": "Kenya",
+      "emissionsShare": 0.0005474345626637637,
+      "gdpShare": 0.0014630574473326742
+    },
+    {
+      "label": "Tanzania",
+      "emissionsShare": 0.000524997846261754,
+      "gdpShare": 0.0015234532661365862
+    },
+    {
+      "label": "Guatemala",
+      "emissionsShare": 0.0005039734172342175,
+      "gdpShare": 0.0011238317820817662
+    },
+    {
+      "label": "Sri Lanka",
+      "emissionsShare": 0.0004896906618999214,
+      "gdpShare": 0.0019579093212994513
+    },
+    {
+      "label": "Nepal",
+      "emissionsShare": 0.0004692258184358555,
+      "gdpShare": 0.0007375606858835423
+    },
+    {
+      "label": "Croatia",
+      "emissionsShare": 0.0004685862920776034,
+      "gdpShare": 0.000786124290884953
+    },
+    {
+      "label": "Ethiopia",
+      "emissionsShare": 0.00045193195983145605,
+      "gdpShare": 0.0020749512626146273
+    },
+    {
+      "label": "Lebanon",
+      "emissionsShare": 0.0004093235162129125,
+      "gdpShare": 0.00037461187329394487
+    },
+    {
+      "label": "Cote d'Ivoire",
+      "emissionsShare": 0.00038648709583699516,
+      "gdpShare": 0.0009335916053458323
+    },
+    {
+      "label": "Senegal",
+      "emissionsShare": 0.000376601084215682,
+      "gdpShare": 0.0003989929403951198
+    },
+    {
+      "label": "Lithuania",
+      "emissionsShare": 0.00034361218290251326,
+      "gdpShare": 0.0006518529526338253
+    },
+    {
+      "label": "Slovenia",
+      "emissionsShare": 0.0003391621453263427,
+      "gdpShare": 0.000533271717236218
+    },
+    {
+      "label": "Zimbabwe",
+      "emissionsShare": 0.0003259452672558001,
+      "gdpShare": 0.00019907060047694736
+    },
+    {
+      "label": "Georgia",
+      "emissionsShare": 0.0003197631791260302,
+      "gdpShare": 0.0005420583838495184
+    },
+    {
+      "label": "Estonia",
+      "emissionsShare": 0.00031885718345183974,
+      "gdpShare": 0.00030742501681268786
+    },
+    {
+      "label": "Honduras",
+      "emissionsShare": 0.0003128882707748206,
+      "gdpShare": 0.0003822709517823797
+    },
+    {
+      "label": "Panama",
+      "emissionsShare": 0.0003119556281690363,
+      "gdpShare": 0.0007283087665537487
+    },
+    {
+      "label": "Kyrgyzstan",
+      "emissionsShare": 0.0003067861234398321,
+      "gdpShare": 0.0002436582803227253
+    },
+    {
+      "label": "Zambia",
+      "emissionsShare": 0.00029149078470497037,
+      "gdpShare": 0.0005262335848782093
+    },
+    {
+      "label": "Tajikistan",
+      "emissionsShare": 0.000280352367298747,
+      "gdpShare": 0.0003884637478702797
+    },
+    {
+      "label": "Yemen",
+      "emissionsShare": 0.00027723467630226816,
+      "gdpShare": 0.00046769500402248397
+    },
+    {
+      "label": "Afghanistan",
+      "emissionsShare": 0.0002709992943093106,
+      "gdpShare": 0.0004096719849916942
+    },
+    {
+      "label": "Cameroon",
+      "emissionsShare": 0.00026092675416684066,
+      "gdpShare": 0.0006358171417314479
+    },
+    {
+      "label": "Mozambique",
+      "emissionsShare": 0.00024770987609629803,
+      "gdpShare": 0.0002416501919902831
+    },
+    {
+      "label": "Congo",
+      "emissionsShare": 0.00023257441895099929,
+      "gdpShare": 0.00018198866808769157
+    },
+    {
+      "label": "Costa Rica",
+      "emissionsShare": 0.00021344192206662515,
+      "gdpShare": 0.0006175106908764773
+    },
+    {
+      "label": "El Salvador",
+      "emissionsShare": 0.00021085716970202308,
+      "gdpShare": 0.00045553583628647965
+    },
+    {
+      "label": "Jamaica",
+      "emissionsShare": 0.0002107239350440539,
+      "gdpShare": 0.0001538608095863224
+    },
+    {
+      "label": "Armenia",
+      "emissionsShare": 0.0002051547263409422,
+      "gdpShare": 0.00030528746892062337
+    },
+    {
+      "label": "Paraguay",
+      "emissionsShare": 0.00020073133569636545,
+      "gdpShare": 0.0005005483986883884
+    },
+    {
+      "label": "Uruguay",
+      "emissionsShare": 0.00019987863388536272,
+      "gdpShare": 0.000530819061784085
+    },
+    {
+      "label": "Equatorial Guinea",
+      "emissionsShare": 0.00019977204615898736,
+      "gdpShare": 0.0001551839299301796
+    },
+    {
+      "label": "Botswana",
+      "emissionsShare": 0.00019708070606800994,
+      "gdpShare": 0.0003019997977698747
+    },
+    {
+      "label": "North Macedonia",
+      "emissionsShare": 0.00019590824107788116,
+      "gdpShare": 0.00022111820645850588
+    },
+    {
+      "label": "Luxembourg",
+      "emissionsShare": 0.00019382978041356197,
+      "gdpShare": 0.00027767002762180425
+    },
+    {
+      "label": "Cyprus",
+      "emissionsShare": 0.0001884204533000133,
+      "gdpShare": 0.0002632721187747234
+    },
+    {
+      "label": "Mali",
+      "emissionsShare": 0.00018706145978872766,
+      "gdpShare": 0.00023480504485661412
+    },
+    {
+      "label": "Latvia",
+      "emissionsShare": 0.0001760829239720673,
+      "gdpShare": 0.0003938780328343517
+    },
+    {
+      "label": "Burkina Faso",
+      "emissionsShare": 0.00017432422648687413,
+      "gdpShare": 0.00028683196903705484
+    },
+    {
+      "label": "Uganda",
+      "emissionsShare": 0.0001632923968070261,
+      "gdpShare": 0.000783901379306134
+    },
+    {
+      "label": "Benin",
+      "emissionsShare": 0.000162333107269648,
+      "gdpShare": 0.000255858169868458
+    },
+    {
+      "label": "Democratic Republic of Congo",
+      "emissionsShare": 0.00015700372095088082,
+      "gdpShare": 0.0007018153122670957
+    },
+    {
+      "label": "Gabon",
+      "emissionsShare": 0.00015409920540715273,
+      "gdpShare": 0.00027695474888586173
+    },
+    {
+      "label": "Mauritania",
+      "emissionsShare": 0.00014034938870473342,
+      "gdpShare": 0.00012046911267787289
+    },
+    {
+      "label": "Moldova",
+      "emissionsShare": 0.00013784457713491286,
+      "gdpShare": 0.00018313031328721224
+    },
+    {
+      "label": "Nicaragua",
+      "emissionsShare": 0.00013672540600797174,
+      "gdpShare": 0.0002518187450794145
+    },
+    {
+      "label": "Palestine",
+      "emissionsShare": 0.00012529387235421616,
+      "gdpShare": 0.00018504363615816287
+    },
+    {
+      "label": "Albania",
+      "emissionsShare": 0.00011985789830907365,
+      "gdpShare": 0.0002779977966034335
+    },
+    {
+      "label": "Mauritius",
+      "emissionsShare": 0.00011503480369058936,
+      "gdpShare": 0.0002074248188618746
+    },
+    {
+      "label": "Madagascar",
+      "emissionsShare": 0.00011218358201004893,
+      "gdpShare": 0.00029668302335196593
+    },
+    {
+      "label": "Guinea",
+      "emissionsShare": 0.00010797336681822286,
+      "gdpShare": 0.00018198286771770877
+    },
+    {
+      "label": "Iceland",
+      "emissionsShare": 0.00009587565987462139,
+      "gdpShare": 0.00012312062858258822
+    },
+    {
+      "label": "Namibia",
+      "emissionsShare": 0.0000909726244613556,
+      "gdpShare": 0.00016799861645373825
+    },
+    {
+      "label": "Niger",
+      "emissionsShare": 0.00008529682803186855,
+      "gdpShare": 0.00019042553478743605
+    },
+    {
+      "label": "Haiti",
+      "emissionsShare": 0.00007647669367430889,
+      "gdpShare": 0.0001348902563221905
+    },
+    {
+      "label": "Chad",
+      "emissionsShare": 0.00007461140846274038,
+      "gdpShare": 0.0001853626849518174
+    },
+    {
+      "label": "Togo",
+      "emissionsShare": 0.00007298594563551639,
+      "gdpShare": 0.00010964091529638544
+    },
+    {
+      "label": "Lesotho",
+      "emissionsShare": 0.00006797632249587526,
+      "gdpShare": 0.00003659695190490021
+    },
+    {
+      "label": "Montenegro",
+      "emissionsShare": 0.00006648409432662044,
+      "gdpShare": 0.00009817960440436962
+    },
+    {
+      "label": "Rwanda",
+      "emissionsShare": 0.00005214804512913676,
+      "gdpShare": 0.00021878174435271649
+    },
+    {
+      "label": "Malawi",
+      "emissionsShare": 0.000047991123800498365,
+      "gdpShare": 0.0002034035069511011
+    },
+    {
+      "label": "Malta",
+      "emissionsShare": 0.0000472716566474648,
+      "gdpShare": 0.0001406100432403914
+    },
+    {
+      "label": "Sierra Leone",
+      "emissionsShare": 0.00003847816922149897,
+      "gdpShare": 0.00008977819158335155
+    },
+    {
+      "label": "Barbados",
+      "emissionsShare": 0.00003504071504589414,
+      "gdpShare": 0.000026192751261924773
+    },
+    {
+      "label": "Eswatini",
+      "emissionsShare": 0.000027393045678463253,
+      "gdpShare": 0.00007374315527182304
+    },
+    {
+      "label": "Burundi",
+      "emissionsShare": 0.000023396005939387875,
+      "gdpShare": 0.0000705318326368075
+    },
+    {
+      "label": "Liberia",
+      "emissionsShare": 0.000023022948897074174,
+      "gdpShare": 0.000032522310408695355
+    },
+    {
+      "label": "Gambia",
+      "emissionsShare": 0.000021530720727819367,
+      "gdpShare": 0.000035790500050835606
+    },
+    {
+      "label": "Seychelles",
+      "emissionsShare": 0.000016760919972522748,
+      "gdpShare": 0.00002346712783185522
+    },
+    {
+      "label": "Cape Verde",
+      "emissionsShare": 0.000015934865093113837,
+      "gdpShare": 0.0000326728986276425
+    },
+    {
+      "label": "Djibouti",
+      "emissionsShare": 0.00001465581237660972,
+      "gdpShare": 0.000026098030730760452
+    },
+    {
+      "label": "Comoros",
+      "emissionsShare": 0.000014176167607920672,
+      "gdpShare": 0.00001292785971571077
+    },
+    {
+      "label": "Saint Lucia",
+      "emissionsShare": 0.000013803110565606971,
+      "gdpShare": 0.000013442869180453068
+    },
+    {
+      "label": "Central African Republic",
+      "emissionsShare": 0.000010045893210876115,
+      "gdpShare": 0.00002883700511611836
+    },
+    {
+      "label": "Guinea-Bissau",
+      "emissionsShare": 0.000009166544468279532,
+      "gdpShare": 0.00002504995621954878
+    },
+    {
+      "label": "Dominica",
+      "emissionsShare": 0.000004396743712982916,
+      "gdpShare": 0.0000051885691722226335
+    },
+    {
+      "label": "Sao Tome and Principe",
+      "emissionsShare": 0.000003623982696761676,
+      "gdpShare": 0.000006342495960648599
+    }
+  ],
   "sources": [
     {
       "name": "Our World in Data — CO2 and Greenhouse Gas Emissions dataset",

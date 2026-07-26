@@ -1,24 +1,7 @@
 ---
-interface Source {
-  name: string;
-  url?: string;
-  license?: string;
-  fetchedAt?: string;
-}
 interface Props {
-  sources: Source[];
-  reference?: string | number | null;
+  short: string; // e.g. "Our World in Data (CC-BY 4.0)"
 }
-const { sources, reference } = Astro.props;
+const { short } = Astro.props;
 ---
-<p class="source-note">
-  Source:
-  {sources.map((s, i) => (
-    <>
-      {i > 0 && ' · '}
-      {s.url ? <a href={s.url}>{s.name}</a> : s.name}
-      {s.license ? ` (${s.license})` : ''}
-    </>
-  ))}
-  {reference != null && <> · Reference: {reference}</>}
-</p>
+<p class="source-note">Source: {short} · <a href="/about">all sources &amp; accuracy notes</a></p>

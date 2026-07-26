@@ -293,6 +293,11 @@ const countries = [...latest.values()].filter((r) => r.co2 != null && r.populati
         gdpShare: restGdp / worldG.gdp,
       },
     ],
+    restItems: rest.map((r) => ({
+      label: r.country,
+      emissionsShare: r.co2 / worldG.co2,
+      gdpShare: r.gdp / worldG.gdp,
+    })),
     sources: [owidSource],
   });
 }
