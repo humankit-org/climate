@@ -158,22 +158,30 @@ const clientData = {
       i === data.morphIdx && mode === 'alt' && data.alt ? data.alt : data.rings[i];
     const infoData = () => (mode === 'alt' && data.altInfo ? data.altInfo : data.info);
 
+    const pct = (v) => (v * 100).toFixed(1) + '%';
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
     const showInfo = (label, source) => {
-      const lines = source[label];
-      if (!lines) return;
+      const d = source[label];
+      if (!d) return;
       box.replaceChildren();
-      const h = document.createElement('h4');
-      h.textContent = label;
-      const ul = document.createElement('ul');
-      lines.forEach((line) => {
-        const li = document.createElement('li');
-        const [k, ...v] = line.split(': ');
-        const b = document.createElement('b');
-        b.textContent = v.join(': ');
-        li.append(`${k}: `, b);
-        ul.appendChild(li);
+      const nameRow = document.createElement('div'); nameRow.className = 'hi-name'; nameRow.textContent = label;
+      box.appendChild(nameRow);
+      const nameHr = document.createElement('hr'); box.appendChild(nameHr);
+      const rows = [
+        [pct(d.emissionsShare), `share of global fossil CO₂ emissions · ${fmtInt(d.emissionsMt)} Mt`],
+        [pct(d.populationShare), 'share of world population'],
+        [d.ratio.toFixed(1) + '×', 'times the global average per person'],
+        [d.perCapitaT + ' t', 'tonnes CO₂ per person'],
+        [d.cumulativeShare != null ? pct(d.cumulativeShare) : '—', d.cumulativeShare != null ? 'share of cumulative historical CO₂' : 'cumulative data pending'],
+      ];
+      rows.forEach(([big, desc], i) => {
+        const row = document.createElement('div'); row.className = 'hi-row';
+        const b = document.createElement('div'); b.className = 'hi-big'; b.textContent = big;
+        const s = document.createElement('div'); s.className = 'hi-desc'; s.textContent = desc;
+        row.append(b, s);
+        box.appendChild(row);
+        if (i < rows.length - 1) { const hr = document.createElement('hr'); box.appendChild(hr); }
       });
-      box.append(h, ul);
       box.classList.add('show');
     };
     const hideInfo = () => box.classList.remove('show');
@@ -183,7 +191,7 @@ const clientData = {
       donut.classList.remove('aligned');
       svg.classList.remove('dimmed');
       svg.style.transform = '';
-      donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
+      donut.querySelectorAll('.seg.active, .seg.hovered').forEach((s) => s.classList.remove('active', 'hovered'));
       donut.querySelectorAll('svg.mainview .ring').forEach((g) => tween(g, -90));
       // restore label positions/opacities
       donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
@@ -236,18 +244,29 @@ const clientData = {
       donut.dispatchEvent(new CustomEvent('donut-zoom', { bubbles: true, detail: { label } }));
     };
 
+    const syncHover = (seg, add) => {
+      if (!seg) return;
+      const label = seg.dataset.label;
+      donut.querySelectorAll(`svg.mainview .seg[data-label="${CSS.escape(label)}"]`)
+        .forEach((s) => s.classList.toggle('hovered', add));
+    };
     donut.addEventListener('mouseover', (e) => {
       const seg = e.target.closest?.('.seg');
       if (!seg) return;
+      syncHover(seg, true);
       showInfo(seg.dataset.label, infoData());
     });
     donut.addEventListener('mouseout', (e) => {
-      if (e.target.closest?.('.seg') && !alignedLabel) hideInfo();
+      const seg = e.target.closest?.('.seg');
+      const to = e.relatedTarget?.closest?.('.seg');
+      if (seg && seg !== to && seg.dataset.label !== to?.dataset.label) syncHover(seg, false);
+      if (seg && !to && !alignedLabel) hideInfo();
     });
 
     donut.addEventListener('click', (e) => {
       const seg = e.target.closest?.('.seg');
       if (!seg) return;
+      e.stopPropagation();
       const label = seg.dataset.label;
       if (alignedLabel === label) { reset(); return; } // click again to unzoom
       align(label);
@@ -289,7 +308,6 @@ const clientData = {
       const next = e.detail?.mode === 'alt' ? 'alt' : 'default';
       if (next === mode || data.morphIdx < 0) return;
       mode = next;
-      if (alignedLabel) reset();
       const i = data.morphIdx;
       const ring = donut.querySelector(`svg.mainview .ring[data-ring="${i}"]`);
       const circ = 2 * Math.PI * RADII[i];
@@ -302,7 +320,10 @@ const clientData = {
         tweenDash(circle, Math.max(arcPx - (arcPx > 6 ? 3 : 0), 0.4), -seg.startFrac * circ);
       });
       // reposition that ring's labels and refresh their percentages
-      donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
+      if (alignedLabel) {
+        // keep labels hidden during zoom
+        donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => { t.style.opacity = '0'; });
+      } else donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
         if (Number(t.closest('.labels').dataset.labelring) !== i) return;
         const seg = segs.find((s) => s.label === t.dataset.label);
         if (!seg) return;

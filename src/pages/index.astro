@@ -82,21 +82,20 @@ const outerAltSegments = byCountry.items.map((it: any, i: number) => {
 
 // ---- hover info boxes ----
 const countryInfo = Object.fromEntries(
-  byCountry.items.map((it: any) => {
-    const lines = [`Emissions: ${pct(it.emissionsShare)} (${fmtInt(it.emissionsMt)} Mt)`, `Population: ${pct(it.populationShare)}`];
-    if (it.populationShare > 0) lines.push(`Emissions ÷ population: ${(it.emissionsShare / it.populationShare).toFixed(1)}×`);
-    lines.push(`Per person: ${it.perCapitaT} t CO2`);
-    if (it.cumulativeShare != null) lines.push(`All-time share: ${pct(it.cumulativeShare)}`);
-    return [it.label, lines];
-  })
+  byCountry.items.map((it: any) => [it.label, {
+    emissionsShare: it.emissionsShare, emissionsMt: it.emissionsMt,
+    populationShare: it.populationShare, ratio: it.emissionsShare / it.populationShare,
+    perCapitaT: it.perCapitaT, cumulativeShare: it.cumulativeShare,
+  }])
 );
 const consumptionInfo = Object.fromEntries(
   byCountry.items.map((it: any) => {
     const share = it.iso ? consumptionShareOf(it)! : restConsShare;
-    const lines = [`Trade-adjusted emissions: ${pct(share)}`, `Population: ${pct(it.populationShare)}`];
-    if (it.populationShare > 0) lines.push(`Emissions ÷ population: ${(share / it.populationShare).toFixed(1)}×`);
-    lines.push(`Territorial share: ${pct(it.emissionsShare)}`);
-    return [it.label, lines];
+    return [it.label, {
+      emissionsShare: share, emissionsMt: it.emissionsMt,
+      populationShare: it.populationShare, ratio: share / it.populationShare,
+      perCapitaT: it.perCapitaT, cumulativeShare: it.cumulativeShare,
+    }];
   })
 );
 const amountInfo = (items: any[], amountKey: string, unit: string) =>
@@ -130,18 +129,21 @@ const rankLists = (shareOf: (it: any) => number) => {
 const popLists = rankLists((it: any) => it.emissionsShare);
 const consLists = rankLists((it: any) => (it.iso === 'EUU' ? euConsumption : it.iso ? consumptionShareOf(it)! : it.emissionsShare));
 
-// ---- per-country zoom panels (EU gets its own breakdown panel instead) ----
-const zoomCountries = namedCountries.filter((it: any) => it.iso !== 'EUU').map((it: any) => ({
-  label: it.label,
-  info: countryInfo[it.label],
-  produced: it.emissionsShare,
-  producedYear: byCountry.referenceYear,
-  consumed: it.iso === 'EUU' ? euConsumption : consumptionShareOf(it),
-  consumedYear: consumption.referenceYear,
-}));
-const restZoomItems = byCountry.restItems.slice(0, 20);
-const euZoomItems = byCountry.euItems;
 const pctSmall = (v: number) => (v > 0 && v < 0.0005 ? '<0.1%' : pct(v));
+
+// ---- country zoom data for the 4-panel JS UI ----
+const countryZoomData = byCountry.items.map((it: any) => ({
+  label: it.label, iso: it.iso,
+  emissionsMt: it.emissionsMt, emissionsShare: it.emissionsShare,
+  populationShare: it.populationShare, perCapitaT: it.perCapitaT,
+  cumulativeShare: it.cumulativeShare,
+  tradeShare: it.iso === 'EUU' ? euConsumption : (it.iso ? consByLabel[it.label] ?? null : null),
+  ratio: it.emissionsShare / it.populationShare,
+}));
+const barPlaceholderData = {
+  sector: bySector.items.map((s: any) => ({ label: s.label, share: s.share, color: '' })),
+  source: byFuel.items.map((f: any) => ({ label: f.label, share: f.share, color: '' })),
+};
 
 // ---- counters ----
 const YEAR_NOW = new Date().getUTCFullYear();
@@ -164,6 +166,16 @@ const latestYear = tempSeries.series.at(-1)!;
       <div class="slides-h">
 
         <section class="slide" id="slide-country">
+          <div class="zoom-header">
+            <div class="zh-row">
+              <button type="button" class="zh-back" aria-label="Back to overview">←</button>
+              <h2 class="zh-title"></h2>
+            </div>
+            <div class="zh-toggle" role="group">
+              <button type="button" class="active" data-zhmode="produced">Produced</button>
+              <button type="button" data-zhmode="consumed">Consumed</button>
+            </div>
+          </div>
           <div class="slide-chart">
             <DonutChart
               rings={[
@@ -188,8 +200,8 @@ const latestYear = tempSeries.series.at(-1)!;
             <h2>CO2 emissions by country</h2>
             <p class="sub">Outer ring: share of world fossil CO2 — territorial or trade-adjusted. Inner ring: share of world population. EU-27 is bundled; click it for its members.</p>
             <div class="mode-toggle" role="group" aria-label="Outer ring">
-              <button type="button" class="active" data-mode="pop">territorial ({byCountry.referenceYear})</button>
-              <button type="button" data-mode="gdp">trade-adjusted ({consumption.referenceYear})</button>
+              <button type="button" class="active" data-mode="pop">Produced ({byCountry.referenceYear})</button>
+              <button type="button" data-mode="gdp">Consumed ({consumption.referenceYear})</button>
             </div>
             <div data-panel="pop">
               <h4 class="rank-heading">Largest emitters — emissions ÷ population</h4>
@@ -221,65 +233,53 @@ const latestYear = tempSeries.series.at(-1)!;
             </div>
             <SourceNote short="Our World in Data (CC-BY 4.0)" />
           </aside>
-          {zoomCountries.map((zc) => (
-            <div class="zoom-panel" data-country={zc.label} hidden>
-              <h3>{zc.label}</h3>
-              <ul class="zinfo">
-                {zc.info.map((line) => {
-                  const [k, ...v] = line.split(': ');
-                  return <li>{k}: <b>{v.join(': ')}</b></li>;
-                })}
-              </ul>
-              <div class="ie-bars">
-                {zc.consumed != null ? (
-                  <>
-                    <div class="ie-row">
-                      <span>Produced here ({zc.producedYear})</span>
-                      <span class="ie-bar"><span style={`width:${(zc.produced / Math.max(zc.produced, zc.consumed)) * 100}%;background:#f47067`}></span></span>
-                      <span class="rk-val"><b>{pct(zc.produced)}</b></span>
-                    </div>
-                    <div class="ie-row">
-                      <span>Consumed here ({zc.consumedYear})</span>
-                      <span class="ie-bar"><span style={`width:${(zc.consumed / Math.max(zc.produced, zc.consumed)) * 100}%;background:#6cb6ff`}></span></span>
-                      <span class="rk-val"><b>{pct(zc.consumed)}</b></span>
-                    </div>
-                    <p class="ie-cap">
-                      {zc.consumed > zc.produced
-                        ? 'Consumed > produced: part of consumption emissions are produced abroad (net importer of emissions via trade).'
-                        : 'Produced > consumed: part of production emissions make goods consumed abroad (net exporter of emissions via trade).'}
-                    </p>
-                  </>
-                ) : (
-                  <p class="ie-cap">No trade-adjusted value in the dataset for this country.</p>
-                )}
+          {/* ---- 4-panel country zoom UI ---- */}
+          <div class="country-zoom-info" hidden>
+            <div class="cz-rows">
+              <div class="cz-row-group">
+                <div class="cz-row" data-idx="0"><div class="cz-big"></div><div class="cz-desc"></div></div>
+                <hr>
+                <div class="cz-row" data-idx="1"><div class="cz-big"></div><div class="cz-desc"></div></div>
+                <hr>
+                <div class="cz-row" data-idx="2"><div class="cz-big"></div><div class="cz-desc"></div></div>
+                <hr>
+                <div class="cz-row" data-idx="3"><div class="cz-big"></div><div class="cz-desc"></div></div>
+                <hr>
+                <div class="cz-row" data-idx="4"><div class="cz-big"></div><div class="cz-desc"></div></div>
               </div>
-              <SourceNote short="Our World in Data (CC-BY 4.0)" />
+              <div class="cz-ranklist" hidden></div>
             </div>
-          ))}
-          <div class="zoom-panel" data-country="European Union" hidden>
-            <h3>European Union — 27 member states</h3>
-            <ul class="ranklist">
-              {euZoomItems.map((it: any) => (
-                <li>
-                  <span class="rk-name">{it.label}</span>
-                  <span class="rk-val"><b>{pctSmall(it.emissionsShare)}</b> · {pctSmall(it.populationShare)} pop · {it.perCapitaT} t/p</span>
-                </li>
-              ))}
-            </ul>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
           </div>
-          <div class="zoom-panel" data-country="Rest of world" hidden>
-            <h3>Rest of world — largest emitters</h3>
-            <ul class="ranklist">
-              {restZoomItems.map((it: any) => (
-                <li>
-                  <span class="rk-name">{it.label}</span>
-                  <span class="rk-val"><b>{pctSmall(it.emissionsShare)}</b> · {pctSmall(it.populationShare)} pop · {it.perCapitaT} t/p</span>
-                </li>
-              ))}
-            </ul>
-            <p class="ie-cap">"Rest of world" also includes international aviation &amp; shipping (~3.1%), not attributed to any country.</p>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
+
+          <div class="bar-carousel" hidden>
+            <div class="bc-header">
+              <h3></h3>
+              <p></p>
+            </div>
+            <div class="bc-track">
+              <div class="bc-slide" data-bar="sector"><div class="bc-bar"></div><div class="bc-bar-labels"></div></div>
+              <div class="bc-slide" data-bar="source"><div class="bc-bar"></div><div class="bc-bar-labels"></div></div>
+              <div class="bc-slide" data-bar="trade"><div class="bc-bar"></div><div class="bc-bar-labels"></div></div>
+            </div>
+            <div class="bc-dots">
+              <button class="active" aria-label="Sector breakdown"></button>
+              <button aria-label="Source breakdown"></button>
+              <button aria-label="Trade breakdown"></button>
+            </div>
+            <p class="bc-note">Swipe or click dots to switch between breakdowns</p>
+          </div>
+
+          <div class="zoom-data" hidden>
+            {JSON.stringify({
+              countries: countryZoomData,
+              sectors: bySector.items,
+              sources: byFuel.items,
+              euItems: byCountry.euItems.map((it: any) => ({ label: it.label, share: it.emissionsShare, pop: it.populationShare, perCapita: it.perCapitaT })),
+              restItems: byCountry.restItems.slice(0, 20).map((it: any) => ({ label: it.label, share: it.emissionsShare, pop: it.populationShare, perCapita: it.perCapitaT })),
+              referenceYear: byCountry.referenceYear,
+              consumptionYear: consumption.referenceYear,
+              worldTotalMt: byCountry.worldTotalMt,
+            })}
           </div>
           <div class="corner-counter" title={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/yr (≈${fmtInt(emissionsRate.tonnesPerSecond)} t/s). Not a live sensor.`}>
             Emitted {YEAR_NOW}: <span data-counter data-anchor="0" data-anchor-iso={emitted.iso} data-rate={emitted.rate} data-decimals="0">0</span> t CO2 · est.
@@ -557,19 +557,309 @@ const latestYear = tempSeries.series.at(-1)!;
       else if (e.key === 'ArrowLeft') { e.preventDefault(); scrollH(-1); }
     });
 
-    // ---------- country zoom panel ----------
+    // ---------- bar carousel scroll / dot sync ----------
+    const barCarousel = document.querySelector('.bar-carousel');
+    const bcTrack = barCarousel?.querySelector('.bc-track');
+    const bcDots = barCarousel?.querySelectorAll('.bc-dots button');
+    if (bcTrack && bcDots) {
+      const slideEls = bcTrack.querySelectorAll('.bc-slide');
+      const bcHeaderTitle = barCarousel.querySelector('.bc-header h3');
+      const bcHeaderSub = barCarousel.querySelector('.bc-header p');
+      const BC_LABELS = ['Emissions by sector', 'Emissions by source', 'Production vs consumption'];
+      const BC_SUBS = ['Global sector breakdown (country data pending)', 'Global source breakdown (country data pending)', 'Territorial vs trade-adjusted CO2'];
+
+      const syncBarDots = () => {
+        const idx = [...slideEls].findIndex((s) => {
+          const r = s.getBoundingClientRect();
+          const tr = bcTrack.getBoundingClientRect();
+          return r.left >= tr.left - 2 && r.left <= tr.left + 2;
+        });
+        const i = Math.max(0, idx);
+        bcDots.forEach((d, j) => d.classList.toggle('active', j === i));
+        if (bcHeaderTitle) bcHeaderTitle.textContent = BC_LABELS[i] ?? '';
+        if (bcHeaderSub) bcHeaderSub.textContent = BC_SUBS[i] ?? '';
+      };
+      bcTrack.addEventListener('scroll', syncBarDots);
+      bcDots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          const target = slideEls[i];
+          if (target && bcTrack) {
+            bcTrack.scrollLeft = target.offsetLeft;
+          }
+        });
+      });
+    }
+
+    // ---------- populate bar carousel for a country ----------
+    const zoomData = JSON.parse(document.querySelector('.zoom-data')?.textContent || '{}');
+
+    function fillBars(countryData) {
+      const track = document.querySelector('.bc-track');
+      if (!track) return;
+      const slides = track.querySelectorAll('.bc-slide');
+      if (!slides.length) return;
+
+      const SECTOR_COLORS = ['#ff7b72','#ffa657','#57ab5a','#e3b341','#79c0ff','#b083f0','#f778ba','#d2a8ff','#76e3ea','#8ddb8c'];
+      const SOURCE_COLORS = ['#9aa7b4','#e3b341','#6cb6ff','#c9d1d9','#ff9d5c','#b083f0','#57ab5a'];
+
+      // sector bar — global placeholder
+      const sectorBar = slides[0].querySelector('.bc-bar');
+      const sectorLabels = slides[0].querySelector('.bc-bar-labels');
+      if (sectorBar) {
+        sectorBar.replaceChildren();
+        (zoomData.sectors || []).slice(0, 7).forEach((s, i) => {
+          const seg = document.createElement('span');
+          seg.style.width = `${(s.share * 100).toFixed(1)}%`;
+          seg.style.background = SECTOR_COLORS[i % SECTOR_COLORS.length];
+          seg.textContent = `${(s.share * 100).toFixed(0)}%`;
+          seg.title = `${s.label}: ${(s.share * 100).toFixed(1)}%`;
+          sectorBar.appendChild(seg);
+        });
+      }
+      if (sectorLabels) {
+        sectorLabels.replaceChildren();
+        (zoomData.sectors || []).slice(0, 7).forEach((s, i) => {
+          const span = document.createElement('span');
+          const sw = document.createElement('span');
+          sw.className = 'swatch';
+          sw.style.background = SECTOR_COLORS[i % SECTOR_COLORS.length];
+          span.append(sw, ` ${s.label} ${(s.share * 100).toFixed(0)}%`);
+          sectorLabels.appendChild(span);
+        });
+      }
+
+      // source bar — global placeholder
+      const sourceBar = slides[1].querySelector('.bc-bar');
+      const sourceLabels = slides[1].querySelector('.bc-bar-labels');
+      if (sourceBar) {
+        sourceBar.replaceChildren();
+        (zoomData.sources || []).slice(0, 7).forEach((s, i) => {
+          const seg = document.createElement('span');
+          seg.style.width = `${(s.share * 100).toFixed(1)}%`;
+          seg.style.background = SOURCE_COLORS[i % SOURCE_COLORS.length];
+          seg.textContent = `${(s.share * 100).toFixed(0)}%`;
+          seg.title = `${s.label}: ${(s.share * 100).toFixed(1)}%`;
+          sourceBar.appendChild(seg);
+        });
+      }
+      if (sourceLabels) {
+        sourceLabels.replaceChildren();
+        (zoomData.sources || []).slice(0, 7).forEach((s, i) => {
+          const span = document.createElement('span');
+          const sw = document.createElement('span');
+          sw.className = 'swatch';
+          sw.style.background = SOURCE_COLORS[i % SOURCE_COLORS.length];
+          span.append(sw, ` ${s.label} ${(s.share * 100).toFixed(0)}%`);
+          sourceLabels.appendChild(span);
+        });
+      }
+
+      // trade bar — real per-country data
+      const tradeBar = slides[2].querySelector('.bc-bar');
+      const tradeLabels = slides[2].querySelector('.bc-bar-labels');
+      if (tradeBar) {
+        tradeBar.replaceChildren();
+        const prod = countryData.emissionsShare;
+        const cons = countryData.tradeShare;
+        const maxV = Math.max(prod, cons || 0.001);
+        if (cons != null) {
+          [
+            { share: prod / maxV, label: `Produced ${(prod * 100).toFixed(1)}%`, color: '#f47067' },
+            { share: cons / maxV, label: `Consumed ${(cons * 100).toFixed(1)}%`, color: '#6cb6ff' },
+          ].forEach((seg) => {
+            const el = document.createElement('span');
+            el.style.width = `${seg.share * 100}%`;
+            el.style.background = seg.color;
+            el.textContent = `${(seg.share * (cons != null && cons > prod ? cons : prod) * 100).toFixed(0)}%`;
+            el.title = seg.label;
+            tradeBar.appendChild(el);
+          });
+        } else {
+          const el = document.createElement('span');
+          el.style.width = '100%';
+          el.style.background = '#39435a';
+          el.textContent = 'No trade data';
+          tradeBar.appendChild(el);
+        }
+      }
+      if (tradeLabels) {
+        tradeLabels.replaceChildren();
+        const prod = countryData.emissionsShare;
+        const cons = countryData.tradeShare;
+        if (cons != null) {
+          [{ label: 'Produced here', val: prod, color: '#f47067' }, { label: 'Consumed here', val: cons, color: '#6cb6ff' }].forEach((seg) => {
+            const span = document.createElement('span');
+            const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = seg.color;
+            span.append(sw, ` ${seg.label} ${(seg.val * 100).toFixed(1)}%`);
+            tradeLabels.appendChild(span);
+          });
+        } else {
+          tradeLabels.textContent = 'No trade-adjusted data available';
+        }
+      }
+
+      // reset carousel scroll to first position — scroll the track directly,
+      // NOT scrollIntoView (which scrolls outer containers too and snaps to next graph)
+      const bcTrk = document.querySelector('.bc-track');
+      if (bcTrk) bcTrk.scrollLeft = 0;
+    }
+
+    // ---------- 4-panel country zoom ----------
+    const pct = (v) => (v * 100).toFixed(1) + '%';
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+
     document.addEventListener('donut-zoom', (e) => {
       const donut = e.target.closest('[data-donut]');
       const slide = donut?.closest('.slide');
       if (!slide) return;
       const label = e.detail?.label;
-      slide.classList.toggle('country-zoomed', !!label);
-      slide.querySelectorAll('.zoom-panel').forEach((p) => {
-        p.hidden = p.dataset.country !== label;
-      });
+      const entering = !!label;
+      slide.classList.toggle('country-zoomed', entering);
+
+      const svg = slide.querySelector('.donut svg.mainview');
+      const info = slide.querySelector('.country-zoom-info');
+      const bars = slide.querySelector('.bar-carousel');
+      const zh = slide.querySelector('.zoom-header');
+      const zhTitle = zh?.querySelector('.zh-title');
+
+      if (entering) {
+        // Show panels
+        info.hidden = false;
+        bars.hidden = false;
+        if (zhTitle) zhTitle.textContent = label;
+        // Reset toggle to "produced"
+        const zhBtns = zh?.querySelectorAll('[data-zhmode]');
+        if (zhBtns) {
+          zhBtns.forEach((b) => b.classList.toggle('active', b.dataset.zhmode === 'produced'));
+        }
+
+        // Find country data
+        const cd = (zoomData.countries || []).find((c) => c.label === label);
+        const rows = info.querySelector('.cz-rows');
+
+        if (label === 'European Union' || label === 'Rest of world') {
+          // Special: show member/country list
+          if (rows) {
+            rows.querySelector('.cz-row-group').hidden = true;
+            const rl = rows.querySelector('.cz-ranklist');
+            rl.hidden = false;
+            rl.className = 'cz-ranklist ranklist';
+            rl.replaceChildren();
+            const items = label === 'European Union' ? zoomData.euItems : zoomData.restItems;
+            items.forEach((it) => {
+              const li = document.createElement('li');
+              const name = document.createElement('span'); name.className = 'rk-name'; name.textContent = it.label;
+              const val = document.createElement('span'); val.className = 'rk-val';
+              val.innerHTML = `<b>${(it.share * 100).toFixed(1)}%</b> · ${(it.pop * 100).toFixed(1)}% pop · ${it.perCapita} t/p`;
+              li.append(name, val);
+              rl.appendChild(li);
+            });
+          }
+          // Don't fill bars for EU/Rest
+        } else if (cd) {
+          // Panel 2: country info
+          if (rows) {
+            rows.querySelector('.cz-row-group').hidden = false;
+            rows.querySelector('.cz-ranklist').hidden = true;
+            const r = rows.querySelectorAll('.cz-row');
+            const setRow = (idx, big, desc) => { r[idx].querySelector('.cz-big').textContent = big; r[idx].querySelector('.cz-desc').textContent = desc; };
+            setRow(0, pct(cd.emissionsShare), `share of global fossil CO₂ emissions · ${fmtInt(cd.emissionsMt)} Mt`);
+            setRow(1, pct(cd.populationShare), 'share of world population');
+            setRow(2, cd.ratio.toFixed(1) + '×', 'times the global average per person');
+            setRow(3, cd.perCapitaT + ' t', 'tonnes CO₂ per person');
+            setRow(4, cd.cumulativeShare != null ? pct(cd.cumulativeShare) : '—', cd.cumulativeShare != null ? 'share of cumulative historical CO₂' : 'cumulative data pending');
+          }
+
+          // Panel 3: populate bars
+          fillBars(cd);
+          info._countryData = cd;
+        }
+
+        // Panel 1: donut already zoomed by DonutChart.align() with its
+        // own scale (1.12-1.45) and a small left shift (~10% of SVG).
+        // We just add the transitioning class for the animation.
+        if (svg) {
+          svg.classList.add('transitioning');
+        }
+
+        // Panel 4: update slide-info
+        slide.querySelector('.slide-info h2').textContent = label;
+        slide.querySelector('.slide-info .sub').textContent = `Emissions, population, and breakdown details for ${label}`;
+        slide.querySelectorAll('.mode-toggle, [data-panel]').forEach((el) => {
+          el.style.display = 'none';
+        });
+        // Hide source note labels but keep the SourceNote
+        const sn = slide.querySelector('.slide-info .source-note');
+        if (sn) sn.style.display = 'block';
+      } else {
+        // Exiting zoom
+        info.hidden = true;
+        bars.hidden = true;
+        // Reset donut ring back to territorial
+        const zhToProduced = zh?.querySelector('[data-zhmode="produced"]');
+        if (zhToProduced && !zhToProduced.classList.contains('active')) {
+          const donutEl = slide.querySelector('[data-donut]');
+          if (donutEl) donutEl.dispatchEvent(new CustomEvent('donut:set-mode', { detail: { mode: 'default' } }));
+        }
+        if (svg) {
+          svg.classList.remove('transitioning');
+          svg.style.removeProperty('transform');
+        }
+
+        // Restore slide-info to its default (non-zoomed) state
+        const sh2 = slide.querySelector('.slide-info h2');
+        if (sh2) sh2.textContent = 'CO2 emissions by country';
+        const sub = slide.querySelector('.slide-info .sub');
+        if (sub) sub.textContent = 'Outer ring: share of world fossil CO2 — territorial or trade-adjusted. Inner ring: share of world population. EU-27 is bundled; click it for its members.';
+        slide.querySelectorAll('.mode-toggle, [data-panel]').forEach((el) => {
+          el.style.display = '';
+        });
+        // Reset toggle active state
+        const modeBtns = slide.querySelectorAll('.mode-toggle button');
+        const isAlt = slide.querySelector('.mode-toggle .active')?.dataset.mode === 'gdp';
+        slide.querySelector('[data-panel="pop"]').hidden = isAlt;
+        slide.querySelector('[data-panel="gdp"]').hidden = !isAlt;
+      }
     });
 
-    // ---------- territorial / trade-adjusted toggle ----------
+
+
+
+    // ---------- zoom back button ----------
+    document.addEventListener('click', (e) => {
+      const back = e.target.closest('.cz-back, .zh-back');
+      if (!back) return;
+      const donutBack = document.querySelector('.donut-back');
+      if (donutBack) donutBack.click();
+    });
+
+    // ---------- zoom header produced/consumed toggle ----------
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-zhmode]');
+      if (!btn) return;
+      const zh = btn.closest('.zoom-header');
+      if (!zh) return;
+      zh.querySelectorAll('[data-zhmode]').forEach((b) => b.classList.toggle('active', b === btn));
+      const mode = btn.dataset.zhmode === 'consumed' ? 'alt' : 'default';
+      const donutEl = document.querySelector('[data-donut]');
+      if (donutEl) donutEl.dispatchEvent(new CustomEvent('donut:set-mode', { detail: { mode } }));
+
+      // Also update infobox rows
+      const slide = btn.closest('.slide');
+      const info = slide?.querySelector('.country-zoom-info');
+      const cd = info?._countryData;
+      if (!info || !cd) return;
+      const rows = info.querySelector('.cz-rows');
+      if (!rows) return;
+      const isConsumed = btn.dataset.zhmode === 'consumed';
+      const share = isConsumed ? (cd.tradeShare != null ? cd.tradeShare : cd.emissionsShare) : cd.emissionsShare;
+      const r = rows.querySelectorAll('.cz-row');
+      r[0].querySelector('.cz-big').textContent = pct(share);
+      r[0].querySelector('.cz-desc').textContent = (isConsumed ? 'consumption-based ' : '') + `share of global fossil CO₂ emissions · ${fmtInt(cd.emissionsMt)} Mt`;
+      r[2].querySelector('.cz-big').textContent = (share / cd.populationShare).toFixed(1) + '×';
+    });
+
+    // ---------- territorial / trade-adjusted toggle (default view) ----------
     document.querySelectorAll('.mode-toggle button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slide = btn.closest('.slide');
