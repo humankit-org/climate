@@ -139,17 +139,28 @@ const sectorSource = {
 async function parseSectors() {
   let header = null;
   let world = null;
+  const byCountry = new Map(); // iso -> {year, sectors...} latest
   for await (const line of linesOf(OWID_SECTOR_URL)) {
     if (!header) { header = splitCsvLine(line); continue; }
     const f = splitCsvLine(line);
-    if (f[0] !== 'World') continue;
-    const year = Number(f[2]);
-    if (!world || year > world.year) {
-      world = { year };
-      for (let i = 3; i < header.length; i++) world[header[i]] = num(f[i]);
+    const year = Number(f[1] === 'OWID_WRL' ? f[2] : f[2]);
+    if (f[0] === 'World') {
+      if (!world || year > world.year) {
+        world = { year };
+        for (let i = 3; i < header.length; i++) world[header[i]] = num(f[i]);
+      }
+      continue;
+    }
+    const iso = f[1];
+    if (!/^[A-Z]{3}$/.test(iso)) continue;
+    const prev = byCountry.get(iso);
+    if (!prev || year > prev.year) {
+      const row = { year };
+      for (let i = 3; i < header.length; i++) row[header[i]] = num(f[i]);
+      byCountry.set(iso, row);
     }
   }
-  return world;
+  return { world, byCountry };
 }
 
 /* -------------------------------------------------- 3. NOAA Mauna Loa CO2 */
