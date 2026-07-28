@@ -9,18 +9,24 @@ interface Segment {
 interface Ring {
   segments: Segment[];
 }
+interface SplitSet {
+  outer: Segment[]; // produced emissions shares (frac of world, tiling the group arc)
+  outerAlt?: Segment[]; // consumed emissions shares
+  inner: Segment[]; // population shares
+}
 interface Props {
   rings: Ring[]; // outer ring first; inner ring (optional) second
   altOuter?: Ring; // alternate outer-ring dataset (morph toggle, e.g. territorial ↔ consumption)
   altInner?: Ring; // alternate inner-ring dataset
+  splits?: Record<string, SplitSet>; // group label -> member segments (EU, Rest of world)
   centerValue: string;
   centerLabel: string;
-  info: Record<string, string[]>; // hover info lines per segment label
-  altInfo?: Record<string, string[]>; // info when the alternate ring is active
+  info: Record<string, any>; // hover info rows per segment label
+  altInfo?: Record<string, any>; // info when the alternate ring is active
   alignZoom?: boolean; // clicking a segment aligns + zooms the rings
 }
 const {
-  rings, altOuter, altInner, centerValue, centerLabel,
+  rings, altOuter, altInner, splits = {}, centerValue, centerLabel,
   info, altInfo, alignZoom = false,
 } = Astro.props;
 
@@ -70,6 +76,16 @@ const clientData = {
   morphIdx,
   rings: geom.map((segs) => segs.map((s) => ({ label: s.label, frac: s.frac, startFrac: s.startFrac }))),
   alt: altGeom ? altGeom.map((s) => ({ label: s.label, frac: s.frac, startFrac: s.startFrac })) : null,
+  splits: Object.fromEntries(
+    Object.entries(splits).map(([g, s]) => [
+      g,
+      {
+        outer: s.outer.map((m) => ({ label: m.label, frac: m.value })),
+        outerAlt: (s.outerAlt ?? s.outer).map((m) => ({ label: m.label, frac: m.value })),
+        inner: s.inner.map((m) => ({ label: m.label, frac: m.value })),
+      },
+    ])
+  ),
 };
 ---
 <div class="donut" data-donut>
@@ -92,6 +108,28 @@ const clientData = {
             <title>{s.tooltip}</title>
           </circle>
         ))}
+        {/* pre-rendered member circles (arc 0 until the group splits) */}
+        {Object.entries(splits).map(([g, s]) => {
+          const members = i === 0 ? s.outer : s.inner;
+          const circ = 2 * Math.PI * ringGeom[i].r;
+          return members.map((m) => (
+            <circle
+              class="seg member"
+              data-member={g}
+              data-label={m.label}
+              cx={C} cy={C} r={ringGeom[i].r}
+              fill="none"
+              stroke={m.color}
+              stroke-width={ringGeom[i].sw}
+              stroke-dasharray={`0 ${circ}`}
+              stroke-dashoffset="0"
+              style={`--c:${m.color}`}
+              tabindex="0"
+            >
+              <title>{m.tooltip}</title>
+            </circle>
+          ));
+        })}
       </g>
     ))}
     {/* on-arc labels (not rotated with the ring groups) */}
@@ -111,6 +149,23 @@ const clientData = {
               {i === 0 && s.frac >= 0.09 ? `${name} ${(s.frac * 100).toFixed(0)}%` : name}
             </text>
           );
+        })}
+        {/* member labels, revealed on split */}
+        {Object.entries(splits).map(([g, s]) => {
+          const members = i === 0 ? s.outer : s.inner;
+          return members.map((m) => (
+            <text
+              class="seg-label member-label"
+              data-member={g}
+              data-label={m.label}
+              x="0" y="0"
+              text-anchor="middle"
+              font-size={ringGeom[i].fs - 1}
+              opacity="0"
+            >
+              {m.label}
+            </text>
+          ));
         })}
       </g>
     ))}
@@ -134,10 +189,9 @@ const clientData = {
     const RADII = [108, 58];
     const LABEL_THRESHOLDS = [0.028, 0.055];
     let mode = 'default'; // or 'alt'
-    let alignedLabel = null;
+    // zoom state machine: null | {kind:'country'|'group'|'member', label, group?}
+    let zoom = null;
 
-    // Ring rotation via the unambiguous SVG transform attribute (degrees +
-    // user units), animated with a small rAF tween.
     const setAngle = (g, deg) => g.setAttribute('transform', `rotate(${deg} 160 160)`);
     const tween = (g, toDeg, dur = 550) => {
       const from = g.__angle ?? -90;
@@ -157,119 +211,40 @@ const clientData = {
     const ringData = (i) =>
       i === data.morphIdx && mode === 'alt' && data.alt ? data.alt : data.rings[i];
     const infoData = () => (mode === 'alt' && data.altInfo ? data.altInfo : data.info);
+    const splitOuter = (g) => (mode === 'alt' ? data.splits[g].outerAlt : data.splits[g].outer);
 
+    const pct = (v) => (v * 100).toFixed(1) + '%';
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
     const showInfo = (label, source) => {
-      const lines = source[label];
-      if (!lines) return;
+      const d = source[label];
+      if (!d) return;
       box.replaceChildren();
-      const h = document.createElement('h4');
-      h.textContent = label;
-      const ul = document.createElement('ul');
-      lines.forEach((line) => {
-        const li = document.createElement('li');
-        const [k, ...v] = line.split(': ');
-        const b = document.createElement('b');
-        b.textContent = v.join(': ');
-        li.append(`${k}: `, b);
-        ul.appendChild(li);
+      const nameRow = document.createElement('div'); nameRow.className = 'hi-name'; nameRow.textContent = label;
+      box.appendChild(nameRow);
+      const nameHr = document.createElement('hr'); box.appendChild(nameHr);
+      const rows = [
+        [pct(d.emissionsShare), `share of global fossil CO₂ emissions · ${fmtInt(d.emissionsMt)} Mt`],
+        [pct(d.populationShare), 'share of world population'],
+        [d.ratio.toFixed(1) + '×', 'times the global average per person'],
+        [d.perCapitaT + ' t', 'tonnes CO₂ per person'],
+        [d.cumulativeShare != null ? pct(d.cumulativeShare) : '—', d.cumulativeShare != null ? 'share of cumulative historical CO₂' : 'cumulative data pending'],
+      ];
+      rows.forEach(([big, desc], i) => {
+        const row = document.createElement('div'); row.className = 'hi-row';
+        const b = document.createElement('div'); b.className = 'hi-big'; b.textContent = big;
+        const s = document.createElement('div'); s.className = 'hi-desc'; s.textContent = desc;
+        row.append(b, s);
+        box.appendChild(row);
+        if (i < rows.length - 1) { const hr = document.createElement('hr'); box.appendChild(hr); }
       });
-      box.append(h, ul);
       box.classList.add('show');
     };
     const hideInfo = () => box.classList.remove('show');
 
-    const reset = () => {
-      alignedLabel = null;
-      donut.classList.remove('aligned');
-      svg.classList.remove('dimmed');
-      svg.style.transform = '';
-      donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
-      donut.querySelectorAll('svg.mainview .ring').forEach((g) => tween(g, -90));
-      // restore label positions/opacities
-      donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
-        const ringIdx = Number(t.closest('.labels').dataset.labelring);
-        const seg = ringData(ringIdx).find((s) => s.label === t.dataset.label);
-        if (!seg) return;
-        const theta = (seg.startFrac + seg.frac / 2) * 2 * Math.PI - Math.PI / 2;
-        t.setAttribute('x', C + RADII[ringIdx] * Math.cos(theta));
-        t.setAttribute('y', C + RADII[ringIdx] * Math.sin(theta));
-        t.style.opacity = seg.frac >= LABEL_THRESHOLDS[ringIdx] ? '1' : '0';
-      });
-      back.hidden = true;
-      hideInfo();
-      donut.dispatchEvent(new CustomEvent('donut-zoom', { bubbles: true, detail: { label: null } }));
-    };
-
-    const align = (label) => {
-      if (!data.alignZoom || data.rings.length < 2) return;
-      const outer = ringData(0).find((s) => s.label === label);
-      const inner = ringData(1).find((s) => s.label === label);
-      if (!outer || !inner) return;
-
-      // Rotate both rings so the two arcs share a start angle and the larger
-      // arc is centered pointing right (3 o'clock).
-      const maxFrac = Math.max(outer.frac, inner.frac);
-      const A = -maxFrac * 180;
-      const rings = donut.querySelectorAll('svg.mainview .ring');
-      const R = [A - outer.startFrac * 360, A - inner.startFrac * 360];
-      rings.forEach((g, i) => tween(g, R[i]));
-
-      // Zoom level depends on arc size: less zoom for larger arcs so they
-      // stay in frame.
-      const scale = Math.min(1.45, Math.max(1.12, 1 + 0.5 * (1 - Math.sqrt(maxFrac))));
-      const tx = -(scale * 9).toFixed(1);
-      svg.style.transform = `translateX(${tx}%) scale(${scale})`;
-
-      // Labels: hide all — the zoom panel carries the numbers
-      donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
-        t.style.opacity = '0';
-      });
-
-      svg.classList.add('dimmed');
-      donut.classList.add('aligned');
-      donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
-      donut.querySelectorAll(`svg.mainview .seg[data-label="${CSS.escape(label)}"]`)
-        .forEach((s) => s.classList.add('active'));
-      back.hidden = false;
-      alignedLabel = label;
-      hideInfo();
-      donut.dispatchEvent(new CustomEvent('donut-zoom', { bubbles: true, detail: { label } }));
-    };
-
-    donut.addEventListener('mouseover', (e) => {
-      const seg = e.target.closest?.('.seg');
-      if (!seg) return;
-      showInfo(seg.dataset.label, infoData());
-    });
-    donut.addEventListener('mouseout', (e) => {
-      if (e.target.closest?.('.seg') && !alignedLabel) hideInfo();
-    });
-
-    donut.addEventListener('click', (e) => {
-      const seg = e.target.closest?.('.seg');
-      if (!seg) return;
-      const label = seg.dataset.label;
-      if (alignedLabel === label) { reset(); return; } // click again to unzoom
-      align(label);
-    });
-    donut.addEventListener('keydown', (e) => {
-      const seg = e.target.closest?.('.seg');
-      if (seg && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        seg.dispatchEvent(new Event('click', { bubbles: true }));
-      }
-    });
-    back?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      reset();
-    });
-
-    // ---- morph toggle for the alternate ring dataset ----
-    // Animated with rAF (deterministic; avoids dash-transition paint bugs and
-    // mid-transition gaps from independent dasharray/dashoffset interpolation).
+    // ---- dash animation (deterministic, avoids CSS-transition paint bugs) ----
     const tweenDash = (circle, toArc, toOff, dur = 550) => {
-      const fromArc = circle.__dash ?? parseFloat(circle.style.strokeDasharray || circle.getAttribute('stroke-dasharray'));
-      const fromOff = circle.__off ?? parseFloat(circle.style.strokeDashoffset || circle.getAttribute('stroke-dashoffset'));
+      const fromArc = circle.__dash ?? parseFloat(circle.style.strokeDasharray || circle.getAttribute('stroke-dasharray')) ?? 0;
+      const fromOff = circle.__off ?? parseFloat(circle.style.strokeDashoffset || circle.getAttribute('stroke-dashoffset')) ?? 0;
       cancelAnimationFrame(circle.__raf2);
       const t0 = performance.now();
       const step = (t) => {
@@ -285,16 +260,263 @@ const clientData = {
       circle.__raf2 = requestAnimationFrame(step);
     };
 
+    const mainCircles = (i) => [...donut.querySelectorAll(`svg.mainview .ring[data-ring="${i}"] .seg:not(.member)`)];
+    const memberCircles = (group, i) => [...donut.querySelectorAll(`svg.mainview .ring[data-ring="${i}"] .seg.member[data-member="${CSS.escape(group)}"]`)];
+    const setZoomTransform = (scale) => {
+      const tx = -(scale * 12).toFixed(1);
+      svg.style.transform = `translateX(${tx}%) scale(${scale})`;
+    };
+    const hideAllLabels = () => donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => { t.style.opacity = '0'; });
+
+    const restoreMainRing = (i) => {
+      const circ = 2 * Math.PI * RADII[i];
+      mainCircles(i).forEach((circle) => {
+        const seg = ringData(i).find((s) => s.label === circle.dataset.label);
+        if (!seg) return;
+        circle.__circ = circ;
+        const arcPx = seg.frac * circ;
+        tweenDash(circle, Math.max(arcPx - (arcPx > 6 ? 3 : 0), 0.4), -seg.startFrac * circ, 400);
+      });
+    };
+
+    // ---- split a group arc into its members ----
+    const doSplit = (group, R, dur = 600) => {
+      [0, 1].forEach((i) => {
+        const circ = 2 * Math.PI * RADII[i];
+        const members = i === 0 ? splitOuter(group) : data.splits[group].inner;
+        const groupSeg = ringData(i).find((s) => s.label === group);
+        if (!groupSeg) return;
+        // group circle shrinks away
+        const gc = mainCircles(i).find((c) => c.dataset.label === group);
+        if (gc) { gc.__circ = circ; tweenDash(gc, 0, -groupSeg.startFrac * circ, dur); }
+        // members grow into the freed span
+        let offset = groupSeg.startFrac;
+        memberCircles(group, i).forEach((circle) => {
+          const m = members.find((x) => x.label === circle.dataset.label);
+          if (!m) return;
+          circle.__circ = circ;
+          const arcPx = m.frac * circ;
+          tweenDash(circle, Math.max(arcPx - (arcPx > 6 ? 3 : 0), 0.4), -offset * circ, dur);
+          offset += m.frac;
+        });
+      });
+      // member labels — theta must include the ring's current rotation R;
+      // skip labels that would overlap the previously shown one
+      donut.querySelectorAll(`.member-label[data-member="${CSS.escape(group)}"]`).forEach((t) => {
+        const i = Number(t.closest('.labels').dataset.labelring);
+        const members = i === 0 ? splitOuter(group) : data.splits[group].inner;
+        const groupSeg = ringData(i).find((s) => s.label === group);
+        const m = members.find((x) => x.label === t.dataset.label);
+        if (!m || !groupSeg) return;
+        let offset = groupSeg.startFrac;
+        for (const mm of members) {
+          if (mm.label === m.label) break;
+          offset += mm.frac;
+        }
+        const groupFrac = groupSeg.frac;
+        const shareOfGroup = m.frac / groupFrac;
+        if (shareOfGroup < 0.05) return;
+        const theta = (offset + m.frac / 2) * 2 * Math.PI + (R[i] * Math.PI) / 180;
+        const lastKey = `__lastTheta${i}`;
+        const prev = donut[lastKey] ?? -10;
+        if (Math.abs(theta - prev) < 0.16) return; // too close to previous label
+        donut[lastKey] = theta;
+        t.setAttribute('x', C + RADII[i] * Math.cos(theta));
+        t.setAttribute('y', C + RADII[i] * Math.sin(theta));
+        t.textContent = shareOfGroup >= 0.14 ? `${m.label} ${(shareOfGroup * 100).toFixed(0)}%` : m.label;
+        t.style.opacity = '1';
+      });
+      delete donut.__lastTheta0;
+      delete donut.__lastTheta1;
+      donut.classList.add('split');
+    };
+
+    const unsplit = (group, dur = 450) => {
+      if (!group) return;
+      donut.classList.remove('split');
+      memberCircles(group, 0).concat(memberCircles(group, 1)).forEach((circle) => {
+        tweenDash(circle, 0, circle.__off ?? 0, dur);
+      });
+      donut.querySelectorAll(`.member-label[data-member="${CSS.escape(group)}"]`).forEach((t) => { t.style.opacity = '0'; });
+      restoreMainRing(0);
+      restoreMainRing(1);
+    };
+
+    const applyRotation = (outerSeg, innerSeg) => {
+      const maxFrac = Math.max(outerSeg.frac, innerSeg.frac);
+      const A = -maxFrac * 180;
+      const rings = donut.querySelectorAll('svg.mainview .ring');
+      const R = [A - outerSeg.startFrac * 360, A - innerSeg.startFrac * 360];
+      rings.forEach((g, i) => tween(g, R[i]));
+      return R;
+    };
+
+    const markActive = (label, kind, group) => {
+      svg.classList.add('dimmed');
+      donut.classList.add('aligned');
+      donut.querySelectorAll('.seg.active').forEach((s) => s.classList.remove('active'));
+      const sel = kind === 'member'
+        ? `svg.mainview .seg.member[data-label="${CSS.escape(label)}"]`
+        : kind === 'group'
+          ? `svg.mainview .seg.member[data-member="${CSS.escape(label)}"]`
+          : `svg.mainview .seg:not(.member)[data-label="${CSS.escape(label)}"]`;
+      donut.querySelectorAll(sel).forEach((s) => s.classList.add('active'));
+      back.hidden = false;
+      hideInfo();
+      hideAllLabels();
+    };
+
+    const dispatchZoom = (detail) => {
+      donut.dispatchEvent(new CustomEvent('donut-zoom', { bubbles: true, detail }));
+    };
+
+    // ---- zoom actions ----
+    const countryAlign = (label) => {
+      const outer = ringData(0).find((s) => s.label === label);
+      const inner = ringData(1).find((s) => s.label === label);
+      if (!outer || !inner) return;
+      const R = applyRotation(outer, inner);
+      const maxFrac = Math.max(outer.frac, inner.frac);
+      const scale = Math.min(1.45, Math.max(1.12, 1 + 0.5 * (1 - Math.sqrt(maxFrac))));
+      setZoomTransform(scale);
+      markActive(label, 'country');
+      zoom = { kind: 'country', label };
+      dispatchZoom({ label, kind: 'country' });
+    };
+
+    const groupAlign = (group) => {
+      if (!data.splits[group]) return countryAlign(group);
+      const outer = ringData(0).find((s) => s.label === group);
+      const inner = ringData(1).find((s) => s.label === group);
+      if (!outer || !inner) return;
+      const R = applyRotation(outer, inner);
+      const maxFrac = Math.max(outer.frac, inner.frac);
+      // groups zoom much deeper so members become clickable
+      const scale = Math.min(3.6, 2.6 + 1.0 * (1 - Math.sqrt(maxFrac)));
+      setZoomTransform(scale);
+      markActive(group, 'group');
+      doSplit(group, R);
+      zoom = { kind: 'group', label: group };
+      dispatchZoom({ label: group, kind: 'group' });
+    };
+
+    const memberAlign = (member, group) => {
+      const outerMembers = splitOuter(group);
+      const innerMembers = data.splits[group].inner;
+      const mo = outerMembers.find((m) => m.label === member);
+      const mi = innerMembers.find((m) => m.label === member);
+      if (!mo || !mi) return;
+      // member start offsets within the ring
+      const g0 = ringData(0).find((s) => s.label === group);
+      const g1 = ringData(1).find((s) => s.label === group);
+      const os = g0.startFrac, is = g1.startFrac;
+      const offO = os + outerMembers.slice(0, outerMembers.indexOf(mo)).reduce((s, m) => s + m.frac, 0);
+      const offI = is + innerMembers.slice(0, innerMembers.indexOf(mi)).reduce((s, m) => s + m.frac, 0);
+      const maxFrac = Math.max(mo.frac, mi.frac);
+      const A = -maxFrac * 180;
+      const rings = donut.querySelectorAll('svg.mainview .ring');
+      const R = [A - offO * 360, A - offI * 360];
+      rings.forEach((g, i) => tween(g, R[i]));
+      const scale = Math.min(3.4, 2.4 + 1.2 * (1 - Math.sqrt(maxFrac)));
+      setZoomTransform(scale);
+      markActive(member, 'member');
+      zoom = { kind: 'member', label: member, group };
+      dispatchZoom({ label: member, kind: 'member', group });
+    };
+
+    const reset = () => {
+      if (zoom?.kind === 'member' || zoom?.kind === 'group') unsplit(zoom.kind === 'member' ? zoom.group : zoom.label);
+      zoom = null;
+      donut.classList.remove('aligned');
+      svg.classList.remove('dimmed');
+      svg.style.transform = '';
+      donut.querySelectorAll('.seg.active, .seg.hovered').forEach((s) => s.classList.remove('active', 'hovered'));
+      donut.querySelectorAll('svg.mainview .ring').forEach((g) => tween(g, -90));
+      // restore label positions/opacities
+      donut.querySelectorAll('svg.mainview .seg-label:not(.member-label)').forEach((t) => {
+        const ringIdx = Number(t.closest('.labels').dataset.labelring);
+        const seg = ringData(ringIdx).find((s) => s.label === t.dataset.label);
+        if (!seg) return;
+        const theta = (seg.startFrac + seg.frac / 2) * 2 * Math.PI - Math.PI / 2;
+        t.setAttribute('x', C + RADII[ringIdx] * Math.cos(theta));
+        t.setAttribute('y', C + RADII[ringIdx] * Math.sin(theta));
+        t.style.opacity = seg.frac >= LABEL_THRESHOLDS[ringIdx] ? '1' : '0';
+      });
+      back.hidden = true;
+      hideInfo();
+      dispatchZoom({ label: null, kind: null });
+    };
+
+    // ---- hover ----
+    const syncHover = (seg, add) => {
+      if (!seg) return;
+      const label = seg.dataset.label;
+      donut.querySelectorAll(`svg.mainview .seg[data-label="${CSS.escape(label)}"]`)
+        .forEach((s) => s.classList.toggle('hovered', add));
+    };
+    donut.addEventListener('mouseover', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (!seg) return;
+      syncHover(seg, true);
+      showInfo(seg.dataset.label, infoData());
+    });
+    donut.addEventListener('mouseout', (e) => {
+      const seg = e.target.closest?.('.seg');
+      const to = e.relatedTarget?.closest?.('.seg');
+      if (seg && seg !== to && seg.dataset.label !== to?.dataset.label) syncHover(seg, false);
+      if (seg && !to && !zoom) hideInfo();
+    });
+
+    // ---- click ----
+    donut.addEventListener('click', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (!seg) return;
+      e.stopPropagation();
+      const label = seg.dataset.label;
+      const memberOf = seg.dataset.member; // group label if this is a member circle
+      if (memberOf) {
+        if (zoom?.kind === 'member' && zoom.label === label) groupAlign(memberOf);
+        else memberAlign(label, memberOf);
+        return;
+      }
+      if (zoom?.label === label) { reset(); return; } // click again to unzoom
+      if (data.splits[label]) groupAlign(label);
+      else countryAlign(label);
+    });
+    donut.addEventListener('keydown', (e) => {
+      const seg = e.target.closest?.('.seg');
+      if (seg && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        seg.dispatchEvent(new Event('click', { bubbles: true }));
+      }
+    });
+    back?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (zoom?.kind === 'member') groupAlign(zoom.group);
+      else reset();
+    });
+
+    // external navigation (panel back: member -> group; member list: -> member)
+    donut.addEventListener('donut:align', (e) => {
+      const { label, group } = e.detail ?? {};
+      if (!label) return;
+      if (group && data.splits[group]) memberAlign(label, group);
+      else if (data.splits[label]) groupAlign(label);
+      else countryAlign(label);
+    });
+
+    // ---- morph toggle for the alternate ring dataset ----
     donut.addEventListener('donut:set-mode', (e) => {
       const next = e.detail?.mode === 'alt' ? 'alt' : 'default';
       if (next === mode || data.morphIdx < 0) return;
+      const prev = zoom;
+      if (prev) reset(); // unsplit + restore before morphing
       mode = next;
-      if (alignedLabel) reset();
       const i = data.morphIdx;
       const ring = donut.querySelector(`svg.mainview .ring[data-ring="${i}"]`);
       const circ = 2 * Math.PI * RADII[i];
       const segs = ringData(i);
-      ring.querySelectorAll('.seg').forEach((circle) => {
+      ring.querySelectorAll('.seg:not(.member)').forEach((circle) => {
         const seg = segs.find((s) => s.label === circle.dataset.label);
         if (!seg) return;
         circle.__circ = circ;
@@ -302,7 +524,7 @@ const clientData = {
         tweenDash(circle, Math.max(arcPx - (arcPx > 6 ? 3 : 0), 0.4), -seg.startFrac * circ);
       });
       // reposition that ring's labels and refresh their percentages
-      donut.querySelectorAll('svg.mainview .seg-label').forEach((t) => {
+      donut.querySelectorAll('svg.mainview .seg-label:not(.member-label)').forEach((t) => {
         if (Number(t.closest('.labels').dataset.labelring) !== i) return;
         const seg = segs.find((s) => s.label === t.dataset.label);
         if (!seg) return;
@@ -313,6 +535,12 @@ const clientData = {
         t.textContent = seg.frac >= 0.09 ? `${base} ${(seg.frac * 100).toFixed(0)}%` : base;
         t.style.opacity = seg.frac >= LABEL_THRESHOLDS[i] ? '1' : '0';
       });
+      // re-enter the zoom with the new mode's data
+      if (prev) {
+        if (prev.kind === 'group') groupAlign(prev.label);
+        else if (prev.kind === 'member') memberAlign(prev.label, prev.group);
+        else countryAlign(prev.label);
+      }
     });
   });
 </script>

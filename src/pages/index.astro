@@ -1,585 +1,1419 @@
 ---
-import Base from '../layouts/Base.astro';
-import DonutChart from '../components/DonutChart.astro';
-import WarmingBar from '../components/WarmingBar.astro';
-import LiveCounter from '../components/LiveCounter.astro';
-import SourceNote from '../components/SourceNote.astro';
+import Base from "../layouts/Base.astro";
+import DonutChart from "../components/DonutChart.astro";
+import WarmingBar from "../components/WarmingBar.astro";
+import LiveCounter from "../components/LiveCounter.astro";
+import SourceNote from "../components/SourceNote.astro";
 
-import byCountry from '../../data/emissions-by-country.json';
-import cumulative from '../../data/cumulative-by-country.json';
-import consumption from '../../data/consumption-by-country.json';
-import byFuel from '../../data/emissions-by-fuel.json';
-import byGas from '../../data/emissions-by-gas.json';
-import bySector from '../../data/emissions-by-sector.json';
-import emissionsRate from '../../data/emissions-rate.json';
-import co2conc from '../../data/co2-concentration.json';
-import plastic from '../../data/plastic-production.json';
-import tempSeries from '../../data/temperature-series.json';
-import attribution from '../../data/warming-attribution.json';
-import warmingCurrent from '../../data/warming-current.json';
+import byCountry from "../../data/emissions-by-country.json";
+import breakdowns from "../../data/country-breakdowns.json";
+import cumulative from "../../data/cumulative-by-country.json";
+import consumption from "../../data/consumption-by-country.json";
+import byFuel from "../../data/emissions-by-fuel.json";
+import byGas from "../../data/emissions-by-gas.json";
+import bySector from "../../data/emissions-by-sector.json";
+import emissionsRate from "../../data/emissions-rate.json";
+import co2conc from "../../data/co2-concentration.json";
+import plastic from "../../data/plastic-production.json";
+import tempSeries from "../../data/temperature-series.json";
+import attribution from "../../data/warming-attribution.json";
+import warmingCurrent from "../../data/warming-current.json";
 
-const pct = (x: number) => (x * 100).toFixed(1) + '%';
-const fmtInt = (n: number) => Math.round(n).toLocaleString('en-US');
-const gt = (mt: number) => (mt / 1000).toFixed(1) + ' Gt';
+const pct = (x: number) => (x * 100).toFixed(1) + "%";
+const fmtInt = (n: number) => Math.round(n).toLocaleString("en-US");
+const gt = (mt: number) => (mt / 1000).toFixed(1) + " Gt";
 
 const LABEL_COLORS: Record<string, string> = {
-  China: '#f47067', 'United States': '#6cb6ff', India: '#eac54f', Russia: '#b083f0',
-  Japan: '#76e3ea', Germany: '#57ab5a', Brazil: '#39c5cf', Indonesia: '#ff9d5c',
-  Iran: '#f778ba', 'Saudi Arabia': '#d2a8ff', Canada: '#8ddb8c', 'United Kingdom': '#ffdba7',
-  'European Union': '#4cc2ff', 'Rest of world': '#636e7b',
-  Coal: '#9aa7b4', Oil: '#e3b341', Gas: '#6cb6ff', Cement: '#c9d1d9', Flaring: '#ff9d5c',
-  'Other industry': '#b083f0', 'Land-use change': '#57ab5a',
+	China: "#f47067",
+	"United States": "#6cb6ff",
+	India: "#eac54f",
+	Russia: "#b083f0",
+	Japan: "#76e3ea",
+	Germany: "#57ab5a",
+	Brazil: "#39c5cf",
+	Indonesia: "#ff9d5c",
+	Iran: "#f778ba",
+	"Saudi Arabia": "#d2a8ff",
+	Canada: "#8ddb8c",
+	"United Kingdom": "#ffdba7",
+	"European Union": "#4cc2ff",
+	"Rest of world": "#636e7b",
+	Coal: "#9aa7b4",
+	Oil: "#e3b341",
+	Gas: "#6cb6ff",
+	Cement: "#c9d1d9",
+	Flaring: "#ff9d5c",
+	"Other industry": "#b083f0",
+	"Land-use change": "#57ab5a",
 };
-const PALETTE = ['#6cb6ff', '#f47067', '#eac54f', '#57ab5a', '#b083f0', '#ff9d5c', '#76e3ea', '#f778ba', '#d2a8ff', '#39c5cf', '#8ddb8c'];
-const colorFor = (label: string, i: number) => LABEL_COLORS[label] ?? PALETTE[i % PALETTE.length];
+const PALETTE = [
+	"#6cb6ff",
+	"#f47067",
+	"#eac54f",
+	"#57ab5a",
+	"#b083f0",
+	"#ff9d5c",
+	"#76e3ea",
+	"#f778ba",
+	"#d2a8ff",
+	"#39c5cf",
+	"#8ddb8c",
+];
+const colorFor = (label: string, i: number) =>
+	LABEL_COLORS[label] ?? PALETTE[i % PALETTE.length];
 
 const SHORT_LABELS: Record<string, string> = {
-  'Manufacturing and construction': 'Manufacturing',
-  'Land-use change and forestry': 'Land use',
-  'Other fuel combustion': 'Other combustion',
-  'Aviation and shipping': 'Aviation/shipping',
-  'European Union': 'EU',
+	"Manufacturing and construction": "Manufacturing",
+	"Land-use change and forestry": "Land use",
+	"Other fuel combustion": "Other combustion",
+	"Aviation and shipping": "Aviation/shipping",
+	"European Union": "EU",
 };
 
-const singleRing = (items: any[], shareKey: string, tip: (it: any) => string) => [
-  { segments: items.map((it, i) => ({
-    label: it.label, shortLabel: SHORT_LABELS[it.label], value: it[shareKey],
-    color: colorFor(it.label, i), tooltip: tip(it),
-  })) },
+const singleRing = (
+	items: any[],
+	shareKey: string,
+	tip: (it: any) => string,
+) => [
+	{
+		segments: items.map((it, i) => ({
+			label: it.label,
+			shortLabel: SHORT_LABELS[it.label],
+			value: it[shareKey],
+			color: colorFor(it.label, i),
+			tooltip: tip(it),
+		})),
+	},
 ];
 const legendOf = (items: any[], values: (it: any) => string[]) =>
-  items.map((it, i) => ({ label: it.label, color: colorFor(it.label, i), values: values(it) }));
+	items.map((it, i) => ({
+		label: it.label,
+		color: colorFor(it.label, i),
+		values: values(it),
+	}));
 
 // ---- EU + consumption helpers ----
 const EU27 = new Set([
-  'AUT','BEL','BGR','HRV','CYP','CZE','DNK','EST','FIN','FRA','DEU','GRC','HUN',
-  'IRL','ITA','LVA','LTU','LUX','MLT','NLD','POL','PRT','ROU','SVK','SVN','ESP','SWE',
+	"AUT",
+	"BEL",
+	"BGR",
+	"HRV",
+	"CYP",
+	"CZE",
+	"DNK",
+	"EST",
+	"FIN",
+	"FRA",
+	"DEU",
+	"GRC",
+	"HUN",
+	"IRL",
+	"ITA",
+	"LVA",
+	"LTU",
+	"LUX",
+	"MLT",
+	"NLD",
+	"POL",
+	"PRT",
+	"ROU",
+	"SVK",
+	"SVN",
+	"ESP",
+	"SWE",
 ]);
-const consByLabel = Object.fromEntries(consumption.allItems.map((c: any) => [c.label, c.share]));
+const consByLabel = Object.fromEntries(
+	consumption.allItems.map((c: any) => [c.label, c.share]),
+);
 const euConsumption = consumption.allItems
-  .filter((c: any) => EU27.has(c.iso))
-  .reduce((s: number, c: any) => s + c.share, 0);
+	.filter((c: any) => EU27.has(c.iso))
+	.reduce((s: number, c: any) => s + c.share, 0);
 
 // consumption share for each territorial segment label
 const consumptionShareOf = (it: any): number | null => {
-  if (it.iso === 'EUU') return euConsumption;
-  if (it.iso) return consByLabel[it.label] ?? null;
-  return null; // Rest of world computed below
+	if (it.iso === "EUU") return euConsumption;
+	if (it.iso) return consByLabel[it.label] ?? null;
+	return null; // Rest of world computed below
 };
 const namedConsTotal = byCountry.items
-  .map((it: any) => consumptionShareOf(it))
-  .filter((v): v is number => v != null)
-  .reduce((s: number, v: number) => s + v, 0);
+	.map((it: any) => consumptionShareOf(it))
+	.filter((v): v is number => v != null)
+	.reduce((s: number, v: number) => s + v, 0);
 const restConsShare = 1 - namedConsTotal;
 
 const outerAltSegments = byCountry.items.map((it: any, i: number) => {
-  const share = it.iso ? consumptionShareOf(it)! : restConsShare;
-  return {
-    label: it.label, value: share, color: colorFor(it.label, i),
-    tooltip: `${it.label} — ${pct(share)} of consumption-based CO2 (${consumption.referenceYear})`,
-  };
+	const share = it.iso ? consumptionShareOf(it)! : restConsShare;
+	return {
+		label: it.label,
+		value: share,
+		color: colorFor(it.label, i),
+		tooltip: `${it.label} — ${pct(share)} of consumption-based CO2 (${consumption.referenceYear})`,
+	};
 });
 
 // ---- hover info boxes ----
 const countryInfo = Object.fromEntries(
-  byCountry.items.map((it: any) => {
-    const lines = [`Emissions: ${pct(it.emissionsShare)} (${fmtInt(it.emissionsMt)} Mt)`, `Population: ${pct(it.populationShare)}`];
-    if (it.populationShare > 0) lines.push(`Emissions ÷ population: ${(it.emissionsShare / it.populationShare).toFixed(1)}×`);
-    lines.push(`Per person: ${it.perCapitaT} t CO2`);
-    if (it.cumulativeShare != null) lines.push(`All-time share: ${pct(it.cumulativeShare)}`);
-    return [it.label, lines];
-  })
+	byCountry.items.map((it: any) => [
+		it.label,
+		{
+			emissionsShare: it.emissionsShare,
+			emissionsMt: it.emissionsMt,
+			populationShare: it.populationShare,
+			ratio: it.emissionsShare / it.populationShare,
+			perCapitaT: it.perCapitaT,
+			cumulativeShare: it.cumulativeShare,
+		},
+	]),
 );
 const consumptionInfo = Object.fromEntries(
-  byCountry.items.map((it: any) => {
-    const share = it.iso ? consumptionShareOf(it)! : restConsShare;
-    const lines = [`Trade-adjusted emissions: ${pct(share)}`, `Population: ${pct(it.populationShare)}`];
-    if (it.populationShare > 0) lines.push(`Emissions ÷ population: ${(share / it.populationShare).toFixed(1)}×`);
-    lines.push(`Territorial share: ${pct(it.emissionsShare)}`);
-    return [it.label, lines];
-  })
+	byCountry.items.map((it: any) => {
+		const share = it.iso ? consumptionShareOf(it)! : restConsShare;
+		return [
+			it.label,
+			{
+				emissionsShare: share,
+				emissionsMt: it.emissionsMt,
+				populationShare: it.populationShare,
+				ratio: share / it.populationShare,
+				perCapitaT: it.perCapitaT,
+				cumulativeShare: it.cumulativeShare,
+			},
+		];
+	}),
 );
 const amountInfo = (items: any[], amountKey: string, unit: string) =>
-  Object.fromEntries(items.map((it: any) => [it.label, [`Share: ${pct(it.share)}`, `Amount: ${fmtInt(it[amountKey])} ${unit}`]]));
+	Object.fromEntries(
+		items.map((it: any) => [
+			it.label,
+			[`Share: ${pct(it.share)}`, `Amount: ${fmtInt(it[amountKey])} ${unit}`],
+		]),
+	);
 const shareOnlyInfo = (items: any[], what: string) =>
-  Object.fromEntries(items.map((it: any) => [it.label, [`${what}: ${pct(it.share)}`]]));
+	Object.fromEntries(
+		items.map((it: any) => [it.label, [`${what}: ${pct(it.share)}`]]),
+	);
 
 // ---- ranked lists (territorial + consumption modes) ----
 const namedCountries = byCountry.items.filter((i: any) => i.iso);
 const rankLists = (shareOf: (it: any) => number) => {
-  const topEmitters = [...namedCountries]
-    .sort((a: any, b: any) => shareOf(b) - shareOf(a))
-    .slice(0, 5)
-    .map((it: any) => ({
-      label: it.label,
-      val: `${(shareOf(it) / it.populationShare).toFixed(1)}×`,
-      sub: `${pct(shareOf(it))} / ${pct(it.populationShare)}`,
-    }));
-  const pool = [...namedCountries, ...byCountry.restItems];
-  const topRatios = pool
-    .filter((c: any) => shareOf(c) >= 0.004)
-    .sort((a: any, b: any) => shareOf(b) / b.populationShare - shareOf(a) / a.populationShare)
-    .slice(0, 5)
-    .map((it: any) => ({
-      label: it.label,
-      val: `${(shareOf(it) / it.populationShare).toFixed(1)}×`,
-      sub: `${pct(shareOf(it))} / ${pct(it.populationShare)}`,
-    }));
-  return { topEmitters, topRatios };
+	const mapItem = (it: any) => ({
+		label: it.label,
+		val: pct(shareOf(it)),
+		ratio: `${(shareOf(it) / it.populationShare).toFixed(1)}×`,
+		popShare: pct(it.populationShare),
+	});
+	const topEmitters = [...namedCountries]
+		.sort((a: any, b: any) => shareOf(b) - shareOf(a))
+		.slice(0, 5)
+		.map(mapItem);
+	const pool = [...namedCountries, ...byCountry.restItems];
+	const topRatios = pool
+		.filter((c: any) => shareOf(c) >= 0.004)
+		.sort(
+			(a: any, b: any) =>
+				shareOf(b) / b.populationShare - shareOf(a) / a.populationShare,
+		)
+		.slice(0, 5)
+		.map(mapItem);
+	return { topEmitters, topRatios };
 };
 const popLists = rankLists((it: any) => it.emissionsShare);
-const consLists = rankLists((it: any) => (it.iso === 'EUU' ? euConsumption : it.iso ? consumptionShareOf(it)! : it.emissionsShare));
+const consLists = rankLists((it: any) =>
+	it.iso === "EUU"
+		? euConsumption
+		: it.iso
+			? consumptionShareOf(it)!
+			: it.emissionsShare,
+);
 
-// ---- per-country zoom panels (EU gets its own breakdown panel instead) ----
-const zoomCountries = namedCountries.filter((it: any) => it.iso !== 'EUU').map((it: any) => ({
-  label: it.label,
-  info: countryInfo[it.label],
-  produced: it.emissionsShare,
-  producedYear: byCountry.referenceYear,
-  consumed: it.iso === 'EUU' ? euConsumption : consumptionShareOf(it),
-  consumedYear: consumption.referenceYear,
+const pctSmall = (v: number) => (v > 0 && v < 0.0005 ? "<0.1%" : pct(v));
+
+// ---- country zoom data for the 4-panel JS UI ----
+const countryZoomData = byCountry.items.map((it: any) => ({
+	label: it.label,
+	iso: it.iso,
+	emissionsMt: it.emissionsMt,
+	emissionsShare: it.emissionsShare,
+	populationShare: it.populationShare,
+	perCapitaT: it.perCapitaT,
+	cumulativeShare: it.cumulativeShare,
+	tradeShare:
+		it.iso === "EUU"
+			? euConsumption
+			: it.iso
+				? (consByLabel[it.label] ?? null)
+				: null,
+	ratio: it.emissionsShare / it.populationShare,
 }));
-const restZoomItems = byCountry.restItems.slice(0, 20);
-const euZoomItems = byCountry.euItems;
-const pctSmall = (v: number) => (v > 0 && v < 0.0005 ? '<0.1%' : pct(v));
+
+// ---- group splits (EU / Rest of world): top members + a bundled remainder ----
+const worldPerCap = (byCountry.worldTotalMt * 1e6) / byCountry.worldPopulation;
+const EU_TOP = 9;
+const REST_TOP = 11;
+const mkSplit = (
+	items: any[],
+	topN: number,
+	bundleLabel: string,
+	groupTradeTotal: number | null,
+) => {
+	const top = items.slice(0, topN).map((it: any, i: number) => ({
+		label: it.label,
+		share: it.emissionsShare,
+		pop: it.populationShare,
+		perCapita: it.perCapitaT,
+		cumulative: it.cumulativeShare ?? null,
+		trade: consByLabel[it.label] ?? null,
+		color: colorFor(it.label, i),
+	}));
+	const rem = items.slice(topN);
+	const remShare = rem.reduce((s: number, m: any) => s + m.emissionsShare, 0);
+	const remPop = rem.reduce((s: number, m: any) => s + m.populationShare, 0);
+	const remCum = rem.every((m: any) => m.cumulativeShare != null)
+		? rem.reduce((s: number, m: any) => s + m.cumulativeShare, 0)
+		: null;
+	const remTrade =
+		groupTradeTotal != null
+			? groupTradeTotal -
+				top.reduce((s: number, m: any) => s + (m.trade ?? 0), 0)
+			: null;
+	return [
+		...top,
+		{
+			label: bundleLabel,
+			share: remShare,
+			pop: remPop,
+			perCapita: Math.round((remShare / remPop) * worldPerCap * 100) / 100,
+			cumulative: remCum,
+			trade: remTrade,
+			color: "#4a5468",
+		},
+	];
+};
+const euSplitItems = mkSplit(
+	byCountry.euItems,
+	EU_TOP,
+	"Rest of EU",
+	euConsumption,
+);
+const restSplitItems = mkSplit(
+	byCountry.restItems,
+	REST_TOP,
+	"Other countries",
+	restConsShare,
+);
+
+const splitSeg = (m: any, key: "share" | "pop" | "trade", tip: string) => ({
+	label: m.label,
+	value: key === "trade" && m.trade == null ? m.share : m[key],
+	color: m.color,
+	tooltip: `${m.label} — ${pct(key === "trade" && m.trade == null ? m.share : m[key])}${tip}`,
+});
+const splitsProp: Record<string, any> = {
+	"European Union": {
+		outer: euSplitItems.map((m) =>
+			splitSeg(m, "share", " of world fossil CO2"),
+		),
+		outerAlt: euSplitItems.map((m) =>
+			splitSeg(m, "trade", " of consumption-based CO2"),
+		),
+		inner: euSplitItems.map((m) => splitSeg(m, "pop", " of world population")),
+	},
+	"Rest of world": {
+		outer: restSplitItems.map((m) =>
+			splitSeg(m, "share", " of world fossil CO2"),
+		),
+		outerAlt: restSplitItems.map((m) =>
+			splitSeg(m, "trade", " of consumption-based CO2"),
+		),
+		inner: restSplitItems.map((m) =>
+			splitSeg(m, "pop", " of world population"),
+		),
+	},
+};
+
+// breakdowns for the bar carousel: only the labels that can be zoomed
+const breakdownLabels = new Set([
+	...byCountry.items.map((i: any) => i.label),
+	...euSplitItems.map((m: any) => m.label),
+	...restSplitItems.map((m: any) => m.label),
+]);
+const breakdownsTrimmed = Object.fromEntries(
+	Object.entries(breakdowns.items).filter(([label]) =>
+		breakdownLabels.has(label),
+	),
+);
 
 // ---- counters ----
 const YEAR_NOW = new Date().getUTCFullYear();
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
-const emitted = { iso: `${YEAR_NOW}-01-01T00:00:00Z`, rate: emissionsRate.tonnesPerSecond };
+const emitted = {
+	iso: `${YEAR_NOW}-01-01T00:00:00Z`,
+	rate: emissionsRate.tonnesPerSecond,
+};
 const latestYear = tempSeries.series.at(-1)!;
 ---
 
 <Base
-  title="climateboard — what actually drives climate change"
-  description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; emulated live counters. Every number sourced."
+	title="climateboard — what actually drives climate change"
+	description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; emulated live counters. Every number sourced."
 >
-  <nav class="minimap" aria-label="Slide map"></nav>
-  <button type="button" class="nav-arrow left hidden" aria-label="Previous chart">←</button>
-  <button type="button" class="nav-arrow right" aria-label="Next chart">→</button>
+	<nav class="minimap" aria-label="Slide map"></nav>
+	<button
+		type="button"
+		class="nav-arrow left hidden"
+		aria-label="Previous chart">←</button
+	>
+	<button type="button" class="nav-arrow right" aria-label="Next chart"
+		>→</button
+	>
 
-  <div class="slides-v" id="slidesV">
-    {/* ============================ TAB: EMISSIONS ============================ */}
-    <div class="tab-row" data-name="emissions" data-label="Emissions">
-      <div class="slides-h">
+	<div class="slides-v" id="slidesV">
+		{
+			/* ============================ TAB: EMISSIONS ============================ */
+		}
+		<div class="tab-row" data-name="emissions" data-label="Emissions">
+			<div class="slides-h">
+				<section class="slide" id="slide-country">
+					<div class="zoom-header">
+						<div class="zh-row">
+							<button
+								type="button"
+								class="zh-back"
+								aria-label="Back to overview">←</button
+							>
+							<h2 class="zh-title">CO₂ emissions by country</h2>
+						</div>
+						<div class="zh-toggle" role="group">
+							<button type="button" class="active" data-zhmode="produced"
+								>Produced ({byCountry.referenceYear})</button
+							>
+							<button type="button" data-zhmode="consumed"
+								>Consumed ({consumption.referenceYear})</button
+							>
+						</div>
+					</div>
+					<div class="slide-chart">
+						<DonutChart
+							rings={[
+								{
+									segments: byCountry.items.map((it, i) => ({
+										label: it.label,
+										shortLabel: SHORT_LABELS[it.label],
+										value: it.emissionsShare,
+										color: colorFor(it.label, i),
+										tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2 (territorial, ${byCountry.referenceYear})`,
+									})),
+								},
+								{
+									segments: byCountry.items.map((it, i) => ({
+										label: it.label,
+										value: it.populationShare,
+										color: colorFor(it.label, i),
+										tooltip: `${it.label} — ${pct(it.populationShare)} of world population`,
+									})),
+								},
+							]}
+							altOuter={{ segments: outerAltSegments }}
+							splits={splitsProp}
+							centerValue={gt(byCountry.worldTotalMt)}
+							centerLabel={`fossil CO2 · ${byCountry.referenceYear}`}
+							info={countryInfo}
+							altInfo={consumptionInfo}
+							alignZoom
+						/>
+					</div>
+					<aside class="slide-info">
+						<div class="si-inner">
+							<div class="hi-big" id="ring-outer-label">
+								Outer ring: percent emissions produced
+							</div>
+							<div class="hi-big">Inner ring: percent population</div>
+							<hr />
+							<div class="si-subhead">
+								Top 5 largest emitters (%emissions, ratio, %population)
+							</div>
+							<div data-panel="pop">
+								{
+									popLists.topEmitters.map((r) => (
+										<div class="si-row">
+											<>
+												<span class="si-row-name">{r.label}</span>
+												<span class="si-row-val">{r.val}</span>
+												<span class="si-row-val">{r.ratio}</span>
+												<span class="si-row-val">{r.popShare}</span>
+											</>
+										</div>
+									))
+								}
+							</div>
+							<div data-panel="gdp" hidden>
+								{
+									consLists.topEmitters.map((r) => (
+										<div class="si-row">
+											<>
+												<span class="si-row-name">{r.label}</span>
+												<span class="si-row-val">{r.val}</span>
+												<span class="si-row-val">{r.ratio}</span>
+												<span class="si-row-val">{r.popShare}</span>
+											</>
+										</div>
+									))
+								}
+							</div>
+							<hr />
+							<div class="si-subhead">
+								Top 5 highest ratios (ratio, %emissions, %population)
+							</div>
+							<div data-panel="pop">
+								{
+									popLists.topRatios.map((r) => (
+										<div class="si-row">
+											<>
+												<span class="si-row-name">{r.label}</span>
+												<span class="si-row-val">{r.ratio}</span>
+												<span class="si-row-val">{r.val}</span>
+												<span class="si-row-val">{r.popShare}</span>
+											</>
+										</div>
+									))
+								}
+							</div>
+							<div data-panel="gdp" hidden>
+								{
+									consLists.topRatios.map((r) => (
+										<div class="si-row">
+											<>
+												<span class="si-row-name">{r.label}</span>
+												<span class="si-row-val">{r.ratio}</span>
+												<span class="si-row-val">{r.val}</span>
+												<span class="si-row-val">{r.popShare}</span>
+											</>
+										</div>
+									))
+								}
+							</div>
+						</div>
+						<div class="si-zoom-info" hidden>
+							<div class="hi-big" id="si-zoom-title"></div>
+							<p class="si-zoom-desc" id="si-zoom-desc"></p>
+						</div>
+						<SourceNote short="Our World in Data (CC-BY 4.0)" />
+					</aside>
+					{/* ---- 4-panel country zoom UI ---- */}
+					<div class="country-zoom-info" hidden>
+						<div class="cz-rows">
+							<div class="cz-row-group">
+								<div class="cz-row" data-idx="0">
+									<div class="cz-big"></div><div class="cz-desc"></div>
+								</div>
+								<hr />
+								<div class="cz-row" data-idx="1">
+									<div class="cz-big"></div><div class="cz-desc"></div>
+								</div>
+								<hr />
+								<div class="cz-row" data-idx="2">
+									<div class="cz-big"></div><div class="cz-desc"></div>
+								</div>
+								<hr />
+								<div class="cz-row" data-idx="3">
+									<div class="cz-big"></div><div class="cz-desc"></div>
+								</div>
+								<hr />
+								<div class="cz-row" data-idx="4">
+									<div class="cz-big"></div><div class="cz-desc"></div>
+								</div>
+							</div>
+							<div class="cz-ranklist" hidden></div>
+						</div>
+					</div>
 
-        <section class="slide" id="slide-country">
-          <div class="slide-chart">
-            <DonutChart
-              rings={[
-                { segments: byCountry.items.map((it, i) => ({
-                    label: it.label, shortLabel: SHORT_LABELS[it.label], value: it.emissionsShare, color: colorFor(it.label, i),
-                    tooltip: `${it.label} — ${pct(it.emissionsShare)} of world fossil CO2 (territorial, ${byCountry.referenceYear})`,
-                  })) },
-                { segments: byCountry.items.map((it, i) => ({
-                    label: it.label, value: it.populationShare, color: colorFor(it.label, i),
-                    tooltip: `${it.label} — ${pct(it.populationShare)} of world population`,
-                  })) },
-              ]}
-              altOuter={{ segments: outerAltSegments }}
-              centerValue={gt(byCountry.worldTotalMt)}
-              centerLabel={`fossil CO2 · ${byCountry.referenceYear}`}
-              info={countryInfo}
-              altInfo={consumptionInfo}
-              alignZoom
-            />
-          </div>
-          <aside class="slide-info">
-            <h2>CO2 emissions by country</h2>
-            <p class="sub">Outer ring: share of world fossil CO2 — territorial or trade-adjusted. Inner ring: share of world population. EU-27 is bundled; click it for its members.</p>
-            <div class="mode-toggle" role="group" aria-label="Outer ring">
-              <button type="button" class="active" data-mode="pop">territorial ({byCountry.referenceYear})</button>
-              <button type="button" data-mode="gdp">trade-adjusted ({consumption.referenceYear})</button>
-            </div>
-            <div data-panel="pop">
-              <h4 class="rank-heading">Largest emitters — emissions ÷ population</h4>
-              <ul class="ranklist">
-                {popLists.topEmitters.map((r) => (
-                  <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
-                ))}
-              </ul>
-              <h4 class="rank-heading">Highest ratios (emitters ≥ 0.4% of world CO2)</h4>
-              <ul class="ranklist">
-                {popLists.topRatios.map((r) => (
-                  <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div data-panel="gdp" hidden>
-              <h4 class="rank-heading">Largest emitters (trade-adjusted) — emissions ÷ population</h4>
-              <ul class="ranklist">
-                {consLists.topEmitters.map((r) => (
-                  <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
-                ))}
-              </ul>
-              <h4 class="rank-heading">Highest ratios (emitters ≥ 0.4% of world CO2)</h4>
-              <ul class="ranklist">
-                {consLists.topRatios.map((r) => (
-                  <li><span class="rk-name">{r.label}</span><span class="rk-val"><b>{r.val}</b> · {r.sub}</span></li>
-                ))}
-              </ul>
-            </div>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </aside>
-          {zoomCountries.map((zc) => (
-            <div class="zoom-panel" data-country={zc.label} hidden>
-              <h3>{zc.label}</h3>
-              <ul class="zinfo">
-                {zc.info.map((line) => {
-                  const [k, ...v] = line.split(': ');
-                  return <li>{k}: <b>{v.join(': ')}</b></li>;
-                })}
-              </ul>
-              <div class="ie-bars">
-                {zc.consumed != null ? (
-                  <>
-                    <div class="ie-row">
-                      <span>Produced here ({zc.producedYear})</span>
-                      <span class="ie-bar"><span style={`width:${(zc.produced / Math.max(zc.produced, zc.consumed)) * 100}%;background:#f47067`}></span></span>
-                      <span class="rk-val"><b>{pct(zc.produced)}</b></span>
-                    </div>
-                    <div class="ie-row">
-                      <span>Consumed here ({zc.consumedYear})</span>
-                      <span class="ie-bar"><span style={`width:${(zc.consumed / Math.max(zc.produced, zc.consumed)) * 100}%;background:#6cb6ff`}></span></span>
-                      <span class="rk-val"><b>{pct(zc.consumed)}</b></span>
-                    </div>
-                    <p class="ie-cap">
-                      {zc.consumed > zc.produced
-                        ? 'Consumed > produced: part of consumption emissions are produced abroad (net importer of emissions via trade).'
-                        : 'Produced > consumed: part of production emissions make goods consumed abroad (net exporter of emissions via trade).'}
-                    </p>
-                  </>
-                ) : (
-                  <p class="ie-cap">No trade-adjusted value in the dataset for this country.</p>
-                )}
-              </div>
-              <SourceNote short="Our World in Data (CC-BY 4.0)" />
-            </div>
-          ))}
-          <div class="zoom-panel" data-country="European Union" hidden>
-            <h3>European Union — 27 member states</h3>
-            <ul class="ranklist">
-              {euZoomItems.map((it: any) => (
-                <li>
-                  <span class="rk-name">{it.label}</span>
-                  <span class="rk-val"><b>{pctSmall(it.emissionsShare)}</b> · {pctSmall(it.populationShare)} pop · {it.perCapitaT} t/p</span>
-                </li>
-              ))}
-            </ul>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </div>
-          <div class="zoom-panel" data-country="Rest of world" hidden>
-            <h3>Rest of world — largest emitters</h3>
-            <ul class="ranklist">
-              {restZoomItems.map((it: any) => (
-                <li>
-                  <span class="rk-name">{it.label}</span>
-                  <span class="rk-val"><b>{pctSmall(it.emissionsShare)}</b> · {pctSmall(it.populationShare)} pop · {it.perCapitaT} t/p</span>
-                </li>
-              ))}
-            </ul>
-            <p class="ie-cap">"Rest of world" also includes international aviation &amp; shipping (~3.1%), not attributed to any country.</p>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </div>
-          <div class="corner-counter" title={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/yr (≈${fmtInt(emissionsRate.tonnesPerSecond)} t/s). Not a live sensor.`}>
-            Emitted {YEAR_NOW}: <span data-counter data-anchor="0" data-anchor-iso={emitted.iso} data-rate={emitted.rate} data-decimals="0">0</span> t CO2 · est.
-          </div>
-        </section>
+					<div class="bar-carousel" hidden>
+						<div class="bc-header">
+							<h3></h3>
+							<p></p>
+						</div>
+						<div class="bc-track">
+							<div class="bc-slide" data-bar="sector">
+								<div class="bc-chart"><div class="bc-bar"></div><div class="bc-bar-labels"></div></div>
+							</div>
+							<div class="bc-slide" data-bar="source">
+								<div class="bc-chart"><div class="bc-bar"></div><div class="bc-bar-labels"></div></div>
+							</div>
+							<div class="bc-slide" data-bar="trade">
+								<div class="bc-chart"><div class="bc-bar"></div><div class="bc-bar-labels"></div></div>
+							</div>
+						</div>
+						<div class="bc-dots">
+							<button class="active" aria-label="Sector breakdown"></button>
+							<button aria-label="Source breakdown"></button>
+							<button aria-label="Trade breakdown"></button>
+						</div>
+						<p class="bc-note">
+							Swipe or click dots to switch between breakdowns
+						</p>
+					</div>
 
-        <section class="slide" id="slide-sector">
-          <div class="slide-chart">
-            <DonutChart
-              rings={singleRing(bySector.items, 'share', (it) => `${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`)}
-              centerValue={gt(bySector.worldTotalMtCO2e)}
-              centerLabel={`CO2-equivalents · ${bySector.referenceYear}`}
-              info={amountInfo(bySector.items, 'valueMtCO2e', 'MtCO2e')}
-            />
-          </div>
-          <aside class="slide-info">
-            <h2>{bySector.title}</h2>
-            <p class="sub">{bySector.metric}</p>
-            <ul class="legend">
-              {legendOf(bySector.items, (it: any) => [pct(it.share), `${fmtInt(it.valueMtCO2e)} Mt`]).map((row) => (
-                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em> · {row.values[1]}</span></li>
-              ))}
-            </ul>
-            <SourceNote short="Our World in Data / Climate Watch (CC-BY 4.0)" />
-          </aside>
-        </section>
+					<div class="zoom-data" hidden>
+						{
+							JSON.stringify({
+								countries: countryZoomData,
+								splitsData: {
+									"European Union": euSplitItems,
+									"Rest of world": restSplitItems,
+								},
+								breakdowns: breakdownsTrimmed,
+								fuelYear: breakdowns.fuelYear,
+								euItems: byCountry.euItems.map((it: any) => ({
+									label: it.label,
+									share: it.emissionsShare,
+									pop: it.populationShare,
+									perCapita: it.perCapitaT,
+								})),
+								restItems: byCountry.restItems.slice(0, 20).map((it: any) => ({
+									label: it.label,
+									share: it.emissionsShare,
+									pop: it.populationShare,
+									perCapita: it.perCapitaT,
+								})),
+								referenceYear: byCountry.referenceYear,
+								consumptionYear: consumption.referenceYear,
+								worldTotalMt: byCountry.worldTotalMt,
+							})
+						}
+					</div>
+					<div
+						class="corner-counter"
+						title={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/yr (≈${fmtInt(emissionsRate.tonnesPerSecond)} t/s). Not a live sensor.`}
+					>
+						Emitted {YEAR_NOW}: <span
+							data-counter
+							data-anchor="0"
+							data-anchor-iso={emitted.iso}
+							data-rate={emitted.rate}
+							data-decimals="0">0</span
+						> t CO2 · est.
+					</div>
+				</section>
 
-        <section class="slide slide--sources" id="slide-sources">
-          <div class="slide-chart">
-            <div class="bargroups">
-              <div class="bargroup">
-                <h3>CO2 by source · {byFuel.referenceYear}</h3>
-                {byFuel.items.map((it, i) => (
-                  <div class="bg-row" title={`${it.label} — ${pct(it.share)} (${fmtInt(it.emissionsMt)} Mt)`}>
-                    <span class="bg-label">{it.label}</span>
-                    <span class="bg-bar"><span style={`width:${(it.share / byFuel.items[0].share) * 100}%;background:${colorFor(it.label, i)}`}></span></span>
-                    <span class="bg-val">{pct(it.share)}</span>
-                  </div>
-                ))}
-                <p class="bg-total">{gt(byFuel.worldTotalMt)} CO2 total</p>
-              </div>
-              <div class="bargroup">
-                <h3>Greenhouse gases · {byGas.referenceYear}</h3>
-                {byGas.items.map((it, i) => (
-                  <div class="bg-row" title={`${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`}>
-                    <span class="bg-label">{SHORT_LABELS[it.label] ?? it.label}</span>
-                    <span class="bg-bar"><span style={`width:${(it.share / byGas.items[0].share) * 100}%;background:${colorFor(it.label, i + 5)}`}></span></span>
-                    <span class="bg-val">{pct(it.share)}</span>
-                  </div>
-                ))}
-                <p class="bg-total">{gt(byGas.worldTotalMtCO2e)} CO2e total</p>
-              </div>
-            </div>
-          </div>
-          <aside class="slide-info">
-            <h2>By source and by gas</h2>
-            <p class="sub">Left: global CO2 by fuel/source. Right: all greenhouse gases in CO2-equivalents. F-gases are a residual estimate.</p>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </aside>
-        </section>
+				<section class="slide" id="slide-sector">
+					<div class="slide-chart">
+						<DonutChart
+							rings={singleRing(
+								bySector.items,
+								"share",
+								(it) =>
+									`${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`,
+							)}
+							centerValue={gt(bySector.worldTotalMtCO2e)}
+							centerLabel={`CO2-equivalents · ${bySector.referenceYear}`}
+							info={amountInfo(bySector.items, "valueMtCO2e", "MtCO2e")}
+						/>
+					</div>
+					<aside class="slide-info">
+						<h2>{bySector.title}</h2>
+						<p class="sub">{bySector.metric}</p>
+						<ul class="legend">
+							{
+								legendOf(bySector.items, (it: any) => [
+									pct(it.share),
+									`${fmtInt(it.valueMtCO2e)} Mt`,
+								]).map((row) => (
+									<li>
+										<>
+											<span class="swatch" style={`background:${row.color}`} />
+											<span class="legend-label">{row.label}</span>
+											<span class="legend-vals">
+												<em>{row.values[0]}</em> · {row.values[1]}
+											</span>
+										</>
+									</li>
+								))
+							}
+						</ul>
+						<SourceNote short="Our World in Data / Climate Watch (CC-BY 4.0)" />
+					</aside>
+				</section>
 
-      </div>
-    </div>
+				<section class="slide slide--sources" id="slide-sources">
+					<div class="slide-chart">
+						<div class="bargroups">
+							<div class="bargroup">
+								<h3>CO2 by source · {byFuel.referenceYear}</h3>
+								{
+									byFuel.items.map((it, i) => (
+										<div
+											class="bg-row"
+											title={`${it.label} — ${pct(it.share)} (${fmtInt(it.emissionsMt)} Mt)`}
+										>
+											<span class="bg-label">{it.label}</span>
+											<span class="bg-bar">
+												<span
+													style={`width:${(it.share / byFuel.items[0].share) * 100}%;background:${colorFor(it.label, i)}`}
+												/>
+											</span>
+											<span class="bg-val">{pct(it.share)}</span>
+										</div>
+									))
+								}
+								<p class="bg-total">{gt(byFuel.worldTotalMt)} CO2 total</p>
+							</div>
+							<div class="bargroup">
+								<h3>Greenhouse gases · {byGas.referenceYear}</h3>
+								{
+									byGas.items.map((it, i) => (
+										<div
+											class="bg-row"
+											title={`${it.label} — ${pct(it.share)} (${fmtInt(it.valueMtCO2e)} MtCO2e)`}
+										>
+											<span class="bg-label">
+												{SHORT_LABELS[it.label] ?? it.label}
+											</span>
+											<span class="bg-bar">
+												<span
+													style={`width:${(it.share / byGas.items[0].share) * 100}%;background:${colorFor(it.label, i + 5)}`}
+												/>
+											</span>
+											<span class="bg-val">{pct(it.share)}</span>
+										</div>
+									))
+								}
+								<p class="bg-total">{gt(byGas.worldTotalMtCO2e)} CO2e total</p>
+							</div>
+						</div>
+					</div>
+					<aside class="slide-info">
+						<h2>By source and by gas</h2>
+						<p class="sub">
+							Left: global CO2 by fuel/source. Right: all greenhouse gases in
+							CO2-equivalents. F-gases are a residual estimate.
+						</p>
+						<SourceNote short="Our World in Data (CC-BY 4.0)" />
+					</aside>
+				</section>
+			</div>
+		</div>
 
-    {/* ============================ TAB: TEMPERATURE ============================ */}
-    <div class="tab-row" data-name="temperature" data-label="Temperature">
-      <div class="slides-h">
-        <section class="slide slide--center" id="slide-temperature">
-          <div class="slide-chart">
-            <WarmingBar data={attribution} current={warmingCurrent} series={tempSeries.series} />
-          </div>
-          <aside class="slide-info">
-            <h2>What is causing the warming?</h2>
-            <p class="sub">
-              The faded bars are the annual global temperature since {tempSeries.series[0].year} — the "hockey stick".
-              The final bar stacks the warming drivers ({attribution.referencePeriod}).
-            </p>
-            <p class="extra">
-              Not drawn on the bar: cooling from aerosol air pollution (≈ −0.71 °C) and land-use changes
-              (≈ −0.08 °C), which mask part of the warming. Net human-caused warming {attribution.referencePeriod}:
-              ≈ +1.04 °C (observed 1.06 °C).
-            </p>
-            <p class="extra">
-              Human-induced warming so far: ≈{warmingCurrent.humanInducedWarming.valueC} °C
-              ({warmingCurrent.humanInducedWarming.period}); rate {warmingCurrent.warmingRate.perDecadeC} °C/decade.
-              {latestYear.year} averaged {latestYear.anomalyC.toFixed(2)} °C above 1850–1900.
-            </p>
-            <SourceNote short="IPCC AR6 (CC-BY 4.0) · Met Office HadCRUT5 (OGL) · IGCC/ESSD & WMO" />
-          </aside>
-        </section>
-      </div>
-    </div>
+		{
+			/* ============================ TAB: TEMPERATURE ============================ */
+		}
+		<div class="tab-row" data-name="temperature" data-label="Temperature">
+			<div class="slides-h">
+				<section class="slide slide--center" id="slide-temperature">
+					<div class="slide-chart">
+						<WarmingBar
+							data={attribution}
+							current={warmingCurrent}
+							series={tempSeries.series}
+						/>
+					</div>
+					<aside class="slide-info">
+						<h2>What is causing the warming?</h2>
+						<p class="sub">
+							The faded bars are the annual global temperature since {
+								tempSeries.series[0].year
+							} — the "hockey stick". The final bar stacks the warming drivers ({
+								attribution.referencePeriod
+							}).
+						</p>
+						<p class="extra">
+							Not drawn on the bar: cooling from aerosol air pollution (≈ −0.71
+							°C) and land-use changes (≈ −0.08 °C), which mask part of the
+							warming. Net human-caused warming {attribution.referencePeriod}: ≈
+							+1.04 °C (observed 1.06 °C).
+						</p>
+						<p class="extra">
+							Human-induced warming so far: ≈{
+								warmingCurrent.humanInducedWarming.valueC
+							} °C ({warmingCurrent.humanInducedWarming.period}); rate {
+								warmingCurrent.warmingRate.perDecadeC
+							} °C/decade.
+							{latestYear.year} averaged {latestYear.anomalyC.toFixed(2)} °C above
+							1850–1900.
+						</p>
+						<SourceNote
+							short="IPCC AR6 (CC-BY 4.0) · Met Office HadCRUT5 (OGL) · IGCC/ESSD & WMO"
+						/>
+					</aside>
+				</section>
+			</div>
+		</div>
 
-    {/* ============================ TAB: STATS ============================ */}
-    <div class="tab-row" data-name="stats" data-label="Stats">
-      <div class="slides-h">
-        <section class="slide" id="slide-stats">
-          <div class="slide-chart" style="overflow-y:auto">
-            <div class="counters">
-              <LiveCounter
-                label="Carbon dioxide in the atmosphere"
-                unit="ppm"
-                anchorValue={co2conc.anchor.ppm}
-                anchorISO={`${co2conc.anchor.date}-15T00:00:00Z`}
-                ratePerSecond={co2conc.trendPpmPerYear / SECONDS_PER_YEAR}
-                decimals={4}
-                note={`Emulated estimate — anchored to the ${co2conc.anchor.date} monthly mean at Mauna Loa (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/year. Extra decimals make the slow rise visible; real precision is 0.01 ppm.`}
-                short="NOAA GML (public domain)"
-              />
-              <LiveCounter
-                label="Human-induced warming vs 1850–1900"
-                unit="°C"
-                anchorValue={warmingCurrent.humanInducedWarming.valueC}
-                anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
-                ratePerSecond={(warmingCurrent.warmingRate.perDecadeC / 10) / SECONDS_PER_YEAR}
-                decimals={9}
-                note={`Emulated estimate — anchored to ${warmingCurrent.humanInducedWarming.valueC} °C (${warmingCurrent.humanInducedWarming.period}), rising at the measured rate of +${warmingCurrent.warmingRate.perDecadeC} °C/decade.`}
-                short="IGCC/ESSD (CC-BY 4.0)"
-              />
-              <LiveCounter
-                label={`Fossil CO2 emitted so far in ${YEAR_NOW}`}
-                unit="t CO2"
-                anchorValue={0}
-                anchorISO={emitted.iso}
-                ratePerSecond={emitted.rate}
-                decimals={0}
-                note={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tonnes/second), reset at midnight UTC on 1 January.`}
-                short="Our World in Data (CC-BY 4.0)"
-              />
-              <LiveCounter
-                label={`Plastic produced worldwide in ${YEAR_NOW}`}
-                unit="t"
-                anchorValue={0}
-                anchorISO={emitted.iso}
-                ratePerSecond={plastic.tonnesPerSecond}
-                decimals={0}
-                note={`Emulated estimate — assumes the ${plastic.referenceYear} production rate of ${(plastic.tonnesPerYear / 1e6).toFixed(0)} million tonnes/year (≈${plastic.tonnesPerSecond.toFixed(1)} tonnes/second). Production, not waste; most plastic is not recycled.`}
-                short="Our World in Data / Geyer et al. (CC-BY 4.0)"
-              />
-            </div>
-          </div>
-          <aside class="slide-info">
-            <h2>Live estimates</h2>
-            <p class="sub">
-              Debt-clock style counters. Each is anchored to a measured value and ticks at a documented rate —
-              emulated, <strong>not</strong> a live sensor feed.
-            </p>
-          </aside>
-        </section>
-      </div>
-    </div>
+		{/* ============================ TAB: STATS ============================ */}
+		<div class="tab-row" data-name="stats" data-label="Stats">
+			<div class="slides-h">
+				<section class="slide" id="slide-stats">
+					<div class="slide-chart">
+						<div class="counters">
+							<LiveCounter
+								label="Carbon dioxide in the atmosphere"
+								unit="ppm"
+								anchorValue={co2conc.anchor.ppm}
+								anchorISO={`${co2conc.anchor.date}-15T00:00:00Z`}
+								ratePerSecond={co2conc.trendPpmPerYear / SECONDS_PER_YEAR}
+								decimals={4}
+								note={`Emulated estimate — anchored to the ${co2conc.anchor.date} monthly mean at Mauna Loa (${co2conc.anchor.ppm} ppm), rising at the measured 10-year trend of +${co2conc.trendPpmPerYear} ppm/year. Extra decimals make the slow rise visible; real precision is 0.01 ppm.`}
+								short="NOAA GML (public domain)"
+							/>
+							<LiveCounter
+								label="Human-induced warming vs 1850–1900"
+								unit="°C"
+								anchorValue={warmingCurrent.humanInducedWarming.valueC}
+								anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
+								ratePerSecond={warmingCurrent.warmingRate.perDecadeC /
+									10 /
+									SECONDS_PER_YEAR}
+								decimals={9}
+								note={`Emulated estimate — anchored to ${warmingCurrent.humanInducedWarming.valueC} °C (${warmingCurrent.humanInducedWarming.period}), rising at the measured rate of +${warmingCurrent.warmingRate.perDecadeC} °C/decade.`}
+								short="IGCC/ESSD (CC-BY 4.0)"
+							/>
+							<LiveCounter
+								label={`Fossil CO2 emitted so far in ${YEAR_NOW}`}
+								unit="t CO2"
+								anchorValue={0}
+								anchorISO={emitted.iso}
+								ratePerSecond={emitted.rate}
+								decimals={0}
+								note={`Emulated estimate — assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tonnes/second), reset at midnight UTC on 1 January.`}
+								short="Our World in Data (CC-BY 4.0)"
+							/>
+							<LiveCounter
+								label={`Plastic produced worldwide in ${YEAR_NOW}`}
+								unit="t"
+								anchorValue={0}
+								anchorISO={emitted.iso}
+								ratePerSecond={plastic.tonnesPerSecond}
+								decimals={0}
+								note={`Emulated estimate — assumes the ${plastic.referenceYear} production rate of ${(plastic.tonnesPerYear / 1e6).toFixed(0)} million tonnes/year (≈${plastic.tonnesPerSecond.toFixed(1)} tonnes/second). Production, not waste; most plastic is not recycled.`}
+								short="Our World in Data / Geyer et al. (CC-BY 4.0)"
+							/>
+						</div>
+					</div>
+	
+				</section>
+			</div>
+		</div>
 
-    {/* ============================ TAB: HISTORICAL ============================ */}
-    <div class="tab-row" data-name="historical" data-label="Historical">
-      <div class="slides-h">
-        <section class="slide" id="slide-cumulative">
-          <div class="slide-chart">
-            <DonutChart
-              rings={singleRing(cumulative.items, 'share', (it) => `${it.label} — ${pct(it.share)} of all-time CO2`)}
-              centerValue={`1750→${cumulative.referenceYear}`}
-              centerLabel="all-time CO2 incl. land use"
-              info={shareOnlyInfo(cumulative.items, 'Share of all-time CO2')}
-            />
-          </div>
-          <aside class="slide-info">
-            <h2>{cumulative.title}</h2>
-            <p class="sub">{cumulative.metric}</p>
-            <ul class="legend">
-              {legendOf(cumulative.items, (it: any) => [pct(it.share)]).map((row) => (
-                <li><span class="swatch" style={`background:${row.color}`}></span><span class="legend-label">{row.label}</span><span class="legend-vals"><em>{row.values[0]}</em></span></li>
-              ))}
-            </ul>
-            <SourceNote short="Our World in Data (CC-BY 4.0)" />
-          </aside>
-        </section>
-      </div>
-    </div>
-  </div>
+		{
+			/* ============================ TAB: HISTORICAL ============================ */
+		}
+		<div class="tab-row" data-name="historical" data-label="Historical">
+			<div class="slides-h">
+				<section class="slide" id="slide-cumulative">
+					<div class="slide-chart">
+						<DonutChart
+							rings={singleRing(
+								cumulative.items,
+								"share",
+								(it) => `${it.label} — ${pct(it.share)} of all-time CO2`,
+							)}
+							centerValue={`1750→${cumulative.referenceYear}`}
+							centerLabel="all-time CO2 incl. land use"
+							info={shareOnlyInfo(cumulative.items, "Share of all-time CO2")}
+						/>
+					</div>
+					<aside class="slide-info">
+						<h2>{cumulative.title}</h2>
+						<p class="sub">{cumulative.metric}</p>
+						<ul class="legend">
+							{
+								legendOf(cumulative.items, (it: any) => [pct(it.share)]).map(
+									(row) => (
+										<li>
+											<>
+												<span
+													class="swatch"
+													style={`background:${row.color}`}
+												/>
+												<span class="legend-label">{row.label}</span>
+												<span class="legend-vals">
+													<em>{row.values[0]}</em>
+												</span>
+											</>
+										</li>
+									),
+								)
+							}
+						</ul>
+						<SourceNote short="Our World in Data (CC-BY 4.0)" />
+					</aside>
+				</section>
+			</div>
+		</div>
+	</div>
 
-  <script>
-    // ---------- emulated live counters (throttled to 8 fps) ----------
-    const counterEls = [...document.querySelectorAll('[data-counter]')];
-    if (counterEls.length) {
-      const items = counterEls.map((el) => ({
-        el,
-        anchor: Number(el.dataset.anchor),
-        t0: Date.parse(el.dataset.anchorIso),
-        rate: Number(el.dataset.rate),
-        dec: Number(el.dataset.decimals),
-      }));
-      const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-      const tick = () => {
-        const now = Date.now();
-        items.forEach((c) => {
-          c.el.textContent = fmt(c.anchor + ((now - c.t0) / 1000) * c.rate, c.dec);
-        });
-      };
-      tick();
-      setInterval(tick, 120);
-    }
+	<script>
+		// ---------- emulated live counters (throttled to 8 fps) ----------
+		const counterEls = [...document.querySelectorAll("[data-counter]")];
+		if (counterEls.length) {
+			const items = counterEls.map((el) => ({
+				el,
+				anchor: Number(el.dataset.anchor),
+				t0: Date.parse(el.dataset.anchorIso),
+				rate: Number(el.dataset.rate),
+				dec: Number(el.dataset.decimals),
+			}));
+			const fmt = (v, d) =>
+				v.toLocaleString("en-US", {
+					minimumFractionDigits: d,
+					maximumFractionDigits: d,
+				});
+			const tick = () => {
+				const now = Date.now();
+				items.forEach((c) => {
+					c.el.textContent = fmt(
+						c.anchor + ((now - c.t0) / 1000) * c.rate,
+						c.dec,
+					);
+				});
+			};
+			tick();
+			setInterval(tick, 120);
+		}
 
-    // ---------- minimap + arrows ----------
-    const slidesV = document.getElementById('slidesV');
-    const rows = [...document.querySelectorAll('.tab-row')];
-    const minimap = document.querySelector('.minimap');
-    const arrows = [...document.querySelectorAll('.nav-arrow')];
+		// ---------- minimap + arrows ----------
+		const slidesV = document.getElementById("slidesV");
+		const rows = [...document.querySelectorAll(".tab-row")];
+		const minimap = document.querySelector(".minimap");
+		const arrows = [...document.querySelectorAll(".nav-arrow")];
 
-    const groups = rows.map((row) => {
-      const g = document.createElement('div');
-      g.className = 'mm-group';
-      const label = document.createElement('span');
-      label.className = 'mm-label';
-      label.textContent = row.dataset.label;
-      const dotsBox = document.createElement('div');
-      dotsBox.className = 'mm-dots';
-      const dots = [...row.querySelectorAll('.slide')].map((slide, i) => {
-        const d = document.createElement('button');
-        d.type = 'button';
-        d.className = 'mm-dot';
-        d.setAttribute('aria-label', `${row.dataset.label} chart ${i + 1}`);
-        d.addEventListener('click', () => slide.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }));
-        dotsBox.appendChild(d);
-        return d;
-      });
-      g.append(label, dotsBox);
-      minimap.appendChild(g);
-      return { row, g, dots };
-    });
+		const groups = rows.map((row) => {
+			const g = document.createElement("div");
+			g.className = "mm-group";
+			const label = document.createElement("span");
+			label.className = "mm-label";
+			label.textContent = row.dataset.label;
+			const dotsBox = document.createElement("div");
+			dotsBox.className = "mm-dots";
+			const dots = [...row.querySelectorAll(".slide")].map((slide, i) => {
+				const d = document.createElement("button");
+				d.type = "button";
+				d.className = "mm-dot";
+				d.setAttribute("aria-label", `${row.dataset.label} chart ${i + 1}`);
+				d.addEventListener("click", () =>
+					slide.scrollIntoView({
+						behavior: "smooth",
+						block: "nearest",
+						inline: "center",
+					}),
+				);
+				dotsBox.appendChild(d);
+				return d;
+			});
+			g.append(label, dotsBox);
+			minimap.appendChild(g);
+			return { row, g, dots };
+		});
 
-    let activeRow = groups[0];
-    const rowIO = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        const grp = groups.find((x) => x.row === e.target);
-        if (grp && e.isIntersecting) {
-          groups.forEach((x) => x.g.classList.toggle('active', x === grp));
-          activeRow = grp;
-          arrows.forEach((a) => a.classList.toggle('hidden', grp.dots.length <= 1));
-        }
-      }),
-      { root: slidesV, threshold: 0.5 }
-    );
-    rows.forEach((r) => rowIO.observe(r));
-    arrows.forEach((a) => a.classList.toggle('hidden', groups[0].dots.length <= 1));
+		let activeRow = groups[0];
+		const rowIO = new IntersectionObserver(
+			(entries) =>
+				entries.forEach((e) => {
+					const grp = groups.find((x) => x.row === e.target);
+					if (grp && e.isIntersecting) {
+						groups.forEach((x) => x.g.classList.toggle("active", x === grp));
+						activeRow = grp;
+						arrows.forEach((a) =>
+							a.classList.toggle("hidden", grp.dots.length <= 1),
+						);
+					}
+				}),
+			{ root: slidesV, threshold: 0.5 },
+		);
+		rows.forEach((r) => rowIO.observe(r));
+		arrows.forEach((a) =>
+			a.classList.toggle("hidden", groups[0].dots.length <= 1),
+		);
 
-    groups.forEach(({ row, dots }) => {
-      const h = row.querySelector('.slides-h');
-      const slideIO = new IntersectionObserver(
-        (entries) => entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const idx = [...row.querySelectorAll('.slide')].indexOf(e.target);
-          dots.forEach((d, j) => d.classList.toggle('active', j === idx));
-          if (e.target.id) history.replaceState(null, '', `#${e.target.id}`);
-        }),
-        { root: h, threshold: 0.6 }
-      );
-      row.querySelectorAll('.slide').forEach((s) => slideIO.observe(s));
-    });
+		groups.forEach(({ row, dots }) => {
+			const h = row.querySelector(".slides-h");
+			const slideIO = new IntersectionObserver(
+				(entries) =>
+					entries.forEach((e) => {
+						if (!e.isIntersecting) return;
+						const idx = [...row.querySelectorAll(".slide")].indexOf(e.target);
+						dots.forEach((d, j) => d.classList.toggle("active", j === idx));
+						if (e.target.id) history.replaceState(null, "", `#${e.target.id}`);
+					}),
+				{ root: h, threshold: 0.6 },
+			);
+			row.querySelectorAll(".slide").forEach((s) => slideIO.observe(s));
+		});
 
-    if (location.hash) {
-      const target = document.getElementById(location.hash.slice(1));
-      target?.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'center' });
-    }
+		if (location.hash) {
+			const target = document.getElementById(location.hash.slice(1));
+			target?.scrollIntoView({
+				behavior: "instant",
+				block: "nearest",
+				inline: "center",
+			});
+		}
 
-    const scrollH = (dir) => {
-      const h = activeRow?.row.querySelector('.slides-h');
-      h?.scrollBy({ left: dir * innerWidth, behavior: 'smooth' });
-    };
-    document.querySelector('.nav-arrow.left').addEventListener('click', () => scrollH(-1));
-    document.querySelector('.nav-arrow.right').addEventListener('click', () => scrollH(1));
+		const scrollH = (dir) => {
+			const h = activeRow?.row.querySelector(".slides-h");
+			h?.scrollBy({ left: dir * innerWidth, behavior: "smooth" });
+		};
+		document
+			.querySelector(".nav-arrow.left")
+			.addEventListener("click", () => scrollH(-1));
+		document
+			.querySelector(".nav-arrow.right")
+			.addEventListener("click", () => scrollH(1));
 
-    addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); slidesV.scrollBy({ top: innerHeight, behavior: 'smooth' }); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); slidesV.scrollBy({ top: -innerHeight, behavior: 'smooth' }); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); scrollH(1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); scrollH(-1); }
-    });
+		addEventListener("keydown", (e) => {
+			if (e.key === "ArrowDown") {
+				e.preventDefault();
+				slidesV.scrollBy({ top: innerHeight, behavior: "smooth" });
+			} else if (e.key === "ArrowUp") {
+				e.preventDefault();
+				slidesV.scrollBy({ top: -innerHeight, behavior: "smooth" });
+			} else if (e.key === "ArrowRight") {
+				e.preventDefault();
+				scrollH(1);
+			} else if (e.key === "ArrowLeft") {
+				e.preventDefault();
+				scrollH(-1);
+			}
+		});
 
-    // ---------- country zoom panel ----------
-    document.addEventListener('donut-zoom', (e) => {
-      const donut = e.target.closest('[data-donut]');
-      const slide = donut?.closest('.slide');
-      if (!slide) return;
-      const label = e.detail?.label;
-      slide.classList.toggle('country-zoomed', !!label);
-      slide.querySelectorAll('.zoom-panel').forEach((p) => {
-        p.hidden = p.dataset.country !== label;
-      });
-    });
+		// ---------- bar carousel scroll / dot sync ----------
+		const barCarousel = document.querySelector(".bar-carousel");
+		const bcTrack = barCarousel?.querySelector(".bc-track");
+		const bcDots = barCarousel?.querySelectorAll(".bc-dots button");
+		const BC_LABELS = [
+			"Emissions by sector",
+			"Emissions by source",
+			"Production vs consumption",
+		];
+		const BC_SUBS = [
+			"Sector breakdown",
+			"Source breakdown",
+			"Territorial vs trade-adjusted CO2",
+		];
+		const BC_DESCS = [
+			"Greenhouse gas emissions broken down by economic sector.",
+			"Fossil CO₂ emissions broken down by fuel or industrial source.",
+			"Comparison of territorial emissions (produced within borders) vs consumption-based emissions (adjusted for trade).",
+		];
+		let syncBarDots = () => {};
+		if (bcTrack && bcDots) {
+			const slideEls = bcTrack.querySelectorAll(".bc-slide");
+			const bcHeaderTitle = barCarousel.querySelector(".bc-header h3");
+			const bcHeaderSub = barCarousel.querySelector(".bc-header p");
+			syncBarDots = () => {
+				const idx = [...slideEls].findIndex((s) => {
+					const r = s.getBoundingClientRect();
+					const tr = bcTrack.getBoundingClientRect();
+					return r.left >= tr.left - 2 && r.left <= tr.left + 2;
+				});
+				const i = Math.max(0, idx);
+				bcDots.forEach((d, j) => d.classList.toggle("active", j === i));
+				if (bcHeaderTitle) bcHeaderTitle.textContent = BC_LABELS[i] ?? "";
+				if (bcHeaderSub) bcHeaderSub.textContent = BC_SUBS[i] ?? "";
+				const descEl = document.getElementById("si-zoom-desc");
+				if (descEl) descEl.textContent = BC_DESCS[i] ?? "";
+			};
+			bcTrack.addEventListener("scroll", syncBarDots);
+			bcDots.forEach((dot, i) => {
+				dot.addEventListener("click", () => {
+					const target = slideEls[i];
+					if (target && bcTrack) {
+						bcTrack.scrollLeft = target.offsetLeft;
+					}
+				});
+			});
+		}
 
-    // ---------- territorial / trade-adjusted toggle ----------
-    document.querySelectorAll('.mode-toggle button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const slide = btn.closest('.slide');
-        const donut = slide.querySelector('[data-donut]');
-        const isAlt = btn.dataset.mode === 'gdp';
-        donut.dispatchEvent(new CustomEvent('donut:set-mode', { detail: { mode: isAlt ? 'alt' : 'default' } }));
-        slide.querySelectorAll('.mode-toggle button').forEach((b) => b.classList.toggle('active', b === btn));
-        slide.querySelector('[data-panel="pop"]').hidden = isAlt;
-        slide.querySelector('[data-panel="gdp"]').hidden = !isAlt;
-      });
-    });
-  </script>
+		// ---------- populate bar carousel for a country ----------
+		const zoomData = JSON.parse(
+			document.querySelector(".zoom-data")?.textContent || "{}",
+		);
+
+		const SECTOR_PALETTE = [
+			"#ff7b72",
+			"#ffa657",
+			"#57ab5a",
+			"#e3b341",
+			"#79c0ff",
+			"#b083f0",
+			"#f778ba",
+			"#d2a8ff",
+			"#76e3ea",
+			"#8ddb8c",
+			"#4a5468",
+		];
+		const FUEL_COLORS = {
+			Coal: "#9aa7b4",
+			Oil: "#e3b341",
+			Gas: "#6cb6ff",
+			Cement: "#c9d1d9",
+			Flaring: "#ff9d5c",
+			"Other industry": "#b083f0",
+			"Land-use change": "#57ab5a",
+			Other: "#4a5468",
+		};
+
+		function fillMixBar(slideEl, mix, colorOf, emptyText) {
+			const bar = slideEl.querySelector(".bc-bar");
+			const labels = slideEl.querySelector(".bc-bar-labels");
+			if (!bar || !labels) return;
+			bar.replaceChildren();
+			labels.replaceChildren();
+			if (!mix) {
+				const el = document.createElement("span");
+				el.style.height = "100%";
+				el.style.background = "#39435a";
+				el.textContent = emptyText;
+				el.style.writingMode = "horizontal-tb";
+				bar.appendChild(el);
+				return;
+			}
+			const top = mix.filter((s) => s.share > 0).slice(0, 7);
+			const otherShare = Math.max(0, 1 - top.reduce((s, x) => s + x.share, 0));
+			const segs =
+				otherShare > 0.004
+					? [...top, { label: "Other", share: otherShare }]
+					: top;
+			const total = segs.reduce((s, x) => s + x.share, 0);
+			segs.forEach((s, i) => {
+				const color = colorOf(s.label, i);
+				const seg = document.createElement("span");
+				seg.style.height = `${((s.share / total) * 100).toFixed(1)}%`;
+				seg.style.background = color;
+				if (s.share / total >= 0.1)
+					seg.textContent = `${(s.share * 100).toFixed(0)}%`;
+				seg.title = `${s.label}: ${(s.share * 100).toFixed(1)}%`;
+				bar.appendChild(seg);
+				const span = document.createElement("span");
+				const sw = document.createElement("span");
+				sw.className = "swatch";
+				sw.style.background = color;
+				span.append(sw, ` ${s.label} ${(s.share * 100).toFixed(0)}%`);
+				labels.appendChild(span);
+			});
+		}
+
+		function fillBars(countryData) {
+			const track = document.querySelector(".bc-track");
+			if (!track) return;
+			const slides = track.querySelectorAll(".bc-slide");
+			if (!slides.length) return;
+			const bd = (zoomData.breakdowns || {})[countryData.label];
+
+			fillMixBar(
+				slides[0],
+				bd?.sectorMix,
+				(l, i) => SECTOR_PALETTE[i % SECTOR_PALETTE.length],
+				"No sector data",
+			);
+			fillMixBar(
+				slides[1],
+				bd?.fuelMix,
+				(l, i) => FUEL_COLORS[l] ?? SECTOR_PALETTE[i % SECTOR_PALETTE.length],
+				"No source data",
+			);
+
+			// trade bar — real per-country data
+			const tradeBar = slides[2].querySelector(".bc-bar");
+			const tradeLabels = slides[2].querySelector(".bc-bar-labels");
+			if (tradeBar) {
+				tradeBar.replaceChildren();
+				const prod = countryData.emissionsShare;
+				const cons = countryData.tradeShare;
+				const maxV = Math.max(prod, cons || 0.001);
+				if (cons != null) {
+					[
+						{
+							share: prod / maxV,
+							label: `Produced ${(prod * 100).toFixed(1)}%`,
+							color: "#f47067",
+						},
+						{
+							share: cons / maxV,
+							label: `Consumed ${(cons * 100).toFixed(1)}%`,
+							color: "#6cb6ff",
+						},
+					].forEach((seg) => {
+						const el = document.createElement("span");
+						el.style.height = `${seg.share * 100}%`;
+						el.style.background = seg.color;
+						el.textContent = `${(seg.share * (cons != null && cons > prod ? cons : prod) * 100).toFixed(0)}%`;
+						el.title = seg.label;
+						tradeBar.appendChild(el);
+					});
+				} else {
+					const el = document.createElement("span");
+					el.style.height = "100%";
+					el.style.background = "#39435a";
+					el.textContent = "No trade data";
+					el.style.writingMode = "horizontal-tb";
+					tradeBar.appendChild(el);
+				}
+			}
+			if (tradeLabels) {
+				tradeLabels.replaceChildren();
+				const prod = countryData.emissionsShare;
+				const cons = countryData.tradeShare;
+				if (cons != null) {
+					[
+						{ label: "Produced here", val: prod, color: "#f47067" },
+						{ label: "Consumed here", val: cons, color: "#6cb6ff" },
+					].forEach((seg) => {
+						const span = document.createElement("span");
+						const sw = document.createElement("span");
+						sw.className = "swatch";
+						sw.style.background = seg.color;
+						span.append(sw, ` ${seg.label} ${(seg.val * 100).toFixed(1)}%`);
+						tradeLabels.appendChild(span);
+					});
+				} else {
+					tradeLabels.textContent = "No trade-adjusted data available";
+				}
+			}
+
+			// header subtitles with real years
+			BC_SUBS[0] = `GHG by sector (Climate Watch ${bd?.sectorYear ?? "2023"})`;
+			BC_SUBS[1] = `CO2 by fuel/source (${zoomData.fuelYear})`;
+			BC_SUBS[2] = `Territorial (${zoomData.referenceYear}) vs trade-adjusted (${zoomData.consumptionYear})`;
+
+			// reset carousel scroll to first position — scroll the track directly,
+			// NOT scrollIntoView (which scrolls outer containers too and snaps to next graph)
+			const bcTrk = document.querySelector(".bc-track");
+			if (bcTrk) bcTrk.scrollLeft = 0;
+			syncBarDots?.();
+		}
+
+		// ---------- 4-panel country zoom ----------
+		const pct = (v) => (v * 100).toFixed(1) + "%";
+		const fmtInt = (n) => Math.round(n).toLocaleString("en-US");
+		let zoomState = { kind: null, label: null, group: null };
+
+		const showRows = (info, cd, hint) => {
+			const rows = info.querySelector(".cz-rows");
+			if (!rows) return;
+			rows.querySelector(".cz-row-group").hidden = false;
+			rows.querySelector(".cz-ranklist").hidden = true;
+			const r = rows.querySelectorAll(".cz-row");
+			const setRow = (idx, big, desc) => {
+				r[idx].querySelector(".cz-big").textContent = big;
+				r[idx].querySelector(".cz-desc").textContent = desc;
+			};
+			setRow(
+				0,
+				pct(cd.emissionsShare),
+				`share of global fossil CO₂ emissions · ${fmtInt(cd.emissionsMt)} Mt`,
+			);
+			setRow(1, pct(cd.populationShare), "share of world population");
+			setRow(
+				2,
+				cd.ratio.toFixed(1) + "×",
+				"times the global average per person",
+			);
+			setRow(3, cd.perCapitaT + " t", "tonnes CO₂ per person");
+			setRow(
+				4,
+				cd.cumulativeShare != null ? pct(cd.cumulativeShare) : "—",
+				cd.cumulativeShare != null
+					? "share of cumulative historical CO₂"
+					: (hint ?? "cumulative data pending"),
+			);
+		};
+
+		document.addEventListener("donut-zoom", (e) => {
+			const donut = e.target.closest("[data-donut]");
+			const slide = donut?.closest(".slide");
+			if (!slide) return;
+			const { label, kind, group } = e.detail ?? {};
+			const entering = !!label;
+			slide.classList.toggle("country-zoomed", entering);
+			zoomState = {
+				kind: kind ?? null,
+				label: label ?? null,
+				group: group ?? null,
+			};
+
+			const svg = slide.querySelector(".donut svg.mainview");
+			const info = slide.querySelector(".country-zoom-info");
+			const bars = slide.querySelector(".bar-carousel");
+			const zh = slide.querySelector(".zoom-header");
+			const zhTitle = zh?.querySelector(".zh-title");
+
+			if (entering) {
+				info.hidden = false;
+				bars.hidden = false;
+				if (zhTitle) zhTitle.textContent = label;
+				const zoomTitle = document.getElementById("si-zoom-title");
+				const zoomDesc = document.getElementById("si-zoom-desc");
+				if (zoomTitle) zoomTitle.textContent = label;
+				if (zoomDesc) zoomDesc.textContent = BC_DESCS[0] ?? "";
+				const zhBtns = zh?.querySelectorAll("[data-zhmode]");
+				if (zhBtns)
+					zhBtns.forEach((b) =>
+						b.classList.toggle("active", b.dataset.zhmode === "produced"),
+					);
+
+				// resolve the dataset for this zoom target
+				let cd = (zoomData.countries || []).find((c) => c.label === label);
+				if (kind === "member" && group) {
+					const m = (zoomData.splitsData?.[group] || []).find(
+						(x) => x.label === label,
+					);
+					if (m) {
+						cd = {
+							label,
+							emissionsShare: m.share,
+							emissionsMt: m.share * zoomData.worldTotalMt,
+							populationShare: m.pop,
+							ratio: m.share / m.pop,
+							perCapitaT: m.perCapita,
+							cumulativeShare: m.cumulative,
+							tradeShare: m.trade,
+						};
+					}
+				}
+
+				if (cd) {
+					showRows(info, cd);
+					fillBars(cd);
+					info._countryData = cd;
+				}
+
+				// groups: clickable member list under the stats
+				if (kind === "group") {
+					const rows = info.querySelector(".cz-rows");
+					const rl = rows?.querySelector(".cz-ranklist");
+					if (rl) {
+						rl.hidden = false;
+						rl.className = "cz-ranklist ranklist";
+						rl.replaceChildren();
+						const heading = document.createElement("h4");
+						heading.className = "rank-heading";
+						heading.textContent = "Members — click for details";
+						rl.appendChild(heading);
+						(zoomData.splitsData?.[label] || []).forEach((m) => {
+							const li = document.createElement("li");
+							const btn = document.createElement("button");
+							btn.type = "button";
+							btn.className = "rk-member";
+							const name = document.createElement("span");
+							name.className = "rk-name";
+							name.textContent = m.label;
+							const val = document.createElement("span");
+							val.className = "rk-val";
+							val.innerHTML = `<b>${pct(m.share)}</b> · ${pct(m.pop)} pop · ${m.perCapita} t/p`;
+							btn.append(name, val);
+							btn.addEventListener("click", () => {
+								donut.dispatchEvent(
+									new CustomEvent("donut:align", {
+										detail: { label: m.label, group: label },
+									}),
+								);
+							});
+							li.appendChild(btn);
+							rl.appendChild(li);
+						});
+					}
+				}
+
+				if (svg) svg.classList.add("transitioning");
+
+				// Panel 4: hide ranked list panels during zoom
+				slide.querySelectorAll("[data-panel]").forEach((el) => {
+					el.style.display = "none";
+				});
+			} else {
+				info.hidden = true;
+				bars.hidden = true;
+				if (svg) {
+					svg.classList.remove("transitioning");
+					svg.style.removeProperty("transform");
+				}
+				slide.querySelectorAll("[data-panel]").forEach((el) => {
+					el.style.display = "";
+				});
+				slide.querySelector('[data-panel="pop"]').hidden = false;
+				slide.querySelector('[data-panel="gdp"]').hidden = true;
+				if (zhTitle) zhTitle.textContent = "CO₂ emissions by country";
+				const zoomTitle = document.getElementById("si-zoom-title");
+				const zoomDesc = document.getElementById("si-zoom-desc");
+				if (zoomTitle) zoomTitle.textContent = "";
+				if (zoomDesc) zoomDesc.textContent = "";
+				if (zh) {
+					zh.querySelectorAll("[data-zhmode]").forEach((b) =>
+						b.classList.toggle("active", b.dataset.zhmode === "produced"),
+					);
+				}
+			}
+		});
+
+		// ---------- zoom back button (level-aware: member → group → overview) ----------
+		document.addEventListener("click", (e) => {
+			const back = e.target.closest(".cz-back, .zh-back");
+			if (!back) return;
+			const donutEl = document.querySelector("[data-donut]");
+			if (zoomState.kind === "member" && zoomState.group) {
+				donutEl?.dispatchEvent(
+					new CustomEvent("donut:align", {
+						detail: { label: zoomState.group },
+					}),
+				);
+				return;
+			}
+			const donutBack = document.querySelector(".donut-back");
+			if (donutBack) donutBack.click();
+		});
+
+		// ---------- zoom header produced/consumed toggle ----------
+		document.addEventListener("click", (e) => {
+			const btn = e.target.closest("[data-zhmode]");
+			if (!btn) return;
+			const zh = btn.closest(".zoom-header");
+			if (!zh) return;
+			zh.querySelectorAll("[data-zhmode]").forEach((b) =>
+				b.classList.toggle("active", b === btn),
+			);
+			const mode = btn.dataset.zhmode === "consumed" ? "alt" : "default";
+			const donutEl = document.querySelector("[data-donut]");
+			if (donutEl)
+				donutEl.dispatchEvent(
+					new CustomEvent("donut:set-mode", { detail: { mode } }),
+				);
+
+			const isConsumed = btn.dataset.zhmode === "consumed";
+			const slide = btn.closest(".slide");
+
+			// Update outer ring label
+			const outerLabel = document.getElementById("ring-outer-label");
+			if (outerLabel) {
+				outerLabel.textContent = isConsumed
+					? "Outer ring: percent emissions of products consumed in the country"
+					: "Outer ring: percent emissions produced";
+			}
+
+			// Toggle slide-info data panels
+			const slideInfo = slide?.querySelector(".slide-info");
+			if (slideInfo) {
+				slideInfo.querySelector('[data-panel="pop"]').hidden = isConsumed;
+				slideInfo.querySelector('[data-panel="gdp"]').hidden = !isConsumed;
+			}
+
+			// Update zoomed infobox rows (only when zoomed)
+			const info = slide?.querySelector(".country-zoom-info");
+			const cd = info?._countryData;
+			if (!info || !cd) return;
+			const rows = info.querySelector(".cz-rows");
+			if (!rows) return;
+			const share = isConsumed
+				? cd.tradeShare != null
+					? cd.tradeShare
+					: cd.emissionsShare
+				: cd.emissionsShare;
+			const r = rows.querySelectorAll(".cz-row");
+			r[0].querySelector(".cz-big").textContent = pct(share);
+			r[0].querySelector(".cz-desc").textContent =
+				(isConsumed ? "consumption-based " : "") +
+				`share of global fossil CO₂ emissions · ${fmtInt(cd.emissionsMt)} Mt`;
+			r[2].querySelector(".cz-big").textContent =
+				(share / cd.populationShare).toFixed(1) + "×";
+		});
+	</script>
 </Base>

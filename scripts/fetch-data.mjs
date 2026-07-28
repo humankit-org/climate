@@ -139,17 +139,28 @@ const sectorSource = {
 async function parseSectors() {
   let header = null;
   let world = null;
+  const byCountry = new Map(); // iso -> {year, sectors...} latest
   for await (const line of linesOf(OWID_SECTOR_URL)) {
     if (!header) { header = splitCsvLine(line); continue; }
     const f = splitCsvLine(line);
-    if (f[0] !== 'World') continue;
-    const year = Number(f[2]);
-    if (!world || year > world.year) {
-      world = { year };
-      for (let i = 3; i < header.length; i++) world[header[i]] = num(f[i]);
+    const year = Number(f[1] === 'OWID_WRL' ? f[2] : f[2]);
+    if (f[0] === 'World') {
+      if (!world || year > world.year) {
+        world = { year };
+        for (let i = 3; i < header.length; i++) world[header[i]] = num(f[i]);
+      }
+      continue;
+    }
+    const iso = f[1];
+    if (!/^[A-Z]{3}$/.test(iso)) continue;
+    const prev = byCountry.get(iso);
+    if (!prev || year > prev.year) {
+      const row = { year };
+      for (let i = 3; i < header.length; i++) row[header[i]] = num(f[i]);
+      byCountry.set(iso, row);
     }
   }
-  return world;
+  return { world, byCountry };
 }
 
 /* -------------------------------------------------- 3. NOAA Mauna Loa CO2 */
@@ -226,6 +237,7 @@ const EU27 = new Set([
   const unattributed = total - rows.reduce((s, r) => s + r.co2, 0);
   const top = rows.slice(0, 9);
   const rest = rows.slice(9);
+  globalThis.__restRows = rest; // reused for the "Rest of world" breakdown mixes
   const restCo2 = rest.reduce((s, r) => s + r.co2, 0);
   const restPop = rest.reduce((s, r) => s + (r.population ?? 0), 0);
   await writeData('emissions-by-country.json', {
@@ -267,6 +279,9 @@ const EU27 = new Set([
       emissionsShare: r.co2 / total,
       populationShare: r.population / world.population,
       perCapitaT: Math.round((r.co2 * 1e6 / r.population) * 100) / 100,
+      cumulativeShare: r.cumulative_co2_including_luc != null
+        ? r.cumulative_co2_including_luc / world.cumulative_co2_including_luc
+        : null,
     })),
     // EU-27 member breakdown powers the EU zoom panel.
     euItems: euMembers
@@ -276,9 +291,43 @@ const EU27 = new Set([
         emissionsShare: r.co2 / total,
         populationShare: r.population / world.population,
         perCapitaT: Math.round((r.co2 * 1e6 / r.population) * 100) / 100,
+        cumulativeShare: r.cumulative_co2_including_luc != null
+          ? r.cumulative_co2_including_luc / world.cumulative_co2_including_luc
+          : null,
       })),
     sources: [owidSource],
   });
+}
+
+// — per-country breakdowns (fuel mix + sector mix) for the country-detail bars —
+{
+  const FUEL_COLS = [
+    ['Coal', 'coal_co2'], ['Oil', 'oil_co2'], ['Gas', 'gas_co2'],
+    ['Cement', 'cement_co2'], ['Flaring', 'flaring_co2'],
+    ['Other industry', 'other_industry_co2'], ['Land-use change', 'land_use_change_co2'],
+  ];
+  const fuelMixOf = (rows) => {
+    const sums = FUEL_COLS.map(([label, k]) => [label, rows.reduce((s, r) => s + (r[k] ?? 0), 0)]);
+    const total = sums.reduce((s, [, v]) => s + v, 0);
+    return total > 0
+      ? sums.filter(([, v]) => v > 0).map(([label, v]) => ({ label, share: v / total }))
+      : null;
+  };
+  const SEC_COLS = null; // filled after sector parse (below)
+  const items = {};
+  const euRows = countries.filter((r) => EU27.has(r.iso_code));
+  const nonEuRows = countries.filter((r) => !EU27.has(r.iso_code));
+  for (const r of countries) {
+    const fm = fuelMixOf([r]);
+    if (fm) items[r.country] = { fuelMix: fm };
+  }
+  const euFm = fuelMixOf(euRows);
+  if (euFm) items['European Union'] = { fuelMix: euFm };
+  const restRows = globalThis.__restRows ?? [];
+  const restFm = fuelMixOf(restRows);
+  if (restFm) items['Rest of world'] = { fuelMix: restFm };;
+  // sector mixes added after parseSectors (see below) — this object is finalized there.
+  globalThis.__breakdowns = { items, fuelYear: year };
 }
 
 // — by country vs GDP (PPP) — GDP data lags emissions by ~2 years (Maddison),
@@ -358,7 +407,7 @@ const EU27 = new Set([
     referenceYear: year,
     items: top.map((r) => ({
       label: r.country,
-      share: r.cumulative_co2_including_luc / total,
+      share: (r.cumulative_co2_including_luc ?? r.cumulative) / total,
     })),
     sources: [owidSource],
   });
@@ -374,7 +423,7 @@ const EU27 = new Set([
     metric: 'Trade-adjusted (consumption) CO2: emissions embedded in goods are counted where they are consumed, not produced',
     unit: 'share of global total',
     referenceYear: Math.max(...rows.map((r) => r.year)),
-    items: top.map((r) => ({ label: r.country, share: r.consumption_co2 / total })),
+    items: top.map((r) => ({ label: r.country, share: (r.consumption_co2 ?? r.consumption) / total })),
     // Full per-country list (for building consumption shares of any segment,
     // including an EU-27 aggregate).
     allItems: rows
@@ -445,21 +494,61 @@ await writeData('emissions-rate.json', {
 
 // — sectors —
 console.log('Fetching OWID sector data…');
-const sec = await parseSectors();
+const { world: secWorld, byCountry: secByCountry } = await parseSectors();
 {
-  const entries = Object.entries(sec).filter(([k]) => k !== 'year');
+  const entries = Object.entries(secWorld).filter(([k]) => k !== 'year');
   const total = entries.reduce((s, [, v]) => s + v, 0);
   await writeData('emissions-by-sector.json', {
     title: 'Greenhouse gas emissions by sector',
     metric: 'Global GHG by sector (CO2-equivalents)',
     unit: 'share of global total',
-    referenceYear: sec.year,
+    referenceYear: secWorld.year,
     worldTotalMtCO2e: Math.round(total / Mt),
     items: entries
       .map(([label, v]) => ({ label, valueMtCO2e: Math.round(v / Mt), share: v / total }))
       .sort((a, b) => b.share - a.share),
     sources: [sectorSource],
   });
+}
+
+// finalize per-country breakdowns with sector mixes
+{
+  const { items, fuelYear } = globalThis.__breakdowns;
+  const isoToName = new Map(countries.map((r) => [r.iso_code, r.country]));
+  const sectorKeys = Object.keys(secWorld).filter((k) => k !== 'year');
+  const sectorMixOf = (isos) => {
+    const rows = isos.map((iso) => secByCountry.get(iso)).filter(Boolean);
+    if (!rows.length) return null;
+    const sums = sectorKeys.map((k) => [k, rows.reduce((s, r) => s + (r[k] ?? 0), 0)]);
+    const total = sums.reduce((s, [, v]) => s + v, 0);
+    const years = [...new Set(rows.map((r) => r.year))].sort();
+    return total > 0
+      ? { sectorMix: sums.filter(([, v]) => v > 0).map(([label, v]) => ({ label, share: v / total })), sectorYear: years.at(-1) }
+      : null;
+  };
+  for (const [iso, name] of isoToName) {
+    const sm = sectorMixOf([iso]);
+    if (sm) items[name] = { ...(items[name] ?? {}), ...sm };
+  }
+  const euSm = sectorMixOf([...EU27]);
+  if (euSm) items['European Union'] = { ...(items['European Union'] ?? {}), ...euSm };
+  const restIsos = (globalThis.__restRows ?? []).map((r) => r.iso_code);
+  const restSm = sectorMixOf(restIsos);
+  if (restSm) items['Rest of world'] = { ...(items['Rest of world'] ?? {}), ...restSm };
+  delete globalThis.__restRows;
+  for (const entry of Object.values(items)) {
+    entry.fuelMix?.sort((a, b) => b.share - a.share);
+    entry.sectorMix?.sort((a, b) => b.share - a.share);
+  }
+  await writeData('country-breakdowns.json', {
+    title: 'Per-country emission breakdowns',
+    metric: 'Fossil CO2 by fuel/source and GHG by sector, per country (EU-27 summed)',
+    fuelYear,
+    items,
+    notes: ['Sector year can vary by country (Climate Watch updates unevenly); sectorYear is included per entry.'],
+    sources: [owidSource, sectorSource],
+  });
+  delete globalThis.__breakdowns;
 }
 
 // — NOAA CO2 concentration —

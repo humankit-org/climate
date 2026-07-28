@@ -43,8 +43,7 @@ Gotchas learned (don't reintroduce):
   !important }` or the flex rule overrides the attribute.
 
 UI verification: headless Firefox cannot render in this environment
-(SWGL framebuffer error); use Playwright + Chromium installed OUTSIDE the
-repo (e.g. /tmp) to screenshot slides (`/#slide-<id>` deep links work).
+(SWGL framebuffer error); use Playwright + Chromium installed ) to screenshot slides (`/#slide-<id>` deep links work).
 
 Stack: **Astro 5** (chosen 2026-07), static output to `dist/`. Rationale:
 pre-renders SVG charts from data at build time, ships plain HTML/CSS/JS,
