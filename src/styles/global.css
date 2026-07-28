@@ -321,10 +321,11 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
 .counter-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1.6rem, 3.5vw, 3rem);
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
   font-weight: 700;
   letter-spacing: 0.5px;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .counter-unit { font-size: 0.55em; color: var(--text-dim); font-weight: 400; margin-left: 0.3em; }
 .counter-note { color: var(--text-faint); font-size: 0.78rem; margin: 0; }
