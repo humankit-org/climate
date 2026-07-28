@@ -106,1069 +106,1247 @@
       "label": "South Korea",
       "emissionsShare": 0.015121774693357874,
       "populationShare": 0.006336407839049423,
-      "perCapitaT": 11.29
+      "perCapitaT": 11.29,
+      "cumulativeShare": 0.007622038017931464
     },
     {
       "label": "Canada",
       "emissionsShare": 0.013817607477664074,
       "populationShare": 0.004869218640430095,
-      "perCapitaT": 13.42
+      "perCapitaT": 13.42,
+      "cumulativeShare": 0.027636479572946328
     },
     {
       "label": "Turkey",
       "emissionsShare": 0.013291551828670993,
       "populationShare": 0.01071723767838282,
-      "perCapitaT": 5.87
+      "perCapitaT": 5.87,
+      "cumulativeShare": 0.007095947971005314
     },
     {
       "label": "Brazil",
       "emissionsShare": 0.012513725246562192,
       "populationShare": 0.025973937437050742,
-      "perCapitaT": 2.28
+      "perCapitaT": 2.28,
+      "cumulativeShare": 0.05067930096782515
     },
     {
       "label": "Mexico",
       "emissionsShare": 0.011943134278159158,
       "populationShare": 0.016033011605167395,
-      "perCapitaT": 3.52
+      "perCapitaT": 3.52,
+      "cumulativeShare": 0.01308590019441184
     },
     {
       "label": "South Africa",
       "emissionsShare": 0.011395005277137412,
       "populationShare": 0.007842122283514549,
-      "perCapitaT": 6.87
+      "perCapitaT": 6.87,
+      "cumulativeShare": 0.010792468519719713
     },
     {
       "label": "Australia",
       "emissionsShare": 0.010019332836562011,
       "populationShare": 0.0032728860282004667,
-      "perCapitaT": 14.48
+      "perCapitaT": 14.48,
+      "cumulativeShare": 0.012361505165765235
     },
     {
       "label": "Vietnam",
       "emissionsShare": 0.009609965424114846,
       "populationShare": 0.01237295078908948,
-      "perCapitaT": 3.67
+      "perCapitaT": 3.67,
+      "cumulativeShare": 0.005387462875988652
     },
     {
       "label": "United Kingdom",
       "emissionsShare": 0.008106671701739893,
       "populationShare": 0.00847076909082493,
-      "perCapitaT": 4.53
+      "perCapitaT": 4.53,
+      "cumulativeShare": 0.02899211876558068
     },
     {
       "label": "Malaysia",
       "emissionsShare": 0.007519033473202043,
       "populationShare": 0.004356504469675519,
-      "perCapitaT": 8.16
+      "perCapitaT": 8.16,
+      "cumulativeShare": 0.007268805781419382
     },
     {
       "label": "Kazakhstan",
       "emissionsShare": 0.007435662526220525,
       "populationShare": 0.0025229898548786767,
-      "perCapitaT": 13.94
+      "perCapitaT": 13.94,
+      "cumulativeShare": 0.006893426023238017
     },
     {
       "label": "Thailand",
       "emissionsShare": 0.006937043121122233,
       "populationShare": 0.008780721737328396,
-      "perCapitaT": 3.74
+      "perCapitaT": 3.74,
+      "cumulativeShare": 0.009149950249940555
     },
     {
       "label": "Taiwan",
       "emissionsShare": 0.006796752978827356,
       "populationShare": 0.002844160990438535,
-      "perCapitaT": 11.3
+      "perCapitaT": 11.3,
+      "cumulativeShare": null
     },
     {
       "label": "Egypt",
       "emissionsShare": 0.006693718095003396,
       "populationShare": 0.014278197450850684,
-      "perCapitaT": 2.22
+      "perCapitaT": 2.22,
+      "cumulativeShare": 0.002836971085906918
     },
     {
       "label": "Iraq",
       "emissionsShare": 0.006052943193917661,
       "populationShare": 0.005641040150841359,
-      "perCapitaT": 5.07
+      "perCapitaT": 5.07,
+      "cumulativeShare": 0.002124090486140445
     },
     {
       "label": "United Arab Emirates",
       "emissionsShare": 0.005751196326455342,
       "populationShare": 0.0013510379874501156,
-      "perCapitaT": 20.13
+      "perCapitaT": 20.13,
+      "cumulativeShare": 0.002117333091526208
     },
     {
       "label": "Algeria",
       "emissionsShare": 0.005134981915655028,
       "populationShare": 0.005735660292357165,
-      "perCapitaT": 4.23
+      "perCapitaT": 4.23,
+      "cumulativeShare": 0.0023783895663617455
     },
     {
       "label": "Pakistan",
       "emissionsShare": 0.004658202693373833,
       "populationShare": 0.030785347257894377,
-      "perCapitaT": 0.72
+      "perCapitaT": 0.72,
+      "cumulativeShare": 0.002816376896383133
     },
     {
       "label": "Philippines",
       "emissionsShare": 0.004530685042334979,
       "populationShare": 0.014193096331764273,
-      "perCapitaT": 1.51
+      "perCapitaT": 1.51,
+      "cumulativeShare": 0.005554205849400378
     },
     {
       "label": "Argentina",
       "emissionsShare": 0.0044317435735585905,
       "populationShare": 0.005598665345380515,
-      "perCapitaT": 3.74
+      "perCapitaT": 3.74,
+      "cumulativeShare": 0.008367029780164795
     },
     {
       "label": "Ukraine",
       "emissionsShare": 0.003691794034484897,
       "populationShare": 0.004638611641578398,
-      "perCapitaT": 3.76
+      "perCapitaT": 3.76,
+      "cumulativeShare": 0.016107629490305166
     },
     {
       "label": "Uzbekistan",
       "emissionsShare": 0.0036072313337553526,
       "populationShare": 0.004455033225158201,
-      "perCapitaT": 3.83
+      "perCapitaT": 3.83,
+      "cumulativeShare": 0.0025941002998632473
     },
     {
       "label": "Nigeria",
       "emissionsShare": 0.0035188861102603314,
       "populationShare": 0.028507751023472135,
-      "perCapitaT": 0.58
+      "perCapitaT": 0.58,
+      "cumulativeShare": 0.005763633110870172
     },
     {
       "label": "Kuwait",
       "emissionsShare": 0.003355538123710153,
       "populationShare": 0.0006045729699850863,
-      "perCapitaT": 26.25
+      "perCapitaT": 26.25,
+      "cumulativeShare": 0.001408658554679681
     },
     {
       "label": "Qatar",
       "emissionsShare": 0.0032594983162333078,
       "populationShare": 0.000373491698527729,
-      "perCapitaT": 41.27
+      "perCapitaT": 41.27,
+      "cumulativeShare": 0.0009421024881208161
     },
     {
       "label": "Venezuela",
       "emissionsShare": 0.0030063801832285117,
       "populationShare": 0.0034802302681689948,
-      "perCapitaT": 4.09
+      "perCapitaT": 4.09,
+      "cumulativeShare": 0.004871581063340171
     },
     {
       "label": "Bangladesh",
       "emissionsShare": 0.002806269184320728,
       "populationShare": 0.02126475731527005,
-      "perCapitaT": 0.62
+      "perCapitaT": 0.62,
+      "cumulativeShare": 0.0013507360564680212
     },
     {
       "label": "Colombia",
       "emissionsShare": 0.0024005806638783427,
       "populationShare": 0.006479605208239701,
-      "perCapitaT": 1.75
+      "perCapitaT": 1.75,
+      "cumulativeShare": 0.008844119721058037
     },
     {
       "label": "Oman",
       "emissionsShare": 0.002141581485203937,
       "populationShare": 0.000647091368185232,
-      "perCapitaT": 15.65
+      "perCapitaT": 15.65,
+      "cumulativeShare": 0.0006100412165454587
     },
     {
       "label": "Turkmenistan",
       "emissionsShare": 0.002098678350274976,
       "populationShare": 0.0009182209241763129,
-      "perCapitaT": 10.81
+      "perCapitaT": 10.81,
+      "cumulativeShare": 0.0010624621059553152
     },
     {
       "label": "Chile",
       "emissionsShare": 0.002039608816677132,
       "populationShare": 0.002421568293792211,
-      "perCapitaT": 3.98
+      "perCapitaT": 3.98,
+      "cumulativeShare": 0.002840962720664524
     },
     {
       "label": "Peru",
       "emissionsShare": 0.0018199375116876068,
       "populationShare": 0.004192350524308439,
-      "perCapitaT": 2.05
+      "perCapitaT": 2.05,
+      "cumulativeShare": 0.002902428735118254
     },
     {
       "label": "Morocco",
       "emissionsShare": 0.0017892368988308325,
       "populationShare": 0.0046656829160769,
-      "perCapitaT": 1.81
+      "perCapitaT": 1.81,
+      "cumulativeShare": 0.0012876956304901219
     },
     {
       "label": "Libya",
       "emissionsShare": 0.0016907358607874104,
       "populationShare": 0.0009043192602131868,
-      "perCapitaT": 8.84
+      "perCapitaT": 8.84,
+      "cumulativeShare": 0.0009269206107895344
     },
     {
       "label": "North Korea",
       "emissionsShare": 0.0016205260204145344,
       "populationShare": 0.003246621053887408,
-      "perCapitaT": 2.36
+      "perCapitaT": 2.36,
+      "cumulativeShare": 0.0025519658928384354
     },
     {
       "label": "Belarus",
       "emissionsShare": 0.0014461154501598478,
       "populationShare": 0.0011096209792287402,
-      "perCapitaT": 6.16
+      "perCapitaT": 6.16,
+      "cumulativeShare": 0.003660586023081738
     },
     {
       "label": "Singapore",
       "emissionsShare": 0.0013969167465184857,
       "populationShare": 0.0007145805682536958,
-      "perCapitaT": 9.24
+      "perCapitaT": 9.24,
+      "cumulativeShare": 0.0008190236304377869
     },
     {
       "label": "Israel",
       "emissionsShare": 0.0013637030877147857,
       "populationShare": 0.0011500914656222172,
-      "perCapitaT": 5.61
+      "perCapitaT": 5.61,
+      "cumulativeShare": 0.0009625618423086208
     },
     {
       "label": "Ecuador",
       "emissionsShare": 0.001191235594223186,
       "populationShare": 0.0022219479219730102,
-      "perCapitaT": 2.54
+      "perCapitaT": 2.54,
+      "cumulativeShare": 0.002113226610498603
     },
     {
       "label": "Mongolia",
       "emissionsShare": 0.0011579183046587882,
       "populationShare": 0.00042582120541195535,
-      "perCapitaT": 12.86
+      "perCapitaT": 12.86,
+      "cumulativeShare": 0.0007545552582737242
     },
     {
       "label": "Serbia",
       "emissionsShare": 0.0010886152334420194,
       "populationShare": 0.0008253172794844043,
-      "perCapitaT": 6.24
+      "perCapitaT": 6.24,
+      "cumulativeShare": 0.001226595597662624
     },
     {
       "label": "Azerbaijan",
       "emissionsShare": 0.0010319032996500544,
       "populationShare": 0.0012664312341513144,
-      "perCapitaT": 3.85
+      "perCapitaT": 3.85,
+      "cumulativeShare": 0.0011730623349028083
     },
     {
       "label": "Bahrain",
       "emissionsShare": 0.0010104776398757488,
       "populationShare": 0.0001968959078739487,
-      "perCapitaT": 24.27
+      "perCapitaT": 24.27,
+      "cumulativeShare": 0.00040421562132786094
     },
     {
       "label": "Norway",
       "emissionsShare": 0.0009633256437581716,
       "populationShare": 0.0006832485590265842,
-      "perCapitaT": 6.67
+      "perCapitaT": 6.67,
+      "cumulativeShare": 0.0013930380082095093
     },
     {
       "label": "Trinidad and Tobago",
       "emissionsShare": 0.0008957842954732684,
       "populationShare": 0.00018473205911069017,
-      "perCapitaT": 22.93
+      "perCapitaT": 22.93,
+      "cumulativeShare": 0.0006166685005120381
     },
     {
       "label": "Hong Kong",
       "emissionsShare": 0.0008633478673748033,
       "populationShare": 0.0009084708301544949,
-      "perCapitaT": 4.49
+      "perCapitaT": 4.49,
+      "cumulativeShare": null
     },
     {
       "label": "Dominican Republic",
       "emissionsShare": 0.0008583476831711261,
       "populationShare": 0.0014000975740107895,
-      "perCapitaT": 2.9
+      "perCapitaT": 2.9,
+      "cumulativeShare": 0.000897069303091209
     },
     {
       "label": "Tunisia",
       "emissionsShare": 0.0008462487918596379,
       "populationShare": 0.0015041833194966577,
-      "perCapitaT": 2.66
+      "perCapitaT": 2.66,
+      "cumulativeShare": 0.0005228667191773373
     },
     {
       "label": "New Zealand",
       "emissionsShare": 0.0008414558691773567,
       "populationShare": 0.0006388090566009785,
-      "perCapitaT": 6.23
+      "perCapitaT": 6.23,
+      "cumulativeShare": 0.0018661203230923593
     },
     {
       "label": "Switzerland",
       "emissionsShare": 0.0008309114392763381,
       "populationShare": 0.0010931155329314637,
-      "perCapitaT": 3.59
+      "perCapitaT": 3.59,
+      "cumulativeShare": 0.001240702426681696
     },
     {
       "label": "Syria",
       "emissionsShare": 0.0008232945783650371,
       "populationShare": 0.003022891559155097,
-      "perCapitaT": 1.29
+      "perCapitaT": 1.29,
+      "cumulativeShare": 0.0009014934285491292
     },
     {
       "label": "Myanmar",
       "emissionsShare": 0.000818760732584501,
       "populationShare": 0.0066773179529676764,
-      "perCapitaT": 0.58
+      "perCapitaT": 0.58,
+      "cumulativeShare": 0.0033144611715573403
     },
     {
       "label": "Bolivia",
       "emissionsShare": 0.0007437838772195183,
       "populationShare": 0.0015208722998583308,
-      "perCapitaT": 2.31
+      "perCapitaT": 2.31,
+      "cumulativeShare": 0.002760669913557284
     },
     {
       "label": "Cuba",
       "emissionsShare": 0.0006331839478646078,
       "populationShare": 0.0013452362036814657,
-      "perCapitaT": 2.23
+      "perCapitaT": 2.23,
+      "cumulativeShare": 0.002106412883062056
     },
     {
       "label": "Laos",
       "emissionsShare": 0.0006321476402576281,
       "populationShare": 0.0009519540686464453,
-      "perCapitaT": 3.14
+      "perCapitaT": 3.14,
+      "cumulativeShare": 0.0009591869610959168
     },
     {
       "label": "Jordan",
       "emissionsShare": 0.000601550658161552,
       "populationShare": 0.0014154525631220284,
-      "perCapitaT": 2.01
+      "perCapitaT": 2.01,
+      "cumulativeShare": 0.0003116891424027421
     },
     {
       "label": "Angola",
       "emissionsShare": 0.0005786223523571257,
       "populationShare": 0.004641752181413297,
-      "perCapitaT": 0.59
+      "perCapitaT": 0.59,
+      "cumulativeShare": 0.001953189423567127
     },
     {
       "label": "Cambodia",
       "emissionsShare": 0.0005669379840884293,
       "populationShare": 0.0021610957204375434,
-      "perCapitaT": 1.24
+      "perCapitaT": 1.24,
+      "cumulativeShare": 0.0012761157828486
     },
     {
       "label": "Kenya",
       "emissionsShare": 0.000549890723953613,
       "populationShare": 0.006914130804576262,
-      "perCapitaT": 0.38
+      "perCapitaT": 0.38,
+      "cumulativeShare": 0.0011601046954588566
     },
     {
       "label": "Ghana",
       "emissionsShare": 0.0005446314628481908,
       "populationShare": 0.00421802654785544,
-      "perCapitaT": 0.61
+      "perCapitaT": 0.61,
+      "cumulativeShare": 0.0009768754673012043
     },
     {
       "label": "Sri Lanka",
       "emissionsShare": 0.0005395535555739903,
       "populationShare": 0.002830634480884743,
-      "perCapitaT": 0.9
+      "perCapitaT": 0.9,
+      "cumulativeShare": 0.0008162753155841936
     },
     {
       "label": "Tanzania",
       "emissionsShare": 0.000518620141913,
       "populationShare": 0.008399950058445271,
-      "perCapitaT": 0.29
+      "perCapitaT": 0.29,
+      "cumulativeShare": 0.002759781308715042
     },
     {
       "label": "Guatemala",
       "emissionsShare": 0.0005150448806689199,
       "populationShare": 0.0022551369577782656,
-      "perCapitaT": 1.08
+      "perCapitaT": 1.08,
+      "cumulativeShare": 0.0016406425685150223
     },
     {
       "label": "Bosnia and Herzegovina",
       "emissionsShare": 0.0005032827893297001,
       "populationShare": 0.0003876827533186955,
-      "perCapitaT": 6.14
+      "perCapitaT": 6.14,
+      "cumulativeShare": 0.0004621686482948373
     },
     {
       "label": "Nepal",
       "emissionsShare": 0.00048644279071627974,
       "populationShare": 0.003632829408720824,
-      "perCapitaT": 0.63
+      "perCapitaT": 0.63,
+      "cumulativeShare": 0.0005908931450860016
     },
     {
       "label": "Ethiopia",
       "emissionsShare": 0.0004621154696424308,
       "populationShare": 0.01617988406634408,
-      "perCapitaT": 0.14
+      "perCapitaT": 0.14,
+      "cumulativeShare": 0.002672518496019041
     },
     {
       "label": "Sudan",
       "emissionsShare": 0.00046102734665510217,
       "populationShare": 0.0061809764174784645,
-      "perCapitaT": 0.35
+      "perCapitaT": 0.35,
+      "cumulativeShare": 0.0009798916356389418
     },
     {
       "label": "Lebanon",
       "emissionsShare": 0.00040545535123081476,
       "populationShare": 0.0007113429930523067,
-      "perCapitaT": 2.7
+      "perCapitaT": 2.7,
+      "cumulativeShare": 0.00029284526818375804
     },
     {
       "label": "Cote d'Ivoire",
       "emissionsShare": 0.00038418513759755607,
       "populationShare": 0.0039125626446879554,
-      "perCapitaT": 0.46
+      "perCapitaT": 0.46,
+      "cumulativeShare": 0.0037908235104488755
     },
     {
       "label": "Senegal",
       "emissionsShare": 0.00036509116993895473,
       "populationShare": 0.002266852508049116,
-      "perCapitaT": 0.76
+      "perCapitaT": 0.76,
+      "cumulativeShare": 0.0002780090199751645
     },
     {
       "label": "Zimbabwe",
       "emissionsShare": 0.000354961263080728,
       "populationShare": 0.0020380325771969447,
-      "perCapitaT": 0.82
+      "perCapitaT": 0.82,
+      "cumulativeShare": 0.0010664886307189968
     },
     {
       "label": "Honduras",
       "emissionsShare": 0.00033304335719310695,
       "populationShare": 0.0013263587817588763,
-      "perCapitaT": 1.19
+      "perCapitaT": 1.19,
+      "cumulativeShare": 0.0013022276814582423
     },
     {
       "label": "Panama",
       "emissionsShare": 0.0003280949883697788,
       "populationShare": 0.0005532456718103154,
-      "perCapitaT": 2.8
+      "perCapitaT": 2.8,
+      "cumulativeShare": 0.0009009148359483726
     },
     {
       "label": "Brunei",
       "emissionsShare": 0.0003122394819829891,
       "populationShare": 0.000056693893027041185,
-      "perCapitaT": 26.05
+      "perCapitaT": 26.05,
+      "cumulativeShare": 0.00018737387012940284
     },
     {
       "label": "Zambia",
       "emissionsShare": 0.00031200631277141866,
       "populationShare": 0.002611496400747401,
-      "perCapitaT": 0.57
+      "perCapitaT": 0.57,
+      "cumulativeShare": 0.0018213128327895553
     },
     {
       "label": "Georgia",
       "emissionsShare": 0.000305296221016225,
       "populationShare": 0.00046651320688449055,
-      "perCapitaT": 3.09
+      "perCapitaT": 3.09,
+      "cumulativeShare": 0.00008485576571433608
     },
     {
       "label": "Kyrgyzstan",
       "emissionsShare": 0.0003049335133537821,
       "populationShare": 0.0008804261390060388,
-      "perCapitaT": 1.64
+      "perCapitaT": 1.64,
+      "cumulativeShare": 0.00045274871009194336
     },
     {
       "label": "Afghanistan",
       "emissionsShare": 0.00028047665382906076,
       "populationShare": 0.005225146447545512,
-      "perCapitaT": 0.25
+      "perCapitaT": 0.25,
+      "cumulativeShare": 0.0002223176649645371
     },
     {
       "label": "Tajikistan",
       "emissionsShare": 0.00027824859247405434,
       "populationShare": 0.0012975944116422854,
-      "perCapitaT": 1.01
+      "perCapitaT": 1.01,
+      "cumulativeShare": 0.0002329227730613173
     },
     {
       "label": "Yemen",
       "emissionsShare": 0.0002622635476363922,
       "populationShare": 0.004972226092657782,
-      "perCapitaT": 0.25
+      "perCapitaT": 0.25,
+      "cumulativeShare": 0.00027066830807184836
     },
     {
       "label": "Cameroon",
       "emissionsShare": 0.00024954287176071614,
       "populationShare": 0.0035682241928591905,
-      "perCapitaT": 0.33
+      "perCapitaT": 0.33,
+      "cumulativeShare": 0.0010633837836158168
     },
     {
       "label": "El Salvador",
       "emissionsShare": 0.0002324437962455508,
       "populationShare": 0.0007765521070470581,
-      "perCapitaT": 1.42
+      "perCapitaT": 1.42,
+      "cumulativeShare": 0.0003130854695208993
     },
     {
       "label": "Congo",
       "emissionsShare": 0.00022902398114251773,
       "populationShare": 0.0007759115756127019,
-      "perCapitaT": 1.4
+      "perCapitaT": 1.4,
+      "cumulativeShare": 0.0006839767737956429
     },
     {
       "label": "Costa Rica",
       "emissionsShare": 0.0002269513659285583,
       "populationShare": 0.0006285133836814581,
-      "perCapitaT": 1.71
+      "perCapitaT": 1.71,
+      "cumulativeShare": 0.0009033952973178217
     },
     {
       "label": "Mozambique",
       "emissionsShare": 0.0002231429354729078,
       "populationShare": 0.0042430633876815085,
-      "perCapitaT": 0.25
+      "perCapitaT": 0.25,
+      "cumulativeShare": 0.0016915285520638392
     },
     {
       "label": "Jamaica",
       "emissionsShare": 0.0002176764128460898,
       "populationShare": 0.00034785488118941086,
-      "perCapitaT": 2.96
+      "perCapitaT": 2.96,
+      "cumulativeShare": 0.00023945665357413132
     },
     {
       "label": "Papua New Guinea",
       "emissionsShare": 0.00021619967450614374,
       "populationShare": 0.001295827559344112,
-      "perCapitaT": 0.79
+      "perCapitaT": 0.79,
+      "cumulativeShare": 0.00064121689072441
     },
     {
       "label": "Uruguay",
       "emissionsShare": 0.00020656201376123234,
       "populationShare": 0.00041492212443692536,
-      "perCapitaT": 2.35
+      "perCapitaT": 2.35,
+      "cumulativeShare": 0.0003753252425468723
     },
     {
       "label": "Paraguay",
       "emissionsShare": 0.0002056293369149506,
       "populationShare": 0.0008489555603351137,
-      "perCapitaT": 1.15
+      "perCapitaT": 1.15,
+      "cumulativeShare": 0.0014690469767582586
     },
     {
       "label": "Botswana",
       "emissionsShare": 0.00019332318408206642,
       "populationShare": 0.0003088891780929427,
-      "perCapitaT": 2.96
+      "perCapitaT": 2.96,
+      "cumulativeShare": 0.00010756806935697082
     },
     {
       "label": "Armenia",
       "emissionsShare": 0.00019252004568665716,
       "populationShare": 0.00036435346640016777,
-      "perCapitaT": 2.5
+      "perCapitaT": 2.5,
+      "cumulativeShare": 0.00018630136588013632
     },
     {
       "label": "Equatorial Guinea",
       "emissionsShare": 0.00018161290812319562,
       "populationShare": 0.00023187078648470843,
-      "perCapitaT": 3.7
+      "perCapitaT": 3.7,
+      "cumulativeShare": 0.00004854617251636082
     },
     {
       "label": "Mali",
       "emissionsShare": 0.00018080976972778635,
       "populationShare": 0.0029991030695173714,
-      "perCapitaT": 0.29
+      "perCapitaT": 0.29,
+      "cumulativeShare": 0.0006287408060518169
     },
     {
       "label": "North Macedonia",
       "emissionsShare": 0.00017150890895514337,
       "populationShare": 0.0002233542178035748,
-      "perCapitaT": 3.63
+      "perCapitaT": 3.63,
+      "cumulativeShare": 0.00034374615267266983
     },
     {
       "label": "Burkina Faso",
       "emissionsShare": 0.00016860724765560016,
       "populationShare": 0.0028851826916222127,
-      "perCapitaT": 0.28
+      "perCapitaT": 0.28,
+      "cumulativeShare": 0.0004915918265436079
     },
     {
       "label": "Uganda",
       "emissionsShare": 0.00016409930956523837,
       "populationShare": 0.0061278190469940185,
-      "perCapitaT": 0.13
+      "perCapitaT": 0.13,
+      "cumulativeShare": 0.0008502058464928775
     },
     {
       "label": "Benin",
       "emissionsShare": 0.00015715604859847427,
       "populationShare": 0.00177196393014981,
-      "perCapitaT": 0.42
+      "perCapitaT": 0.42,
+      "cumulativeShare": 0.0006339939325915997
     },
     {
       "label": "Democratic Republic of Congo",
       "emissionsShare": 0.00015295900279020642,
       "populationShare": 0.013388462532709314,
-      "perCapitaT": 0.05
+      "perCapitaT": 0.05,
+      "cumulativeShare": 0.009462348822466838
     },
     {
       "label": "Nicaragua",
       "emissionsShare": 0.00014586029568239533,
       "populationShare": 0.0008473608477969385,
-      "perCapitaT": 0.81
+      "perCapitaT": 0.81,
+      "cumulativeShare": 0.0016447788514228172
     },
     {
       "label": "Gabon",
       "emissionsShare": 0.00013987561925208746,
       "populationShare": 0.0003110710036061437,
-      "perCapitaT": 2.13
+      "perCapitaT": 2.13,
+      "cumulativeShare": 0.00038952874595777926
     },
     {
       "label": "Moldova",
       "emissionsShare": 0.00013801026555952398,
       "populationShare": 0.000371842342336202,
-      "perCapitaT": 1.76
+      "perCapitaT": 1.76,
+      "cumulativeShare": 0.0005217124414763306
     },
     {
       "label": "New Caledonia",
       "emissionsShare": 0.00013697395795254425,
       "populationShare": 0.000035855915631504795,
-      "perCapitaT": 18.07
+      "perCapitaT": 18.07,
+      "cumulativeShare": null
     },
     {
       "label": "Mauritania",
       "emissionsShare": 0.00013573038882416858,
       "populationShare": 0.0006333521649493354,
-      "perCapitaT": 1.01
+      "perCapitaT": 1.01,
+      "cumulativeShare": 0.00005221180377969614
     },
     {
       "label": "Palestine",
       "emissionsShare": 0.00012383875903407634,
       "populationShare": 0.00067329888089869,
-      "perCapitaT": 0.87
+      "perCapitaT": 0.87,
+      "cumulativeShare": 0.00002787856860479136
     },
     {
       "label": "Mauritius",
       "emissionsShare": 0.00012109254387558008,
       "populationShare": 0.0001557431109299878,
-      "perCapitaT": 3.68
+      "perCapitaT": 3.68,
+      "cumulativeShare": 0.000049610681139235016
     },
     {
       "label": "Madagascar",
       "emissionsShare": 0.00011731002111010409,
       "populationShare": 0.0039163277884349335,
-      "perCapitaT": 0.14
+      "perCapitaT": 0.14,
+      "cumulativeShare": 0.00188927747431246
     },
     {
       "label": "Guyana",
       "emissionsShare": 0.00011684368268696323,
       "populationShare": 0.00010182489495829075,
-      "perCapitaT": 5.43
+      "perCapitaT": 5.43,
+      "cumulativeShare": 0.00022690933513913342
     },
     {
       "label": "Albania",
       "emissionsShare": 0.0001151337751354467,
       "populationShare": 0.00034204427602380717,
-      "perCapitaT": 1.59
+      "perCapitaT": 1.59,
+      "cumulativeShare": 0.0001992699084509864
     },
     {
       "label": "Guinea",
       "emissionsShare": 0.00010430436064250864,
       "populationShare": 0.0018077467016982408,
-      "perCapitaT": 0.27
+      "perCapitaT": 0.27,
+      "cumulativeShare": 0.0010187445649048152
     },
     {
       "label": "Iceland",
       "emissionsShare": 0.00009852694573359671,
       "populationShare": 0.000048199622877095934,
-      "perCapitaT": 9.67
+      "perCapitaT": 9.67,
+      "cumulativeShare": 0.00009979123237770758
     },
     {
       "label": "Namibia",
       "emissionsShare": 0.00008987377721531606,
       "populationShare": 0.0003712493484298738,
-      "perCapitaT": 1.14
+      "perCapitaT": 1.14,
+      "cumulativeShare": 0.00007990174828914039
     },
     {
       "label": "Niger",
       "emissionsShare": 0.00008212737785314266,
       "populationShare": 0.00331199556907504,
-      "perCapitaT": 0.12
+      "perCapitaT": 0.12,
+      "cumulativeShare": 0.0004855736639331013
     },
     {
       "label": "Bahamas",
       "emissionsShare": 0.00007953660883569337,
       "populationShare": 0.000049164830727107023,
-      "perCapitaT": 7.65
+      "perCapitaT": 7.65,
+      "cumulativeShare": 0.00006642657375506507
     },
     {
       "label": "Suriname",
       "emissionsShare": 0.00007741217824138495,
       "populationShare": 0.00007773096445104522,
-      "perCapitaT": 4.71
+      "perCapitaT": 4.71,
+      "cumulativeShare": 0.00009424808266242002
     },
     {
       "label": "Haiti",
       "emissionsShare": 0.00007697174750841857,
       "populationShare": 0.0014423672578246034,
-      "perCapitaT": 0.25
+      "perCapitaT": 0.25,
+      "cumulativeShare": 0.0002963084647243412
     },
     {
       "label": "Chad",
       "emissionsShare": 0.00007334467088398955,
       "populationShare": 0.0024870373939582906,
-      "perCapitaT": 0.14
+      "perCapitaT": 0.14,
+      "cumulativeShare": 0.0002922590433941725
     },
     {
       "label": "Togo",
       "emissionsShare": 0.0000713497787405536,
       "populationShare": 0.0010299659700865836,
-      "perCapitaT": 0.33
+      "perCapitaT": 0.33,
+      "cumulativeShare": 0.00025350169820744417
     },
     {
       "label": "Lesotho",
       "emissionsShare": 0.00006663457912879589,
       "populationShare": 0.0002863802810911038,
-      "perCapitaT": 1.1
+      "perCapitaT": 1.1,
+      "cumulativeShare": 0.00007129191241481818
     },
     {
       "label": "Montenegro",
       "emissionsShare": 0.00006155667185459526,
       "populationShare": 0.00007822631039387268,
-      "perCapitaT": 3.72
+      "perCapitaT": 3.72,
+      "cumulativeShare": 0.00008008419394591159
     },
     {
       "label": "Maldives",
       "emissionsShare": 0.00005974313354238076,
       "populationShare": 0.0000646658629656895,
-      "perCapitaT": 4.37
+      "perCapitaT": 4.37,
+      "cumulativeShare": 0.000012232218067626098
     },
     {
       "label": "Curacao",
       "emissionsShare": 0.00005932861049958887,
       "populationShare": 0.000022725143746605294,
-      "perCapitaT": 12.35
+      "perCapitaT": 12.35,
+      "cumulativeShare": null
     },
     {
       "label": "Rwanda",
       "emissionsShare": 0.000052696241814918666,
       "populationShare": 0.001746706800438705,
-      "perCapitaT": 0.14
+      "perCapitaT": 0.14,
+      "cumulativeShare": 0.00014929179193526594
     },
     {
       "label": "Malawi",
       "emissionsShare": 0.00004873236521822125,
       "populationShare": 0.0026531929387980323,
-      "perCapitaT": 0.09
+      "perCapitaT": 0.09,
+      "cumulativeShare": 0.00043118995727518865
     },
     {
       "label": "South Sudan",
       "emissionsShare": 0.00004393944253594005,
       "populationShare": 0.0014632994526403808,
-      "perCapitaT": 0.14
+      "perCapitaT": 0.14,
+      "cumulativeShare": 0.0006020394117145194
     },
     {
       "label": "Bhutan",
       "emissionsShare": 0.000042929042619134826,
       "populationShare": 0.00009697778237106828,
-      "perCapitaT": 2.09
+      "perCapitaT": 2.09,
+      "cumulativeShare": 0.00025337667568567265
     },
     {
       "label": "Fiji",
       "emissionsShare": 0.000037436612302142324,
       "populationShare": 0.00011379602070199262,
-      "perCapitaT": 1.56
+      "perCapitaT": 1.56,
+      "cumulativeShare": 0.00003596105657478087
     },
     {
       "label": "Sierra Leone",
       "emissionsShare": 0.000037151627710222895,
       "populationShare": 0.0010588162263040705,
-      "perCapitaT": 0.17
+      "perCapitaT": 0.17,
+      "cumulativeShare": 0.00048436305340978487
     },
     {
       "label": "Barbados",
       "emissionsShare": 0.000035363997088182886,
       "populationShare": 0.000034608790637183535,
-      "perCapitaT": 4.83
+      "perCapitaT": 4.83,
+      "cumulativeShare": 0.000023299255307346883
     },
     {
       "label": "Somalia",
       "emissionsShare": 0.00003417224334015621,
       "populationShare": 0.002328990305671174,
-      "perCapitaT": 0.07
+      "perCapitaT": 0.07,
+      "cumulativeShare": 0.0004095123603752384
     },
     {
       "label": "Macao",
       "emissionsShare": 0.000027358520824264563,
       "populationShare": 0.00008824704977500455,
-      "perCapitaT": 1.47
+      "perCapitaT": 1.47,
+      "cumulativeShare": null
     },
     {
       "label": "Eswatini",
       "emissionsShare": 0.000027073536232345138,
       "populationShare": 0.000152270666034708,
-      "perCapitaT": 0.84
+      "perCapitaT": 0.84,
+      "cumulativeShare": 0.00006903024045846923
     },
     {
       "label": "French Polynesia",
       "emissionsShare": 0.000023912798031057,
       "populationShare": 0.000034527927831775145,
-      "perCapitaT": 3.28
+      "perCapitaT": 3.28,
+      "cumulativeShare": null
     },
     {
       "label": "Aruba",
       "emissionsShare": 0.000023860982650708015,
       "populationShare": 0.000013241406905026437,
-      "perCapitaT": 8.52
+      "perCapitaT": 8.52,
+      "cumulativeShare": null
     },
     {
       "label": "Burundi",
       "emissionsShare": 0.00002375735189001004,
       "populationShare": 0.0017211265870641726,
-      "perCapitaT": 0.07
+      "perCapitaT": 0.07,
+      "cumulativeShare": 0.00011896401759146837
     },
     {
       "label": "Liberia",
       "emissionsShare": 0.00002225470585988945,
       "populationShare": 0.0006876784930495406,
-      "perCapitaT": 0.15
+      "perCapitaT": 0.15,
+      "cumulativeShare": 0.00040470880610124445
     },
     {
       "label": "Gambia",
       "emissionsShare": 0.000020803875210117843,
       "populationShare": 0.00033815342737024,
-      "perCapitaT": 0.29
+      "perCapitaT": 0.29,
+      "cumulativeShare": 0.00002687802499305607
     },
     {
       "label": "Belize",
       "emissionsShare": 0.000020622521378896393,
       "populationShare": 0.00005110002468381242,
-      "perCapitaT": 1.91
+      "perCapitaT": 1.91,
+      "cumulativeShare": 0.0001363784918740358
     },
     {
       "label": "Eritrea",
       "emissionsShare": 0.000019249413799648265,
       "populationShare": 0.0004331808233787383,
-      "perCapitaT": 0.21
+      "perCapitaT": 0.21,
+      "cumulativeShare": 0.000058160913253177785
     },
     {
       "label": "Faroe Islands",
       "emissionsShare": 0.000018783075376507393,
       "populationShare": 0.000006789902746860173,
-      "perCapitaT": 13.08
+      "perCapitaT": 13.08,
+      "cumulativeShare": null
     },
     {
       "label": "Sint Maarten (Dutch part)",
       "emissionsShare": 0.000018601721545285943,
       "populationShare": 0.000005313911509352739,
-      "perCapitaT": 16.55
+      "perCapitaT": 16.55,
+      "cumulativeShare": null
     },
     {
       "label": "East Timor",
       "emissionsShare": 0.000017306337036561295,
       "populationShare": 0.00017160533036606108,
-      "perCapitaT": 0.48
+      "perCapitaT": 0.48,
+      "cumulativeShare": 0.00004408606673967521
     },
     {
       "label": "Antigua and Barbuda",
       "emissionsShare": 0.000017228613966037816,
       "populationShare": 0.000011490114570924066,
-      "perCapitaT": 7.09
+      "perCapitaT": 7.09,
+      "cumulativeShare": 0.000006479728315883939
     },
     {
       "label": "Seychelles",
       "emissionsShare": 0.000016917721683943902,
       "populationShare": 0.000015980940736741073,
-      "perCapitaT": 5.01
+      "perCapitaT": 5.01,
+      "cumulativeShare": 0.000005856069457279595
     },
     {
       "label": "Greenland",
       "emissionsShare": 0.00001603686021801114,
       "populationShare": 0.000006844423880809771,
-      "perCapitaT": 11.08
+      "perCapitaT": 11.08,
+      "cumulativeShare": null
     },
     {
       "label": "Cape Verde",
       "emissionsShare": 0.000015389167963648816,
       "populationShare": 0.00006430773875325203,
-      "perCapitaT": 1.13
+      "perCapitaT": 1.13,
+      "cumulativeShare": 0.000007649633832112015
     },
     {
       "label": "Djibouti",
       "emissionsShare": 0.000014611937258414026,
       "populationShare": 0.0001431916107783775,
-      "perCapitaT": 0.48
+      "perCapitaT": 0.48,
+      "cumulativeShare": 0.000009882957658524424
     },
     {
       "label": "Comoros",
       "emissionsShare": 0.000014301044976320112,
       "populationShare": 0.00010617923451013057,
-      "perCapitaT": 0.64
+      "perCapitaT": 0.64,
+      "cumulativeShare": 0.000005011803997758681
     },
     {
       "label": "Bermuda",
       "emissionsShare": 0.000014249229595971126,
       "populationShare": 0.000007922104541979806,
-      "perCapitaT": 8.51
+      "perCapitaT": 8.51,
+      "cumulativeShare": null
     },
     {
       "label": "Saint Lucia",
       "emissionsShare": 0.000013912429623702718,
       "populationShare": 0.00002202298505297575,
-      "perCapitaT": 2.99
+      "perCapitaT": 2.99,
+      "cumulativeShare": 0.0000057615756908243915
     },
     {
       "label": "Andorra",
       "emissionsShare": 0.000011010768324159506,
       "populationShare": 0.000010041077601886095,
-      "perCapitaT": 5.19
+      "perCapitaT": 5.19,
+      "cumulativeShare": 0.000006226048896708046
     },
     {
       "label": "Central African Republic",
       "emissionsShare": 0.000010233537618924719,
       "populationShare": 0.0006531130742807125,
-      "perCapitaT": 0.07
+      "perCapitaT": 0.07,
+      "cumulativeShare": 0.000274710097213188
     },
     {
       "label": "Turks and Caicos Islands",
       "emissionsShare": 0.00000981901457613283,
       "populationShare": 0.000005704870921562104,
-      "perCapitaT": 8.14
+      "perCapitaT": 8.14,
+      "cumulativeShare": null
     },
     {
       "label": "Grenada",
       "emissionsShare": 0.000009767199195783845,
       "populationShare": 0.000014361479279334809,
-      "perCapitaT": 3.22
+      "perCapitaT": 3.22,
+      "cumulativeShare": 0.0000022253282000200437
     },
     {
       "label": "Guinea-Bissau",
       "emissionsShare": 0.000008860430039676591,
       "populationShare": 0.00026970931108154445,
-      "perCapitaT": 0.16
+      "perCapitaT": 0.16,
+      "cumulativeShare": 0.00008685939700074969
     },
     {
       "label": "Solomon Islands",
       "emissionsShare": 0.00000764276860147542,
       "populationShare": 0.00010036862934452688,
-      "perCapitaT": 0.36
+      "perCapitaT": 0.36,
+      "cumulativeShare": 0.00007583706258131348
     },
     {
       "label": "Saint Kitts and Nevis",
       "emissionsShare": 0.000006735999445368169,
       "populationShare": 0.000005742116819810819,
-      "perCapitaT": 5.55
+      "perCapitaT": 5.55,
+      "cumulativeShare": 0.0000015904027769537336
     },
     {
       "label": "Saint Vincent and the Grenadines",
       "emissionsShare": 0.000006632368684670197,
       "populationShare": 0.000012329127436737207,
-      "perCapitaT": 2.54
+      "perCapitaT": 2.54,
+      "cumulativeShare": 0.0000034046830928936416
     },
     {
       "label": "Samoa",
       "emissionsShare": 0.000006373291782925267,
       "populationShare": 0.000026713027766662525,
-      "perCapitaT": 1.13
+      "perCapitaT": 1.13,
+      "cumulativeShare": 0.000005289470296111663
     },
     {
       "label": "Palau",
       "emissionsShare": 0.000005855137979435408,
       "populationShare": 0.000002170921286411076,
-      "perCapitaT": 12.75
+      "perCapitaT": 12.75,
+      "cumulativeShare": 0.000004142824783934097
     },
     {
       "label": "Vanuatu",
       "emissionsShare": 0.000005103814964375113,
       "populationShare": 0.000040160144747871826,
-      "perCapitaT": 0.6
+      "perCapitaT": 0.6,
+      "cumulativeShare": 0.000032812596964006145
     },
     {
       "label": "British Virgin Islands",
       "emissionsShare": 0.0000050001842036771406,
       "populationShare": 0.0000048392713454859006,
-      "perCapitaT": 4.89
+      "perCapitaT": 4.89,
+      "cumulativeShare": null
     },
     {
       "label": "Dominica",
       "emissionsShare": 0.000004430215019838296,
       "populationShare": 0.000008113969925721536,
-      "perCapitaT": 2.58
+      "perCapitaT": 2.58,
+      "cumulativeShare": 0.0000013134633537273293
     },
     {
       "label": "Marshall Islands",
       "emissionsShare": 0.000003989784286871915,
       "populationShare": 0.000004603298976975955,
-      "perCapitaT": 4.1
+      "perCapitaT": 4.1,
+      "cumulativeShare": 0.0000014566577536632917
     },
     {
       "label": "Tonga",
       "emissionsShare": 0.000003963876596697422,
       "populationShare": 0.00001276554154713826,
-      "perCapitaT": 1.47
+      "perCapitaT": 1.47,
+      "cumulativeShare": 0.00000282354642919414
     },
     {
       "label": "Bonaire Sint Eustatius and Saba",
       "emissionsShare": 0.000003937968906522929,
       "populationShare": 0.0000037612231261094654,
-      "perCapitaT": 4.95
+      "perCapitaT": 4.95,
+      "cumulativeShare": null
     },
     {
       "label": "Micronesia (country)",
       "emissionsShare": 0.0000039120612163484364,
       "populationShare": 0.000013865643258898801,
-      "perCapitaT": 1.33
+      "perCapitaT": 1.33,
+      "cumulativeShare": 0.0000017655796824591493
     },
     {
       "label": "Anguilla",
       "emissionsShare": 0.000003834338145824957,
       "populationShare": 0.0000017916012174044339,
-      "perCapitaT": 10.12
+      "perCapitaT": 10.12,
+      "cumulativeShare": null
     },
     {
       "label": "Sao Tome and Principe",
       "emissionsShare": 0.0000036788920047779996,
       "populationShare": 0.00002885920013384255,
-      "perCapitaT": 0.6
+      "perCapitaT": 0.6,
+      "cumulativeShare": -1.4900940094859022e-7
     },
     {
       "label": "Liechtenstein",
       "emissionsShare": 0.0000034198151030330704,
       "populationShare": 0.00000488791154813307,
-      "perCapitaT": 3.31
+      "perCapitaT": 3.31,
+      "cumulativeShare": 0.000003409044343653113
     },
     {
       "label": "Cook Islands",
       "emissionsShare": 0.0000020726152139594366,
       "populationShare": 0.0000016846417793415143,
-      "perCapitaT": 5.82
+      "perCapitaT": 5.82,
+      "cumulativeShare": 9.758298574316213e-7
     },
     {
       "label": "Kiribati",
       "emissionsShare": 0.0000018653536925634926,
       "populationShare": 0.000016481432494458172,
-      "perCapitaT": 0.54
+      "perCapitaT": 0.54,
+      "cumulativeShare": 8.464460849006503e-7
     },
     {
       "label": "Nauru",
       "emissionsShare": 0.0000015803691006440702,
       "populationShare": 0.0000014663122047388542,
-      "perCapitaT": 5.1
+      "perCapitaT": 5.1,
+      "cumulativeShare": 0.0000018440821961296262
     },
     {
       "label": "Saint Pierre and Miquelon",
       "emissionsShare": 0.0000014249229595971126,
       "populationShare": 6.924796608609629e-7,
-      "perCapitaT": 9.73
+      "perCapitaT": 9.73,
+      "cumulativeShare": null
     },
     {
       "label": "Wallis and Futuna",
       "emissionsShare": 8.031383954092816e-7,
       "populationShare": 0.0000013848368023197917,
-      "perCapitaT": 2.74
+      "perCapitaT": 2.74,
+      "cumulativeShare": null
     },
     {
       "label": "Montserrat",
       "emissionsShare": 6.995076347113098e-7,
       "populationShare": 5.408006410191596e-7,
-      "perCapitaT": 6.12
+      "perCapitaT": 6.12,
+      "cumulativeShare": null
     },
     {
       "label": "Saint Helena",
       "emissionsShare": 2.849845919194225e-7,
       "populationShare": 6.446970940287308e-7,
-      "perCapitaT": 2.09
+      "perCapitaT": 2.09,
+      "cumulativeShare": null
     },
     {
       "label": "Tuvalu",
       "emissionsShare": 2.849845919194225e-7,
       "populationShare": 0.0000011846400992329528,
-      "perCapitaT": 1.14
+      "perCapitaT": 1.14,
+      "cumulativeShare": 1.0794095629690559e-7
     },
     {
       "label": "Niue",
       "emissionsShare": 2.0726152139594365e-7,
       "populationShare": 2.2555821932856203e-7,
-      "perCapitaT": 4.35
+      "perCapitaT": 4.35,
+      "cumulativeShare": 1.039431431007239e-7
     }
   ],
   "euItems": [
@@ -1176,163 +1354,190 @@
       "label": "Germany",
       "emissionsShare": 0.014827463332975632,
       "populationShare": 0.010359289158768006,
-      "perCapitaT": 6.77
+      "perCapitaT": 6.77,
+      "cumulativeShare": 0.03449295344537447
     },
     {
       "label": "Italy",
       "emissionsShare": 0.007822308894384658,
       "populationShare": 0.0072706529533114305,
-      "perCapitaT": 5.09
+      "perCapitaT": 5.09,
+      "cumulativeShare": 0.009500370206587906
     },
     {
       "label": "Poland",
       "emissionsShare": 0.007069224156392498,
       "populationShare": 0.0047218008453945096,
-      "perCapitaT": 7.08
+      "perCapitaT": 7.08,
+      "cumulativeShare": 0.010692159025376756
     },
     {
       "label": "France",
       "emissionsShare": 0.006843671805733361,
       "populationShare": 0.008153486353530597,
-      "perCapitaT": 3.97
+      "perCapitaT": 3.97,
+      "cumulativeShare": 0.013014247751934238
     },
     {
       "label": "Spain",
       "emissionsShare": 0.005708526360737953,
       "populationShare": 0.005869969859077843,
-      "perCapitaT": 4.6
+      "perCapitaT": 4.6,
+      "cumulativeShare": 0.00644320284077337
     },
     {
       "label": "Netherlands",
       "emissionsShare": 0.0029738142166791737,
       "populationShare": 0.0022333743264548243,
-      "perCapitaT": 6.3
+      "perCapitaT": 6.3,
+      "cumulativeShare": 0.004842861863651492
     },
     {
       "label": "Belgium",
       "emissionsShare": 0.00221396757155147,
       "populationShare": 0.0014382259795130746,
-      "perCapitaT": 7.28
+      "perCapitaT": 7.28,
+      "cumulativeShare": 0.004790473429216037
     },
     {
       "label": "Czechia",
       "emissionsShare": 0.001959217254065681,
       "populationShare": 0.0013153507810353493,
-      "perCapitaT": 7.04
+      "perCapitaT": 7.04,
+      "cumulativeShare": 0.004363597475817092
     },
     {
       "label": "Romania",
       "emissionsShare": 0.0017759980691516666,
       "populationShare": 0.0023297181934392517,
-      "perCapitaT": 3.61
+      "perCapitaT": 3.61,
+      "cumulativeShare": 0.00430741511665846
     },
     {
       "label": "Austria",
       "emissionsShare": 0.001460364679755819,
       "populationShare": 0.0011174768007741654,
-      "perCapitaT": 6.18
+      "perCapitaT": 6.18,
+      "cumulativeShare": 0.002169557615620619
     },
     {
       "label": "Greece",
       "emissionsShare": 0.0013824602554011185,
       "populationShare": 0.0012310520415135127,
-      "perCapitaT": 5.31
+      "perCapitaT": 5.31,
+      "cumulativeShare": 0.0019216404990106775
     },
     {
       "label": "Hungary",
       "emissionsShare": 0.0010367480377126846,
       "populationShare": 0.0011855142751671785,
-      "perCapitaT": 4.14
+      "perCapitaT": 4.14,
+      "cumulativeShare": 0.002092803600067127
     },
     {
       "label": "Sweden",
       "emissionsShare": 0.0009870052725776581,
       "populationShare": 0.0012995624407987627,
-      "perCapitaT": 3.59
+      "perCapitaT": 3.59,
+      "cumulativeShare": 0.002746120417586126
     },
     {
       "label": "Portugal",
       "emissionsShare": 0.0009207334011113052,
       "populationShare": 0.0012773004203922237,
-      "perCapitaT": 3.41
+      "perCapitaT": 3.41,
+      "cumulativeShare": 0.0011616878294845446
     },
     {
       "label": "Ireland",
       "emissionsShare": 0.0008630110674025348,
       "populationShare": 0.0006438414185242275,
-      "perCapitaT": 6.34
+      "perCapitaT": 6.34,
+      "cumulativeShare": 0.000925292773943562
     },
     {
       "label": "Bulgaria",
       "emissionsShare": 0.0008192529786978163,
       "populationShare": 0.0008279476485288176,
-      "perCapitaT": 4.68
+      "perCapitaT": 4.68,
+      "cumulativeShare": 0.001813592692070165
     },
     {
       "label": "Finland",
       "emissionsShare": 0.0007714014749455277,
       "populationShare": 0.000688229585320339,
-      "perCapitaT": 5.3
+      "perCapitaT": 5.3,
+      "cumulativeShare": 0.0024589836632089523
     },
     {
       "label": "Slovakia",
       "emissionsShare": 0.0007536806148661746,
       "populationShare": 0.0006746848203756289,
-      "perCapitaT": 5.28
+      "perCapitaT": 5.28,
+      "cumulativeShare": 0.001645679449704648
     },
     {
       "label": "Denmark",
       "emissionsShare": 0.0007349752625601906,
       "populationShare": 0.0007323495571451794,
-      "perCapitaT": 4.75
+      "perCapitaT": 4.75,
+      "cumulativeShare": 0.0020257813521458307
     },
     {
       "label": "Croatia",
       "emissionsShare": 0.0004783854990720124,
       "populationShare": 0.0004748025020746658,
-      "perCapitaT": 4.76
+      "perCapitaT": 4.76,
+      "cumulativeShare": 0.0006698604953999254
     },
     {
       "label": "Slovenia",
       "emissionsShare": 0.00033034895741495965,
       "populationShare": 0.00025958087714593686,
-      "perCapitaT": 6.02
+      "perCapitaT": 6.02,
+      "cumulativeShare": 0.00044188083663690506
     },
     {
       "label": "Lithuania",
       "emissionsShare": 0.00032493425016849066,
       "populationShare": 0.0003502966928739401,
-      "perCapitaT": 4.39
+      "perCapitaT": 4.39,
+      "cumulativeShare": 0.0010417178167178918
     },
     {
       "label": "Estonia",
       "emissionsShare": 0.00021521518227951298,
       "populationShare": 0.0001666935275345119,
-      "perCapitaT": 6.11
+      "perCapitaT": 6.11,
+      "cumulativeShare": 0.0006541887042333298
     },
     {
       "label": "Cyprus",
       "emissionsShare": 0.0001891002305836241,
       "populationShare": 0.0001664165111662871,
-      "perCapitaT": 5.37
+      "perCapitaT": 5.37,
+      "cumulativeShare": 0.00009875252782182693
     },
     {
       "label": "Luxembourg",
       "emissionsShare": 0.0001823901388284304,
       "populationShare": 0.00008246070345102338,
-      "perCapitaT": 10.46
+      "perCapitaT": 10.46,
+      "cumulativeShare": 0.00028203917911447893
     },
     {
       "label": "Latvia",
       "emissionsShare": 0.00016741549390757347,
       "populationShare": 0.00022934088335004494,
-      "perCapitaT": 3.45
+      "perCapitaT": 3.45,
+      "cumulativeShare": 0.0006683602251386674
     },
     {
       "label": "Malta",
       "emissionsShare": 0.00004479439631169832,
       "populationShare": 0.00006611293962429332,
-      "perCapitaT": 3.2
+      "perCapitaT": 3.2,
+      "cumulativeShare": 0.00003858144140609632
     }
   ],
   "sources": [
@@ -1342,7 +1547,7 @@
       "url": "https://github.com/owid/co2-data",
       "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
       "license": "CC-BY 4.0",
-      "fetchedAt": "2026-07-26"
+      "fetchedAt": "2026-07-27"
     }
   ]
 }

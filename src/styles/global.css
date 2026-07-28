@@ -411,9 +411,8 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
 .slide.country-zoomed .slide-info { grid-column: info2; grid-row: row; }
 .slide.country-zoomed .slide-info .mode-toggle,
 .slide.country-zoomed .slide-info [data-panel] { display: none !important; }
-.slide.country-zoomed .slide-info h2,
-.slide.country-zoomed .slide-info .sub { display: none; }
 .slide.country-zoomed .donut-hint { display: none; }
+.slide.country-zoomed .donut-back { display: none; }
 .slide.country-zoomed .donut-infobox { display: none; }
 .slide.country-zoomed .corner-counter { display: none; }
 
