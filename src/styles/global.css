@@ -103,8 +103,11 @@ a { color: var(--accent); }
   max-height: calc(100dvh - 110px);
   overflow-y: auto;
 }
-.slide-info h2 { margin: 0 0 0.4rem; font-size: 1.6rem; }
-.slide-info .sub { color: var(--text-dim); font-size: 0.95rem; margin: 0 0 0.8rem; line-height: 1.4; }
+.slide-info .si-inner { display: flex; flex-direction: column; gap: 0; }
+.si-subhead { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); margin: 0.3rem 0 0.2rem; }
+.si-row { display: flex; gap: 0.6rem; padding: 0.2rem 0; align-items: baseline; font-size: 0.95rem; flex-wrap: wrap; }
+.si-row-name { font-weight: 600; color: var(--text); flex: 1; min-width: 5rem; }
+.si-row-val { font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .slide-info .extra { color: var(--text-faint); font-size: 0.8rem; margin-top: 0.9rem; }
 
 .source-note {
@@ -207,10 +210,11 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
   gap: 0;
 }
 .donut-infobox.show { opacity: 1; }
-.donut-infobox .hi-name { font-size: 1.8rem; font-weight: 700; color: var(--text); line-height: 1.2; letter-spacing: -0.02em; padding: 0.3rem 0 0.35rem; }
-.donut-infobox .hi-row { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0; }
-.donut-infobox .hi-big { font-size: 1.7rem; font-weight: 700; color: var(--text); line-height: 1.15; letter-spacing: -0.02em; }
-.donut-infobox .hi-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.3; }
+.hi-name { font-size: 1.8rem; font-weight: 700; color: var(--text); line-height: 1.2; letter-spacing: -0.02em; padding: 0.3rem 0 0.35rem; }
+.hi-row { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0; }
+.hi-big { font-size: 1.7rem; font-weight: 700; color: var(--text); line-height: 1.15; letter-spacing: -0.02em; }
+.hi-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.3; }
+.slide-info hr { border: none; border-top: 1px solid var(--border); margin: 0; width: 85%; opacity: 0.5; }
 .donut-infobox hr { border: none; border-top: 1px solid var(--border); margin: 0; width: 85%; opacity: 0.5; }
 .donut-hint {
   position: absolute;
@@ -357,7 +361,9 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
   gap: 0.35rem;
 }
 .zoom-header > * { pointer-events: auto; }
-.slide.country-zoomed .zoom-header { display: flex; }
+.zoom-header { display: flex; }
+.slide.country-zoomed .zoom-header .zh-back { display: inline-block; }
+.zoom-header .zh-back { display: none; }
 .zh-row { display: flex; align-items: center; gap: 0.5rem; }
 .zh-back {
   appearance: none;
@@ -408,9 +414,12 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
 }
 .slide.country-zoomed .country-zoom-info { grid-column: info1; grid-row: row; }
 .slide.country-zoomed .bar-carousel { grid-column: bars; grid-row: row; }
-.slide.country-zoomed .slide-info { grid-column: info2; grid-row: row; }
+.slide.country-zoomed .slide-info { grid-column: info2; grid-row: row; display: flex; flex-direction: column; justify-content: center; }
+.slide.country-zoomed .slide-info .si-inner,
 .slide.country-zoomed .slide-info .mode-toggle,
 .slide.country-zoomed .slide-info [data-panel] { display: none !important; }
+.slide.country-zoomed .slide-info .si-zoom-info { display: flex !important; }
+.slide.country-zoomed .slide-info .source-note { display: block !important; }
 .slide.country-zoomed .donut-hint { display: none; }
 .slide.country-zoomed .donut-back { display: none; }
 .slide.country-zoomed .donut-infobox { display: none; }
@@ -441,14 +450,13 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
   display: none;
   flex-direction: column;
   align-self: center;
-  gap: 0.4rem;
+  gap: 0.2rem;
   width: 100%;
-  max-height: calc(100dvh - 110px);
 }
 .slide.country-zoomed .bar-carousel { display: flex; }
 .bc-header { margin: 0; }
-.bc-header h3 { margin: 0; font-size: 0.92rem; }
-.bc-header p { margin: 0.05rem 0 0; font-size: 0.72rem; color: var(--text-faint); min-height: 1.2em; }
+.bc-header h3 { margin: 0; font-size: 0.88rem; }
+.bc-header p { margin: 0; font-size: 0.7rem; color: var(--text-faint); min-height: 1em; }
 .bc-track {
   display: flex;
   overflow-x: auto;
@@ -457,42 +465,70 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
   border-radius: 8px;
   background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
   border: 1px solid var(--border);
+  flex: 1;
+  min-height: 0;
 }
 .bc-track::-webkit-scrollbar { display: none; }
 .bc-slide {
   flex: 0 0 100%;
   scroll-snap-align: start;
-  padding: 0.7rem 0.6rem;
-  min-height: 80px;
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.bc-chart {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 0;
 }
 .bc-bar {
   display: flex;
-  height: 34px;
+  flex-direction: column;
+  width: 90px;
+  height: 45dvh;
+  max-height: 50dvh;
   border-radius: 6px;
   overflow: hidden;
   background: var(--bg-hover);
-  margin-bottom: 0.4rem;
+  flex-shrink: 0;
 }
 .bc-bar > span {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: #fff;
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-  white-space: nowrap;
   overflow: hidden;
-  transition: flex-basis 0.4s ease;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  padding: 2px 0;
 }
 .bc-bar-labels {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.5rem;
-  font-size: 0.72rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  justify-content: center;
+  font-size: 0.78rem;
+  height: 45dvh;
+  max-height: 50dvh;
 }
-.bc-bar-labels span { display: inline-flex; align-items: center; gap: 0.25rem; }
-.bc-bar-labels .swatch { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+.bc-bar-labels span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.bc-bar-labels .swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* ---- slide-info zoom panel (panel 4) ---- */
+.si-zoom-info {
+  display: none;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-self: center;
+}
+.si-zoom-info .hi-big { font-size: 1.5rem; }
+.si-zoom-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.4; margin: 0; }
 .bc-dots {
   display: flex;
   gap: 5px;

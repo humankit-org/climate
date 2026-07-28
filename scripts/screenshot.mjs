@@ -62,11 +62,11 @@ console.log('shot country-zoom-china');
 await clickSeg('China'); // unzoom
 await page.waitForTimeout(900);
 
-await page.locator('.mode-toggle button[data-mode="gdp"]').click();
+await page.locator('.zh-toggle button[data-zhmode="consumed"]').click();
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `${out}/country-consumption.png` });
 console.log('shot country-consumption');
-await page.locator('.mode-toggle button[data-mode="pop"]').click();
+await page.locator('.zh-toggle button[data-zhmode="produced"]').click();
 await page.waitForTimeout(900);
 
 await clickSeg('European Union');
