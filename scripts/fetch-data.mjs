@@ -407,7 +407,7 @@ const EU27 = new Set([
     referenceYear: year,
     items: top.map((r) => ({
       label: r.country,
-      share: r.cumulative_co2_including_luc / total,
+      share: (r.cumulative_co2_including_luc ?? r.cumulative) / total,
     })),
     sources: [owidSource],
   });
@@ -423,7 +423,7 @@ const EU27 = new Set([
     metric: 'Trade-adjusted (consumption) CO2: emissions embedded in goods are counted where they are consumed, not produced',
     unit: 'share of global total',
     referenceYear: Math.max(...rows.map((r) => r.year)),
-    items: top.map((r) => ({ label: r.country, share: r.consumption_co2 / total })),
+    items: top.map((r) => ({ label: r.country, share: (r.consumption_co2 ?? r.consumption) / total })),
     // Full per-country list (for building consumption shares of any segment,
     // including an EU-27 aggregate).
     allItems: rows

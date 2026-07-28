@@ -296,25 +296,32 @@ svg.dimmed .seg.active { opacity: 1; filter: drop-shadow(0 0 8px var(--c)); }
 }
 .counters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.1rem;
   width: 100%;
+  height: 100%;
   align-content: center;
+  padding: 0.5rem 0;
+  max-height: 100%;
+}
+#slide-stats .slide-chart {
+  grid-column: 1 / -1;
 }
 .counter-card {
   background: color-mix(in srgb, var(--bg-elev) 85%, transparent);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.3rem 1.3rem 1rem;
+  padding: 1.5rem 1.5rem 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  justify-content: center;
 }
-.counter-label { color: var(--text-dim); font-size: 0.92rem; }
+.counter-label { color: var(--text-dim); font-size: clamp(0.9rem, 1.4vw, 1.2rem); }
 .counter-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  font-size: clamp(1.6rem, 3.5vw, 3rem);
   font-weight: 700;
   letter-spacing: 0.5px;
   white-space: nowrap;
