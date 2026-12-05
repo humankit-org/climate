@@ -278,15 +278,6 @@ button {
   background: var(--border);
 }
 
-.mm-index {
-  color: var(--text-faint);
-  font-size: 0.52rem;
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-
 /* ---------- panel ---------- */
 
 .panel {
@@ -1446,10 +1437,6 @@ button {
   }
 
   .mm-label {
-    display: none;
-  }
-
-  .mm-index {
     display: none;
   }
 

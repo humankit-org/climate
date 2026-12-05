@@ -137,7 +137,6 @@ const latestYear = tempSeries.series.at(-1)!;
       </div>
     ))}
     <span class="mm-rule" aria-hidden="true"></span>
-    <span class="mm-index" data-mm-index aria-hidden="true">01 / 06</span>
   </nav>
 
   <div class="deck" id="deck">
@@ -505,7 +504,6 @@ const latestYear = tempSeries.series.at(-1)!;
     const dots = [...document.querySelectorAll<HTMLElement>("[data-target]")];
     const groups = [...document.querySelectorAll<HTMLElement>(".mm-group")];
     const crumb = document.querySelector<HTMLElement>(".brandbar .crumb");
-    const mmIndex = document.querySelector<HTMLElement>("[data-mm-index]");
     const deckCount = document.querySelector<HTMLElement>("[data-deck-count]");
     const prev = document.querySelector<HTMLButtonElement>("[data-prev]");
     const next = document.querySelector<HTMLButtonElement>("[data-next]");
@@ -524,7 +522,6 @@ const latestYear = tempSeries.series.at(-1)!;
       const rowIndex = rows.indexOf(row);
       const rowSlides = [...row.querySelectorAll<HTMLElement>(".slide")];
       const slideIndex = rowSlides.indexOf(slide);
-      const globalIndex = slides.indexOf(slide) + 1;
 
       rows.forEach((item) => item.classList.toggle("is-active", item === row));
       slides.forEach((item) => item.classList.toggle("is-active", item === slide));
@@ -543,7 +540,6 @@ const latestYear = tempSeries.series.at(-1)!;
 
       const label = slide.dataset.crumb || slide.dataset.title || "";
       if (crumb) crumb.textContent = label;
-      if (mmIndex) mmIndex.textContent = `${String(globalIndex).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
       if (deckCount) deckCount.textContent = `${String(slideIndex + 1).padStart(2, "0")} / ${String(rowSlides.length).padStart(2, "0")}`;
 
       if (prev) {
