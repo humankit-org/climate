@@ -43,6 +43,13 @@ for (const id of ["country", "sector", "sources", "temperature", "stats", "cumul
 }
 
 await go("country");
+await page.locator("[data-open-table]").click();
+await page.waitForTimeout(250);
+await page.screenshot({ path: `${out}/all-countries.png` });
+await page.keyboard.press("Escape");
+await page.waitForTimeout(200);
+
+await go("country");
 await clickArc("China");
 await page.screenshot({ path: `${out}/country-china.png` });
 
