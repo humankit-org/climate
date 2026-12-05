@@ -151,6 +151,21 @@ verification.
 - [x] Mobile science stacking now lets the cumulative panel grow to fit the
       ring and bars instead of overlapping the panels above/below.
 
+### Group-expand animation — 2026-12-05
+
+- [x] Clicking the EU or Rest of world in the country ring now selects it like
+      any other entity and shows a **See 27 members →** / **See countries →**
+      button at the top right, instead of opening the member ring immediately.
+- [x] Clicking that button expands the group's outer and inner arcs to a full
+      circle over 620 ms, then fades/rotates into the existing member ring
+      (420 ms). Escape cancels; reduced-motion skips straight to the ring.
+- [x] The cumulative CO₂ ring uses the same interaction for the EU and Rest of
+      world. Rest now has a components ring built from the 159 countries with
+      cumulative data (top 12 + an Other-countries bundle), while keeping the
+      group's 29.0% world share, 45.9% population share and 0.6× ratio.
+- [x] Verified with screenshots at page, mid-expansion and final states; perf
+      check reports ~3 ms sync, 33 ms max frame, no frame over 50 ms.
+
 ## Previous request — 2026-12-05
 
 Work through these in order; tick each one only after screenshot/behaviour

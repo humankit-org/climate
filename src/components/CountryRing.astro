@@ -66,6 +66,9 @@ const screenReaderRows = data.items
     <p class="ring-axis-label" data-axis-label>
       Outer ring · % of global consumption-based CO₂
     </p>
+    <button type="button" class="group-open" data-group-open hidden>
+      See components →
+    </button>
     <div class="ring-selection" data-ring-selection hidden></div>
     <div class="ring-wrap">
       <svg
@@ -245,7 +248,7 @@ const screenReaderRows = data.items
 </div>
 
 <script>
-  import { arcLabelPoint, buildArcs } from "../lib/ring";
+  import { annularPath, arcLabelPoint, buildArcs } from "../lib/ring";
 
   type Node = {
     id: string;
@@ -326,6 +329,7 @@ const screenReaderRows = data.items
     const panel = root.querySelector<HTMLElement>("[data-panel-content]");
     const ringStage = root.querySelector<HTMLElement>(".ring-stage");
     const ringWrap = root.querySelector<HTMLElement>(".ring-wrap");
+    const openButton = root.querySelector<HTMLButtonElement>("[data-group-open]");
     const modeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-mode]")];
     if (!svg || !tip || !panel) return;
 
@@ -336,6 +340,10 @@ const screenReaderRows = data.items
     let innerStart = START;
     let rotationRaf = 0;
     let groupQuery = "";
+    let morphAnimating = false;
+    let morphRaf = 0;
+    let morphEl: SVGSVGElement | null = null;
+    let morphTimer = 0;
 
     const valueOf = (node: Node) =>
       mode === "consumed" ? (node.trade ?? node.share) : node.share;
@@ -344,6 +352,8 @@ const screenReaderRows = data.items
 
     const ringMembers = (group: Node | null) =>
       group?.allMembers ?? group?.members ?? [];
+    const isGroupNode = (node: Node | null): node is Node =>
+      node != null && node.group != null && ringMembers(node).length > 0;
 
     const visibleNodes = (): { node: Node; parent: Node | null }[] => {
       if (!expanded) return data.items.map((node) => ({ node, parent: null }));
@@ -504,6 +514,134 @@ const screenReaderRows = data.items
       };
       renderRing();
       rotationRaf = requestAnimationFrame(step);
+    };
+
+    const updateOpenButton = () => {
+      if (!openButton) return;
+      const show =
+        selected != null &&
+        expanded == null &&
+        !morphAnimating &&
+        isGroupNode(selected);
+      openButton.hidden = !show;
+      if (show && selected) {
+        openButton.textContent =
+          selected.group === "EU"
+            ? `See ${ringMembers(selected).length} members →`
+            : "See countries →";
+      }
+    };
+
+    const removeMorphLayer = () => {
+      morphEl?.remove();
+      morphEl = null;
+    };
+
+    const cancelMorph = (restore = true) => {
+      cancelAnimationFrame(morphRaf);
+      window.clearTimeout(morphTimer);
+      removeMorphLayer();
+      morphAnimating = false;
+      root.classList.remove("is-morphing");
+      modeButtons.forEach((button) => {
+        button.disabled = false;
+      });
+      if (restore) render();
+      else updateOpenButton();
+    };
+
+    const finishGroupMorph = (group: Node) => {
+      expanded = group;
+      selected = null;
+      groupQuery = "";
+      render();
+      morphEl?.classList.add("is-fading");
+      morphTimer = window.setTimeout(() => {
+        removeMorphLayer();
+        morphAnimating = false;
+        root.classList.remove("is-morphing");
+        modeButtons.forEach((button) => {
+          button.disabled = false;
+        });
+        updateOpenButton();
+      }, 420);
+    };
+
+    const openGroup = (group: Node) => {
+      if (morphAnimating || expanded || !isGroupNode(group)) return;
+      const outerPos = positionVisible(group.id, valueOf);
+      const innerPos = positionVisible(group.id, (node) => node.pop);
+      if (!outerPos || !innerPos) return;
+      if (reducedMotion) {
+        expanded = group;
+        selected = null;
+        groupQuery = "";
+        render();
+        return;
+      }
+
+      morphAnimating = true;
+      hideTip();
+      root.classList.add("is-morphing");
+      if (openButton) openButton.hidden = true;
+      modeButtons.forEach((button) => {
+        button.disabled = true;
+      });
+
+      const ns = "http://www.w3.org/2000/svg";
+      const layer = document.createElementNS(ns, "svg");
+      layer.setAttribute("class", "ring-morph");
+      layer.setAttribute("viewBox", "0 0 820 820");
+      layer.setAttribute("aria-hidden", "true");
+      const outerPath = document.createElementNS(ns, "path");
+      const innerPath = document.createElementNS(ns, "path");
+      outerPath.setAttribute("fill", group.color);
+      innerPath.setAttribute("fill", group.color);
+      layer.append(outerPath, innerPath);
+      ringWrap?.appendChild(layer);
+      morphEl = layer;
+
+      const outerMid = outerStart + (outerPos.start + outerPos.share / 2) * TAU;
+      const innerMid = innerStart + (innerPos.start + innerPos.share / 2) * TAU;
+      const outerHalf0 = (outerPos.share * TAU) / 2;
+      const innerHalf0 = (innerPos.share * TAU) / 2;
+      const draw = (eased: number) => {
+        const outerHalf = outerHalf0 + (Math.PI - outerHalf0) * eased;
+        const innerHalf = innerHalf0 + (Math.PI - innerHalf0) * eased;
+        outerPath.setAttribute(
+          "d",
+          annularPath(
+            CX,
+            CY,
+            OUTER_R,
+            OUTER_INNER,
+            outerMid - outerHalf,
+            outerMid + outerHalf,
+          ),
+        );
+        innerPath.setAttribute(
+          "d",
+          annularPath(
+            CX,
+            CY,
+            INNER_R,
+            INNER_INNER,
+            innerMid - innerHalf,
+            innerMid + innerHalf,
+          ),
+        );
+      };
+      draw(0);
+      const t0 = performance.now();
+      const duration = 620;
+      const step = (time: number) => {
+        const k = Math.min(1, (time - t0) / duration);
+        const eased = 1 - (1 - k) ** 3;
+        draw(eased);
+        if (k < 1) morphRaf = requestAnimationFrame(step);
+        else finishGroupMorph(group);
+      };
+      morphRaf = requestAnimationFrame(step);
     };
 
     const mixSlide = (
@@ -792,6 +930,7 @@ const screenReaderRows = data.items
       renderPanel();
       const target = targetAngles();
       animateAngles(target.outer, target.inner);
+      updateOpenButton();
     };
 
     const rowToNode = (row: CountryRow): Node => ({
@@ -811,24 +950,18 @@ const screenReaderRows = data.items
     const selectRow = (id: string, keepGroup = false) => {
       const row = data.table.find((item) => item.id === id);
       if (!row) return;
-      selected = rowToNode(row);
+      selected = data.items.find((item) => item.id === id) ?? rowToNode(row);
       if (!keepGroup) expanded = null;
       render();
     };
 
     const select = (id: string) => {
+      if (morphAnimating) return;
       const entry = findVisible(id);
       if (!entry) return;
       const node = entry.node;
       if (selected?.id === id) {
         selected = null;
-        render();
-        return;
-      }
-      if (!expanded && node.group && node.members?.length) {
-        expanded = node;
-        selected = null;
-        groupQuery = "";
         render();
         return;
       }
@@ -840,6 +973,10 @@ const screenReaderRows = data.items
     };
 
     const back = () => {
+      if (morphAnimating) {
+        cancelMorph();
+        return;
+      }
       if (selected) selected = null;
       else if (expanded) {
         expanded = null;
@@ -1027,7 +1164,12 @@ const screenReaderRows = data.items
       }
     });
 
+    openButton?.addEventListener("click", () => {
+      if (selected && isGroupNode(selected)) openGroup(selected);
+    });
+
     root.addEventListener("click", (event) => {
+      if (morphAnimating) return;
       const target = event.target as Element;
       if (target.closest("[data-open-table]")) {
         openTable();
@@ -1056,11 +1198,22 @@ const screenReaderRows = data.items
         closeTable();
         return;
       }
+      if (morphAnimating) {
+        const wasExpanded = expanded != null;
+        cancelMorph(false);
+        if (wasExpanded) {
+          expanded = null;
+          groupQuery = "";
+        }
+        render();
+        return;
+      }
       if (selected || expanded) back();
     });
 
     window.addEventListener("country:reset", () => {
       if (overlay && !overlay.hidden) closeTable();
+      if (morphAnimating) cancelMorph(false);
       selected = null;
       expanded = null;
       groupQuery = "";
@@ -1069,6 +1222,7 @@ const screenReaderRows = data.items
 
     modeButtons.forEach((button) => {
       button.addEventListener("click", () => {
+        if (morphAnimating) return;
         mode = button.dataset.mode === "consumed" ? "consumed" : "produced";
         render();
       });

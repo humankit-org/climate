@@ -130,17 +130,70 @@ const cumulativeNamedPop = cumulativeNamed.reduce(
   (sum, item) => sum + item.pop,
   euCumulativePop,
 );
+const restCumulativeShare = 1 - cumulativeNamedShare;
+const restCumulativePop = 1 - cumulativeNamedPop;
+const restPerCapita =
+  byCountry.items.find((item) => item.label === "Rest of world")?.perCapitaT ??
+  null;
+
+const cumulativeNamedLabels = new Set(cumulativeNamed.map((item) => item.label));
+const euLabels = new Set(byCountry.euItems.map((item) => item.label));
+const restCumulativeSource = [
+  ...byCountry.items,
+  ...byCountry.euItems,
+  ...byCountry.restItems,
+]
+  .filter(
+    (item) =>
+      item.label !== "European Union" && item.label !== "Rest of world",
+  )
+  .filter(
+    (item) =>
+      !euLabels.has(item.label) &&
+      !cumulativeNamedLabels.has(item.label) &&
+      item.cumulativeShare != null,
+  );
+const cumulativeRestMembers = restCumulativeSource
+  .map((item) => ({
+    id: slug(item.label),
+    label: item.label,
+    short: COUNTRY_SHORT[item.label] ?? item.label,
+    share: item.cumulativeShare ?? 0,
+    pop: item.populationShare,
+    perCapita: item.perCapitaT,
+    color: colorFor(item.label),
+    detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
+  }))
+  .sort((a, b) => b.share - a.share);
+const restTop = cumulativeRestMembers.slice(0, 12);
+const restTopShare = restTop.reduce((sum, item) => sum + item.share, 0);
+const restTopPop = restTop.reduce((sum, item) => sum + item.pop, 0);
+const restBundleShare = Math.max(0, restCumulativeShare - restTopShare);
+const restBundlePop = Math.max(0, restCumulativePop - restTopPop);
 const restCumulativeItem = {
   id: "ROW",
   label: "Rest of world",
   short: "Rest",
-  share: 1 - cumulativeNamedShare,
-  pop: 1 - cumulativeNamedPop,
-  perCapita:
-    byCountry.items.find((item) => item.label === "Rest of world")?.perCapitaT ??
-    null,
+  share: restCumulativeShare,
+  pop: restCumulativePop,
+  perCapita: restPerCapita,
   color: colorFor("Rest of world"),
-  detail: `${pct(1 - cumulativeNamedShare)} of all-time CO₂`,
+  detail: `${pct(restCumulativeShare)} of all-time CO₂`,
+  group: "ROW" as const,
+  memberCount: cumulativeRestMembers.length,
+  members: [
+    ...restTop,
+    {
+      id: slug("Other countries"),
+      label: "Other countries",
+      short: "Other",
+      share: restBundleShare,
+      pop: restBundlePop,
+      perCapita: restPerCapita,
+      color: colorFor("Other countries"),
+      detail: `${pct(restBundleShare)} of all-time CO₂`,
+    },
+  ],
 };
 const cumulativeExplorer = [
   ...cumulativeNamed,

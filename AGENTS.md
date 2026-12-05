@@ -30,13 +30,17 @@ the panel for small countries. The hover tooltip follows the pointer bottom-righ
 and disappears as soon as the pointer leaves an arc. Leaving the Country slide
 dispatches `country:reset`, so the ring returns to the world view.
 
-EU and Rest of world open a **focused member ring**: the group's members fill
-the ring, the panel keeps the group's world share with four stat tiles, and the
-EU shows all 27 member arcs plus the searchable member list. Clicking any
-member keeps the group focus and selects that member; back returns to the group,
-then the world. The all-countries overlay (213 countries) has search/sort and
-rows that select a country; its share and ratio columns follow the selected
-lens, while Mt CO₂, per-person and cumulative values stay territorial/current.
+EU and Rest of world open a **focused member ring** only after an explicit
+**See 27 members / See countries** button. Clicking the group first selects it
+like any other country and shows its normal detail panel; the button sits at the
+top right of the ring, just left of the panel. Clicking it expands the group's
+outer and inner arcs to a full circle over 620 ms, then fades into the member
+ring. The panel keeps the group's world share with four stat tiles, and the EU
+shows all 27 member arcs plus the searchable member list. Clicking any member
+keeps the group focus and selects that member; back returns to the world. The
+all-countries overlay (213 countries) has search/sort and rows that select a
+country; its share and ratio columns follow the selected lens, while Mt CO₂,
+per-person and cumulative values stay territorial/current.
 
 The Sectors slide is interactive: click a sector (or a row) to rotate it to the
 right and zoom it, then show what it includes/excludes, why it matters, what
@@ -52,10 +56,13 @@ and greenhouse-gas bar panels, and the cumulative ring. There is no permanent
 info panel; clicking a panel expands it with its info/source on the right.
 The compact cumulative panel shows a vertically stacked country bar chart below
 the ring; the expanded view is a nested interactive ring (outer cumulative
-share, inner population share) with hover, click-to-toggle, and an EU group
-with all 27 subdivisions. The two rings rotate independently so a selected
-country's cumulative and population arcs both face right. Clicking the EU or
-Rest of world shows the four headline metrics at the top of its info box.
+share, inner population share) with hover, click-to-toggle, and EU/Rest groups.
+The two rings rotate independently so a selected country's cumulative and
+population arcs both face right. Clicking the EU or Rest of world selects it and
+shows a **See members / See countries** button; the same arc-expansion animation
+then opens the member ring. The Rest group is built from the 159 countries with
+cumulative data (top 12 + an Other-countries bundle), keeping the group's real
+world share in the panel.
 
 The Stats slide focuses on "what should I care about?", has clickable cards with
 longer sourced context, and a global per-capita comparison. Clicking a card
@@ -112,6 +119,20 @@ Gotchas learned (don't reintroduce):
 - Use `ringMembers(expanded)` (which prefers `allMembers`) when testing whether
   a clicked country belongs to the focused group. Checking only
   `expanded.members` drops the group for EU members outside the top-nine split.
+- **Group selection is two-step.** Clicking EU/Rest selects the group as a normal
+  detail, not `expanded`; the `.group-open` / `.ce-open` button drives the
+  expansion. Do not reintroduce the old immediate `expanded = node` branch — it
+  skips the detail state and the button.
+- The group expansion is a temporary SVG overlay inside the ring wrapper: two
+  paths (`annularPath`) grow symmetrically from the group's current outer/inner
+  arcs to full circles, then the real member ring renders underneath and the
+  overlay fades for 420 ms. Keep the overlay based on current rotations; don't
+  mutate `expanded` until the expansion finishes. Escape must cancel it.
+- The cumulative Rest components group is derived in `index.astro` from the
+  countries that have `cumulativeShare` data (159 at the 2026-12-05 fetch; top
+  12 + an Other-countries bundle). Its share/pop are the real remainder from the
+  named items, not the sum of the sampled members; update this if the cumulative
+  data is refreshed.
 - Leaving the Country slide dispatches `country:reset`; do not let the rotated
   /zoomed state leak into another slide.
 - Sector detail copy lives in `data/sector-context.json`; company data is not

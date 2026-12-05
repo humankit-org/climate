@@ -22,6 +22,12 @@ await page.goto(`${base}/?perf=${Date.now()}#slide-country`, {
 await page.waitForTimeout(500);
 
 const result = await page.evaluate(async () => {
+  const path = [...document.querySelectorAll("svg.country-svg .arc.outer")].find(
+    (node) => node.querySelector("title")?.textContent === "European Union",
+  );
+  path?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 700));
+
   const frames = [];
   let last = performance.now();
   let stopped = false;
@@ -32,14 +38,12 @@ const result = await page.evaluate(async () => {
   };
   requestAnimationFrame(tick);
 
-  const path = [...document.querySelectorAll("svg.country-svg .arc.outer")].find(
-    (node) => node.querySelector("title")?.textContent === "European Union",
-  );
+  const button = document.querySelector("[data-group-open]");
   const start = performance.now();
-  path?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   const sync = performance.now() - start;
 
-  await new Promise((resolve) => setTimeout(resolve, 1200));
+  await new Promise((resolve) => setTimeout(resolve, 1600));
   stopped = true;
   const sorted = frames.slice(2).sort((a, b) => a - b);
   return {
@@ -54,7 +58,7 @@ const result = await page.evaluate(async () => {
 await browser.close();
 
 console.log(
-  `group click: sync ${result.sync} ms · p95 ${result.p95Frame} ms · max ${result.maxFrame} ms · >50 ms frames ${result.framesOver50}`,
+  `group open: sync ${result.sync} ms · p95 ${result.p95Frame} ms · max ${result.maxFrame} ms · >50 ms frames ${result.framesOver50}`,
 );
 
 const failures = [];

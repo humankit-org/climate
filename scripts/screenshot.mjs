@@ -62,16 +62,23 @@ await page.screenshot({ path: `${out}/country-china-fuel.png` });
 
 await go("country");
 await clickArc("European Union");
+await page.screenshot({ path: `${out}/country-eu-selected.png` });
+await page.locator("[data-group-open]").click();
+await page.waitForTimeout(1200);
 await page.screenshot({ path: `${out}/country-eu.png` });
 
 await go("country");
 await clickArc("European Union");
+await page.locator("[data-group-open]").click();
+await page.waitForTimeout(1200);
 await clickArc("Bulgaria");
 await page.waitForTimeout(550);
 await page.screenshot({ path: `${out}/country-eu-member.png` });
 
 await go("country");
 await clickArc("Rest of world");
+await page.locator("[data-group-open]").click();
+await page.waitForTimeout(1200);
 await page.screenshot({ path: `${out}/country-rest.png` });
 
 await go("country");
@@ -90,10 +97,20 @@ for (const id of ["temperature", "source", "gas", "cumulative"]) {
     await page.screenshot({ path: `${out}/science-cumulative-country.png` });
     await page.locator('[data-cumulative-explorer] .arc.outer[data-id="EU"]').dispatchEvent("click");
     await page.waitForTimeout(350);
+    await page.screenshot({ path: `${out}/science-cumulative-eu-selected.png` });
+    await page.locator("[data-ce-open]").click();
+    await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}/science-cumulative-eu.png` });
     await page.locator('[data-cumulative-explorer] .arc.outer[data-id="bulgaria"]').dispatchEvent("click");
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${out}/science-cumulative-eu-member.png` });
+    await page.locator("[data-ce-back]").click();
+    await page.waitForTimeout(600);
+    await page.locator('[data-cumulative-explorer] .arc.outer[data-id="ROW"]').dispatchEvent("click");
+    await page.waitForTimeout(350);
+    await page.locator("[data-ce-open]").click();
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${out}/science-cumulative-row.png` });
   }
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);

@@ -10,8 +10,9 @@ interface Item {
   perCapita: number | null;
   color: string;
   detail: string;
-  group?: "EU";
+  group?: "EU" | "ROW";
   members?: Item[];
+  memberCount?: number;
 }
 interface Props {
   items: Item[];
@@ -72,6 +73,9 @@ const compactBars = [...items].sort(
 <div class="cumulative-explorer" data-cumulative-explorer>
   <div class="ce-chart">
     <p class="ce-axis" data-ce-axis>Outer ring · % of all-time CO₂</p>
+    <button type="button" class="ce-open" data-ce-open hidden>
+      See components →
+    </button>
     <div class="ring-wrap ce-ring">
       <svg viewBox="0 0 760 760" role="group" aria-label="Cumulative CO2 by country, with population share on the inner ring">
         <g class="ring ring-inner" aria-hidden="true">
@@ -136,7 +140,7 @@ const compactBars = [...items].sort(
 </div>
 
 <script>
-  import { arcLabelPoint, buildArcs } from "../lib/ring";
+  import { annularPath, arcLabelPoint, buildArcs } from "../lib/ring";
 
   type Item = {
     id: string;
@@ -147,8 +151,9 @@ const compactBars = [...items].sort(
     perCapita: number | null;
     color: string;
     detail: string;
-    group?: "EU";
+    group?: "EU" | "ROW";
     members?: Item[];
+    memberCount?: number;
   };
   const START = -Math.PI / 2;
   const TAU = Math.PI * 2;
@@ -175,6 +180,8 @@ const compactBars = [...items].sort(
     const tip = root.querySelector<HTMLElement>("[data-ce-tip]");
     const axisLabel = root.querySelector<HTMLElement>("[data-ce-axis]");
     const innerLabel = root.querySelector<HTMLElement>("[data-ce-inner]");
+    const ringWrap = root.querySelector<HTMLElement>(".ce-ring");
+    const openButton = root.querySelector<HTMLButtonElement>("[data-ce-open]");
     if (!svg || !body) return;
 
     let expanded: Item | null = null;
@@ -182,10 +189,16 @@ const compactBars = [...items].sort(
     let outerStart = START;
     let innerStart = START;
     let rotationRaf = 0;
+    let morphAnimating = false;
+    let morphRaf = 0;
+    let morphEl: SVGSVGElement | null = null;
+    let morphTimer = 0;
 
     const ringItems = () => (expanded ? (expanded.members ?? []) : data.items);
     const visibleItem = (id: string) =>
       ringItems().find((item) => item.id === id) ?? null;
+    const isGroupItem = (item: Item | null): item is Item =>
+      item != null && item.group != null && (item.members?.length ?? 0) > 0;
     const position = (id: string, value: (item: Item) => number) => {
       const list = ringItems();
       const total = list.reduce((sum, item) => sum + Math.max(0, value(item)), 0) || 1;
@@ -316,6 +329,123 @@ const compactBars = [...items].sort(
       rotationRaf = requestAnimationFrame(step);
     };
 
+    const updateOpenButton = () => {
+      if (!openButton) return;
+      const show =
+        selected != null &&
+        expanded == null &&
+        !morphAnimating &&
+        isGroupItem(selected);
+      openButton.hidden = !show;
+      if (show && selected) {
+        openButton.textContent =
+          selected.group === "EU"
+            ? `See ${selected.members?.length ?? 0} members →`
+            : "See countries →";
+      }
+    };
+
+    const removeMorphLayer = () => {
+      morphEl?.remove();
+      morphEl = null;
+    };
+
+    const cancelMorph = (restore = true) => {
+      cancelAnimationFrame(morphRaf);
+      window.clearTimeout(morphTimer);
+      removeMorphLayer();
+      morphAnimating = false;
+      root.classList.remove("is-morphing");
+      if (restore) render();
+      else updateOpenButton();
+    };
+
+    const finishGroupMorph = (group: Item) => {
+      expanded = group;
+      selected = null;
+      render();
+      morphEl?.classList.add("is-fading");
+      morphTimer = window.setTimeout(() => {
+        removeMorphLayer();
+        morphAnimating = false;
+        root.classList.remove("is-morphing");
+        updateOpenButton();
+      }, 420);
+    };
+
+    const openGroup = (group: Item) => {
+      if (morphAnimating || expanded || !isGroupItem(group)) return;
+      const outerPos = position(group.id, (item) => item.share);
+      const innerPos = position(group.id, (item) => item.pop);
+      if (!outerPos || !innerPos) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        expanded = group;
+        selected = null;
+        render();
+        return;
+      }
+
+      morphAnimating = true;
+      if (tip) tip.hidden = true;
+      root.classList.add("is-morphing");
+      if (openButton) openButton.hidden = true;
+
+      const ns = "http://www.w3.org/2000/svg";
+      const layer = document.createElementNS(ns, "svg");
+      layer.setAttribute("class", "ring-morph");
+      layer.setAttribute("viewBox", "0 0 760 760");
+      layer.setAttribute("aria-hidden", "true");
+      const outerPath = document.createElementNS(ns, "path");
+      const innerPath = document.createElementNS(ns, "path");
+      outerPath.setAttribute("fill", group.color);
+      innerPath.setAttribute("fill", group.color);
+      layer.append(outerPath, innerPath);
+      ringWrap?.appendChild(layer);
+      morphEl = layer;
+
+      const outerMid = outerStart + (outerPos.start + outerPos.share / 2) * TAU;
+      const innerMid = innerStart + (innerPos.start + innerPos.share / 2) * TAU;
+      const outerHalf0 = (outerPos.share * TAU) / 2;
+      const innerHalf0 = (innerPos.share * TAU) / 2;
+      const draw = (eased: number) => {
+        const outerHalf = outerHalf0 + (Math.PI - outerHalf0) * eased;
+        const innerHalf = innerHalf0 + (Math.PI - innerHalf0) * eased;
+        outerPath.setAttribute(
+          "d",
+          annularPath(
+            CX,
+            CY,
+            OUTER_R,
+            OUTER_INNER,
+            outerMid - outerHalf,
+            outerMid + outerHalf,
+          ),
+        );
+        innerPath.setAttribute(
+          "d",
+          annularPath(
+            CX,
+            CY,
+            INNER_R,
+            INNER_INNER,
+            innerMid - innerHalf,
+            innerMid + innerHalf,
+          ),
+        );
+      };
+      draw(0);
+      const t0 = performance.now();
+      const duration = 620;
+      const step = (time: number) => {
+        const k = Math.min(1, (time - t0) / duration);
+        const eased = 1 - (1 - k) ** 3;
+        draw(eased);
+        if (k < 1) morphRaf = requestAnimationFrame(step);
+        else finishGroupMorph(group);
+      };
+      morphRaf = requestAnimationFrame(step);
+    };
+
     const defaultHTML = () => `
       <div class="panel-kicker">History · 1750–${data.year}</div>
       <h4>Cumulative CO₂</h4>
@@ -338,8 +468,10 @@ const compactBars = [...items].sort(
 
     const groupHTML = (group: Item) => {
       const ratio = group.pop > 0 ? group.share / group.pop : 0;
+      const count = group.memberCount ?? group.members?.length ?? 0;
+      const noun = group.group === "EU" ? "member states" : "countries";
       return `
-      <div class="panel-kicker">Group · ${group.members?.length ?? 0} member states</div>
+      <div class="panel-kicker">Group · ${count} ${noun}</div>
       <h4>${escape(group.label)}</h4>
       <div class="ce-stats">
         <div><b>${pct(group.share)}</b><span>of all-time CO₂</span></div>
@@ -347,7 +479,11 @@ const compactBars = [...items].sort(
         <div><b>${ratio.toFixed(1)}×</b><span>its population share</span></div>
         <div><b>${group.perCapita != null ? `${group.perCapita.toFixed(1)} t` : "—"}</b><span>current territorial CO₂ per person</span></div>
       </div>
-      <p class="ce-lede">The ring is focused on this group; the list below has every member.</p>
+      <p class="ce-lede">${
+        group.group === "EU"
+          ? "The ring is focused on this group; the list below has every member."
+          : "The ring is focused on this group; the list below shows its largest members plus a remainder bundle."
+      }</p>
       <div class="ce-list">${(group.members ?? [])
         .map(
           (item) => `<button type="button" class="ce-row" data-ce-select="${item.id}">
@@ -397,22 +533,20 @@ const compactBars = [...items].sort(
     const render = () => {
       const zoom = expanded ? 1.2 : selected ? zoomForShare(selected.share) : 1;
       root.style.setProperty("--ce-zoom", zoom.toFixed(3));
+      root.classList.toggle("has-selection", selected != null);
+      root.classList.toggle("is-group", expanded != null);
       renderRing();
       renderPanel();
       const target = targetRotations();
       animateTo(target.outer, target.inner);
+      updateOpenButton();
     };
 
     const select = (id: string) => {
+      if (morphAnimating) return;
       const item = visibleItem(id);
       if (!item) return;
       if (selected?.id === id) {
-        selected = null;
-        render();
-        return;
-      }
-      if (!expanded && item.group && item.members?.length) {
-        expanded = item;
         selected = null;
         render();
         return;
@@ -422,12 +556,21 @@ const compactBars = [...items].sort(
     };
 
     const backAction = () => {
+      if (morphAnimating) {
+        cancelMorph();
+        return;
+      }
       if (selected) selected = null;
       else if (expanded) expanded = null;
       render();
     };
 
+    openButton?.addEventListener("click", () => {
+      if (selected && isGroupItem(selected)) openGroup(selected);
+    });
+
     root.addEventListener("click", (event) => {
+      if (morphAnimating) return;
       const target = event.target as Element;
       if (target.closest("[data-ce-back]")) {
         backAction();
@@ -441,6 +584,20 @@ const compactBars = [...items].sort(
       const row = target.closest<HTMLElement>("[data-ce-select]");
       if (row?.dataset.ceSelect) select(row.dataset.ceSelect);
     });
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || !morphAnimating) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const wasExpanded = expanded != null;
+        cancelMorph(false);
+        if (wasExpanded) expanded = null;
+        render();
+      },
+      true,
+    );
 
     svg.addEventListener("pointermove", (event) => {
       if (!tip) return;
