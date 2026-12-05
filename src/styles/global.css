@@ -2231,8 +2231,8 @@ body.table-open .deck {
 
 .ce-compact-bars {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 14px;
+  grid-template-columns: 1fr;
+  gap: 1px;
   width: 100%;
   margin-top: 6px;
 }

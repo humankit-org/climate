@@ -24,11 +24,11 @@ center only explains the inner ring. Rows carry a ratio bar (emissions share ÷
 population share). Selecting a country rotates both rings so its arcs face
 right, applies a size-dependent zoom (US ~1.31×, EU member ~1.8×, small member
 up to 1.9×), enlarges the panel to up to 600 px, and opens a detail panel with
-horizontal sector/fuel bars. The ring's left shift grows with zoom, keeping the
-selected arc just before the panel while pushing the rest off-screen. The hover
-tooltip follows the pointer bottom-right and disappears as soon as the pointer
-leaves an arc. Leaving the Country slide dispatches `country:reset`, so the ring
-returns to the world view.
+horizontal sector/fuel bars. The ring's left shift grows with zoom and adds a
+zoom-proportional extra gap before the panel, so the circle does not sit against
+the panel for small countries. The hover tooltip follows the pointer bottom-right
+and disappears as soon as the pointer leaves an arc. Leaving the Country slide
+dispatches `country:reset`, so the ring returns to the world view.
 
 EU and Rest of world open a **focused member ring**: the group's members fill
 the ring, the panel keeps the group's world share with four stat tiles, and the
@@ -42,18 +42,20 @@ The Sectors slide is interactive: click a sector (or a row) to rotate it to the
 right and zoom it, then show what it includes/excludes, why it matters, what
 part of daily life it touches, and a source. It also shows three country bar
 lists: largest contributors to that sector, most concentrated (country sector
-share ÷ global sector share), and least concentrated. The data-gap note explains
-why company-level rankings are not shipped. Sector copy lives in
+share ÷ global sector share), and least concentrated. The two concentration
+lists share one scale based on the most-concentrated maximum. The data-gap note
+explains why company-level rankings are not shipped. Sector copy lives in
 `data/sector-context.json` (curated, qualitative).
 
 The Climate slide combines a taller temperature chart, shorter CO2-by-source
 and greenhouse-gas bar panels, and the cumulative ring. There is no permanent
 info panel; clicking a panel expands it with its info/source on the right.
-The compact cumulative panel shows a country bar chart below the ring; the
-expanded view is a nested interactive ring (outer cumulative share, inner
-population share) with hover, click-to-toggle, and an EU group with all 27
-subdivisions. The two rings rotate independently so a selected country's
-cumulative and population arcs both face right.
+The compact cumulative panel shows a vertically stacked country bar chart below
+the ring; the expanded view is a nested interactive ring (outer cumulative
+share, inner population share) with hover, click-to-toggle, and an EU group
+with all 27 subdivisions. The two rings rotate independently so a selected
+country's cumulative and population arcs both face right. Clicking the EU or
+Rest of world shows the four headline metrics at the top of its info box.
 
 The Stats slide focuses on "what should I care about?", has clickable cards with
 longer sourced context, and a global per-capita comparison. Clicking a card
@@ -90,9 +92,11 @@ Gotchas learned (don't reintroduce):
   `--ring-zoom` (`zoomForShare`) with `.is-country`; group focus is 1.2× and
   all 27 EU members fill the ring. `--ring-shift` is derived from the zoom and
   stage width, using the outer arc radius (340/410 of the wrapper half, not the
-  wrapper half) so the selected arc lands just before the panel; stronger zooms
-  move the ring further left. The hover tooltip is fixed, follows the pointer
-  bottom-right, and hides as soon as the pointer leaves an arc.
+  wrapper half) so the selected arc lands before the panel. A further
+  `(zoom - 1.2) × 20` percentage points push the circle left, so the gap grows
+  noticeably for small countries instead of nearly touching the panel. The
+  hover tooltip is fixed, follows the pointer bottom-right, and hides as soon as
+  the pointer leaves an arc.
 - **Normalise group positions before computing a selection angle.** `buildArcs`
   normalises shares within the visible ring (an EU member's world share becomes
   its share of the EU ring). `positionVisible` must divide by the visible total
@@ -111,7 +115,12 @@ Gotchas learned (don't reintroduce):
 - Leaving the Country slide dispatches `country:reset`; do not let the rotated
   /zoomed state leak into another slide.
 - Sector detail copy lives in `data/sector-context.json`; company data is not
-  shipped because no verified sector/company mapping exists yet.
+  shipped because no verified sector/company mapping exists yet. The two
+  concentration lists pass the most-concentrated maximum into both
+  `contributorRows` calls; do not re-normalise each list independently.
+- The compact cumulative bar chart is one vertical column (10 rows) and the
+  expanded cumulative info boxes (EU group and Rest) share the four-metric
+  `.ce-stats` block.
 - Stats cards are physically moved into the overlay and restored through a
   placeholder on close; the live counter keeps ticking because the DOM node is
   preserved.

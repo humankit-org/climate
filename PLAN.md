@@ -38,16 +38,18 @@ full specification live in SPEC-v2.md.
 - **Sectors slide** — interactive ring with a right-hand detail panel:
   includes/excludes, daily-life notes, why it matters, source, plus country
   bar lists (largest contributors, most concentrated relative to the global
-  sector share, and least concentrated). Context lives in
-  `data/sector-context.json`. Company data is explicitly marked as a data gap.
+  sector share, and least concentrated). Both concentration lists share the
+  most-concentrated scale. Context lives in `data/sector-context.json`. Company
+  data is explicitly marked as a data gap.
 - **Climate slide** — one combined science slide: temperature line on the
   left; CO2-by-source and greenhouse-gas bars (gases only; drivers are in the
   temperature detail) along the bottom; cumulative ring on the right. Clicking
   a panel expands it with the related info on the right. The compact cumulative
-  panel includes a country bar chart below the ring; the expanded view is a
-  nested interactive ring (outer cumulative share, inner population share)
-  with a country list/detail panel. Selecting a country rotates the two rings
-  independently so both selected arcs face right.
+  panel includes a vertically stacked country bar chart below the ring; the
+  expanded view is a nested interactive ring (outer cumulative share, inner
+  population share) with a country list/detail panel. Selecting a country
+  rotates the two rings independently so both selected arcs face right; the
+  EU and Rest info boxes carry the four headline metrics.
 - **Stats** — "What should I care about?" 2×2 dashboard, 2-decimal warming,
   clickable cards with sourced context, and a global per-capita comparison.
   Clicking a card moves the live card into a two-column overlay with its
@@ -129,18 +131,22 @@ verification.
 - [x] Selected EU member rotates both rings to 3 o'clock; group positions are
       normalised before computing the target angle, so the member is not drawn
       at the wrong angle.
-- [x] Ring shift grows with zoom: the selected arc is parked just before the
-      panel, using part of the gap; stronger zooms move the ring further left.
+- [x] Ring shift grows with zoom: the selected arc is parked before the panel
+      and a zoom-proportional extra left shift increases the gap, so a small
+      country no longer nearly touches the panel.
 - [x] EU/Rest group panels show four stat tiles (world share, population share,
       × global average, territorial total) above the member list.
 - [x] Sector second ranking is now the country's sector share ÷ the global
       sector share, with the country share shown beside it. Added a
-      least-concentrated ranking; both use countries with ≥5 Mt CO₂e in the
-      sector.
-- [x] Cumulative science panel has a compact country bar chart below the ring
-      (top shares plus Rest last); it is hidden in the expanded view.
+      least-concentrated ranking; both concentration lists share the
+      most-concentrated scale.
+- [x] Cumulative science panel has a compact country bar chart stacked
+      vertically below the ring (top shares plus Rest last); it is hidden in
+      the expanded view.
 - [x] Cumulative expanded ring uses separate outer/inner rotations so a
       selected country's cumulative and population arcs both face right.
+      EU and Rest-of-world info boxes now show all-time share, population
+      share, ratio and per-person metrics at the top.
 - [x] Removed the zoom-in cursor from the science panels.
 - [x] Mobile science stacking now lets the cumulative panel grow to fit the
       ring and bars instead of overlapping the panels above/below.

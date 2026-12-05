@@ -336,10 +336,18 @@ const compactBars = [...items].sort(
       <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
     `;
 
-    const groupHTML = (group: Item) => `
+    const groupHTML = (group: Item) => {
+      const ratio = group.pop > 0 ? group.share / group.pop : 0;
+      return `
       <div class="panel-kicker">Group · ${group.members?.length ?? 0} member states</div>
       <h4>${escape(group.label)}</h4>
-      <p class="ce-lede"><b>${pct(group.share)}</b> of all-time CO₂. The ring is focused on this group; the list below has every member.</p>
+      <div class="ce-stats">
+        <div><b>${pct(group.share)}</b><span>of all-time CO₂</span></div>
+        <div><b>${pct(group.pop)}</b><span>of world population</span></div>
+        <div><b>${ratio.toFixed(1)}×</b><span>its population share</span></div>
+        <div><b>${group.perCapita != null ? `${group.perCapita.toFixed(1)} t` : "—"}</b><span>current territorial CO₂ per person</span></div>
+      </div>
+      <p class="ce-lede">The ring is focused on this group; the list below has every member.</p>
       <div class="ce-list">${(group.members ?? [])
         .map(
           (item) => `<button type="button" class="ce-row" data-ce-select="${item.id}">
@@ -353,11 +361,13 @@ const compactBars = [...items].sort(
       <p class="ce-note">Click a member, or press ← to return to the world.</p>
       <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
     `;
+    };
 
     const detailHTML = (item: Item) => {
       const ratio = item.pop > 0 ? item.share / item.pop : 0;
+      const isRest = item.id === "ROW";
       return `
-        <div class="panel-kicker">Country · cumulative CO₂</div>
+        <div class="panel-kicker">${isRest ? "Group" : "Country"} · cumulative CO₂</div>
         <h4>${escape(item.label)}</h4>
         <div class="ce-stats">
           <div><b>${pct(item.share)}</b><span>of all-time CO₂</span></div>
@@ -365,7 +375,11 @@ const compactBars = [...items].sort(
           <div><b>${ratio.toFixed(1)}×</b><span>its population share</span></div>
           <div><b>${item.perCapita != null ? `${item.perCapita.toFixed(1)} t` : "—"}</b><span>current territorial CO₂ per person</span></div>
         </div>
-        <p class="ce-note">${escape(item.detail)}. The per-person figure is current territorial CO₂, not a cumulative per-person figure.</p>
+        <p class="ce-note">${
+          isRest
+            ? "Rest of world bundles the remaining countries, including international aviation and shipping."
+            : `${escape(item.detail)}. The per-person figure is current territorial CO₂, not a cumulative per-person figure.`
+        }</p>
         <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
       `;
     };

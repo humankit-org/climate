@@ -244,13 +244,16 @@ const labels = arcs
     const contributorRows = (
       rows: Contributor[],
       mode: "share" | "relative",
+      scaleMax?: number,
     ) => {
       if (!rows.length)
         return `<p class="panel-hint">No country breakdown available for this sector.</p>`;
-      const max = Math.max(
-        ...rows.map((row) => (mode === "share" ? row.share : row.relative)),
-        0.0001,
-      );
+      const max =
+        scaleMax ??
+        Math.max(
+          ...rows.map((row) => (mode === "share" ? row.share : row.relative)),
+          0.0001,
+        );
       return `<div class="sector-country-list">${rows
         .map((row) => {
           const value = mode === "share" ? row.share : row.relative;
@@ -286,7 +289,12 @@ const labels = arcs
       <p class="panel-hint">Click a sector to see what it includes, what it does not include, and where it touches daily life.</p>
     `;
 
-    const detailHTML = (item: Item) => `
+    const detailHTML = (item: Item) => {
+      const relativeMax = Math.max(
+        ...item.contributors.topRelative.map((row) => row.relative),
+        0.0001,
+      );
+      return `
       <div class="panel-breadcrumb">
         <button type="button" class="crumb-back" data-sector-back>←</button>
         <span>All sectors</span><span class="crumb-sep">/</span>
@@ -307,14 +315,15 @@ const labels = arcs
       <h4 class="sector-list-head">Largest contributors to this sector</h4>
       ${contributorRows(item.contributors.topShare, "share")}
       <h4 class="sector-list-head">Most concentrated in this sector</h4>
-      <p class="sector-list-sub">Sector share of the country's emissions ÷ the sector's share of global emissions. 1× = world average; 2× = twice as concentrated.</p>
-      ${contributorRows(item.contributors.topRelative, "relative")}
+      <p class="sector-list-sub">Sector share of the country's emissions ÷ the sector's share of global emissions. 1× = world average; 2× = twice as concentrated. Both concentration lists use the same scale.</p>
+      ${contributorRows(item.contributors.topRelative, "relative", relativeMax)}
       <h4 class="sector-list-head">Least concentrated in this sector</h4>
       <p class="sector-list-sub">Countries with at least 5 Mt CO₂e in this sector. Low values mean the sector is a small part of their emissions.</p>
-      ${contributorRows(item.contributors.bottomRelative, "relative")}
+      ${contributorRows(item.contributors.bottomRelative, "relative", relativeMax)}
       <p class="sector-gap"><b>Top companies:</b> not in this sector dataset. Carbon Majors tracks fossil fuel and cement producers, not the whole economy; a company lens needs a separate dataset and mapping.</p>
       <p class="sector-source">${escape(item.detail.source)}</p>
     `;
+    };
 
     const renderPanel = () => {
       panel.innerHTML = selected ? detailHTML(selected) : defaultHTML();

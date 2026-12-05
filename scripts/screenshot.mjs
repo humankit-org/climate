@@ -90,6 +90,7 @@ for (const id of ["temperature", "source", "gas", "cumulative"]) {
     await page.screenshot({ path: `${out}/science-cumulative-country.png` });
     await page.locator('[data-cumulative-explorer] .arc.outer[data-id="EU"]').dispatchEvent("click");
     await page.waitForTimeout(350);
+    await page.screenshot({ path: `${out}/science-cumulative-eu.png` });
     await page.locator('[data-cumulative-explorer] .arc.outer[data-id="bulgaria"]').dispatchEvent("click");
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${out}/science-cumulative-eu-member.png` });

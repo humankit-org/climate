@@ -776,9 +776,9 @@ const screenReaderRows = data.items
           const radius = (OUTER_R / 410) * (ringWidth / 2) * zoom;
           const shiftPx = desiredRight - radius - stageWidth / 2;
           shift = Math.min(-1, (shiftPx / ringWidth) * 100);
-          // Even when the ring fits, keep a small zoom-proportional left bias
-          // so stronger zooms visibly move the ring further left.
-          shift = Math.min(shift, -1 - Math.max(0, zoom - 1.2) * 2.5);
+          // More zoom should visibly push the ring further left, leaving a
+          // larger breathing gap before the panel instead of just fitting it.
+          shift -= Math.max(0, zoom - 1.2) * 20;
         } else {
           shift = selectedVisible ? -8 : -4;
         }
