@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "fetch-data": "node scripts/fetch-data.mjs"
+    "fetch-data": "node scripts/fetch-data.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
+    "perf-check": "node scripts/perf-check.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0"

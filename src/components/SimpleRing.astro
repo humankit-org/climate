@@ -1,0 +1,91 @@
+---
+import { buildArcs } from "../lib/ring";
+
+interface Item {
+  id: string;
+  label: string;
+  share: number;
+  color: string;
+  detail: string;
+}
+interface Props {
+  items: Item[];
+  centerValue: string;
+  centerLabel: string;
+  subtitle?: string;
+  ariaLabel: string;
+}
+
+const { items, centerValue, centerLabel, subtitle, ariaLabel } = Astro.props;
+const CX = 380;
+const CY = 380;
+const arcs = buildArcs(
+  items.map((item) => ({
+    id: item.id,
+    label: item.label,
+    share: item.share,
+    color: item.color,
+  })),
+  CX,
+  CY,
+  316,
+  240,
+  0.005,
+);
+---
+
+<div class="simple-ring" data-simple-ring>
+  <div class="ring-wrap">
+    <svg class="simple-svg" viewBox="0 0 760 760" role="img" aria-label={ariaLabel}>
+      <g class="ring ring-outer">
+        {arcs.map((arc) => (
+          <path
+            class="arc outer"
+            d={arc.path}
+            fill={arc.color}
+            data-id={arc.id}
+            data-detail={items.find((item) => item.id === arc.id)?.detail}
+          >
+            <title>{arc.label}</title>
+          </path>
+        ))}
+      </g>
+    </svg>
+    <div class="ring-center">
+      <div class="rc-value">{centerValue}</div>
+      <div class="rc-label">{centerLabel}</div>
+      {subtitle && <div class="rc-sub">{subtitle}</div>}
+    </div>
+    <div class="ring-tip" data-ring-tip hidden></div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-simple-ring]").forEach((root) => {
+    const svg = root.querySelector<SVGSVGElement>("svg");
+    const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
+    if (!svg || !tip) return;
+
+    svg.addEventListener("pointermove", (event) => {
+      const path = (event.target as Element).closest<SVGPathElement>(".arc");
+      if (!path) return;
+      const label = path.getAttribute("aria-label") || path.querySelector("title")?.textContent || "";
+      tip.textContent = path.dataset.detail || label;
+      tip.hidden = false;
+      const box = (tip.parentElement ?? root).getBoundingClientRect();
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      tip.style.transform = `translate(${Math.min(x + 16, box.width - 210)}px, ${Math.max(
+        12,
+        y - 44,
+      )}px)`;
+      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
+      path.classList.add("is-hover");
+    });
+
+    svg.addEventListener("pointerleave", () => {
+      tip.hidden = true;
+      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
+    });
+  });
+</script>

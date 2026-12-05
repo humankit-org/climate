@@ -11,39 +11,53 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 
 ## Current status
 
-**v1 built: full-screen slide UI.** Astro 5 static site. One graph per
-screen with info panel right; nested scroll-snap shell (vertical = tabs,
-horizontal = graphs); dots-minimap rail + prev/next arrows; brand bar on
-top. **Four tabs:** Emissions (country, sector, sources), Temperature
-(hockey stick + driver bar), Stats (live-estimate dashboard), Historical
-(cumulative). The country slide: outer ring morphs territorial ↔
-trade-adjusted emissions, inner ring is population; EU-27 is one bundled
-segment (click for member breakdown); clicking any segment aligns both
-rings (larger arc centered pointing right) and zooms size-dependently,
-opening a per-country panel (stats + import/export bars); "Rest of world"
-zooms in place with a breakdown panel. Donuts: thick rings, on-arc
-labels, hover brightness + info box. Temperature: faded HadCRUT5 hockey
-stick with the vertical warming-driver bar as its final entry (cooling
-drivers described in text, not drawn), live °C counter under the bar with
-a matching marker line. Country slide corner: emulated
-CO2-emitted-this-year counter. `/about` = disclaimer + full source list;
-each slide carries a one-line source credit linking there.
-Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from
-OWID, NOAA, HadCRUT5; curated IPCC/IGCC files are hand-maintained.
-See `data/README.md`. Roadmap: PLAN.md.
+**v2 built: clean-sheet chart layer, same full-screen deck.** Astro 5 static
+site. One graph per screen with a side panel; vertical tabs and horizontal
+graphs via nested scroll-snap; a slim minimap rail (active pill, labels on
+hover) and bottom-right slide arrows. **Four tabs:** Emissions (Countries,
+Sectors, Sources & gases), Warming (line + attribution waterfall), Stats
+(emulated counters), History (cumulative).
+
+The Countries slide uses a nested ring (outer emissions, inner population)
+with a Produced ↔ Consumed toggle. EU and Rest of world split **in place**
+inside their existing arc, with a breadcrumb and member list; the center keeps
+the group's real share of the world. Selecting a country dims the rest, opens a
+detail panel (share, absolute, population share, ratio, per-capita, cumulative,
+sector mix, fuel mix), and never scales the SVG. Escape/back returns one level.
+The Warming slide uses a temperature line and a horizontal waterfall that
+includes cooling and a net marker; driver rows update a detail note. The ring
+data and geometry primitives are in `src/lib/ring.ts`, `src/lib/country.ts`,
+and `src/lib/colors.ts`. The spec/rationale is `SPEC-v2.md`; roadmap is
+`PLAN.md`.
+
+Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from OWID,
+NOAA, HadCRUT5; curated IPCC/IGCC files are hand-maintained. See
+`data/README.md`.
 
 Gotchas learned (don't reintroduce):
-- Ring rotation must use the SVG `transform` **attribute** with explicit
-  center (`rotate(deg 160 160)`) — CSS transform-origin/transform-box on
-  SVG groups is engine-dependent and was off by ~20 units in Chromium.
-- Morphing ring segments: animate dasharray/dashoffset via rAF tween, NOT
-  CSS transitions (transitions interpolate the two properties
-  independently → mid-animation gaps + stale-paint artifacts).
-- Zoom panels with `hidden` need `.zoom-panel[hidden] { display:none
-  !important }` or the flex rule overrides the attribute.
+- **Never scale the whole SVG for zoom** and never apply `drop-shadow`
+  filters during animation. The v1 group zoom scaled a 1200 px SVG to 3.6×
+  and dropped to 3–14 fps with 300–433 ms frames. Use in-place arc splits and
+  emphasis (opacity/stroke) instead.
+- **No implicit DOM-class state machines.** Keep one typed state object
+  (`expanded`, `selected`, `mode`) and re-render the small path list from it.
+  Label-based lookups (`data-label`, `CSS.escape`) caused stale highlights and
+  back-button bugs.
+- Use `<path>` annular sectors with fill, not `<circle>` dash arrays; this
+  gives a proper hit area and avoids gaps/transform issues.
+- Labels belong outside the ring or in the legend. On-arc labels collided and
+  scaled with the SVG; the current ring deliberately has none.
+- When a group is expanded, subdivide its arc **without growing it to 100%**;
+  the center must always state the group's share of the world.
+- The country panel is a flex column: `.panel-top` must flex so the source
+  note sits at the bottom and the panel content scrolls.
+- On mobile, the country slide uses fixed grid rows and an internally
+  scrolling panel; hide the slide arrows to avoid overlaying it.
 
 UI verification: headless Firefox cannot render in this environment
-(SWGL framebuffer error); use Playwright + Chromium installed ) to screenshot slides (`/#slide-<id>` deep links work).
+(SWGL framebuffer error); use Playwright + Chromium installed to screenshot
+slides (`/#slide-<id>` deep links work). Measure group clicks with the browser
+CPU throttled; there should be no frame above ~50 ms.
 
 Stack: **Astro 5** (chosen 2026-07), static output to `dist/`. Rationale:
 pre-renders SVG charts from data at build time, ships plain HTML/CSS/JS,
@@ -58,7 +72,11 @@ command in the Cloudflare dashboard: `npm run build`; deploy command
 `npx wrangler deploy` is correct. Assume pushes to the connected branch
 go live.
 
-## Product spec (v1)
+## Product spec (v1 — historical)
+
+The structural goals below still hold. Interactive details describe v1 and are
+superseded by "Current status" and `SPEC-v2.md`: the v2 country ring does not
+rotate or scale; groups split in place and the side panel carries the detail.
 
 Goal: put climate impact **in proportion**. Counter greenwashed micro-guilt
 (plastic straws, bags) by showing where emissions actually come from — by
@@ -173,17 +191,18 @@ Full-screen slide interface, replacing the card deck:
   box. For the country charts the box includes the emissions-vs-population
   ratio and per-country context (per-capita, cumulative share, GDP share).
   Longer term: curated, sourced per-country "why" notes.
-- **Donut zoom interactions:** clicking "Rest of world" zooms in and shows
-  its sub-sections (the remaining countries). Clicking a country zooms to
-  it and rotates the inner ring so the country's arcs line up for direct
-  comparison.
-- **Temperature tab:** vertical bar chart, presented as the final bar of a
-  faded hockey-stick temperature series to its left. Segments clickable.
-  Live warming counter sits on the main bar.
-- **Live counters:** the CO2-ppm counter appears in the corner of the
-  emissions slides, but only on current-year (2024) stats, not historical
-  ones. The "Live" tab becomes a dashboard of single-number stats (CO2 ppm,
-  warming, plastic pollution, other relevant numbers).
+- **Donut interactions (v2):** clicking "Rest of world" or the EU subdivides
+  that group's existing arc in place and lists its members; the center keeps
+  the group's true share of the world. Clicking a country dims the rest and
+  opens the side panel; the SVG never scales or rotates.
+- **Temperature tab (v2):** a temperature line chart above a horizontal
+  warming-driver waterfall that includes cooling and a net marker. Driver
+  segments and side-panel rows are clickable; there is no 9-decimal counter
+  on the chart.
+- **Live counters:** the emulated counters live on the Stats slide as a 2×2
+  dashboard (CO2 ppm, human-induced warming, fossil CO2 emitted this year,
+  plastic production). Each shows its anchor, rate, and update date; no
+  corner odometer on the country slide.
 - **Disclaimer page:** separate page with accuracy caveats and the full
   source list. Citations stay visible on each graph.
 

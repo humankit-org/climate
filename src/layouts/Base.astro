@@ -2,37 +2,39 @@
 import "../styles/global.css";
 
 interface Props {
-	title: string;
-	description: string;
+  title: string;
+  description: string;
 }
 const { title, description } = Astro.props;
 const path = Astro.url.pathname;
+const crumb = path.startsWith("/about") ? "About & sources" : "Emissions / Countries";
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>{title}</title>
-		<meta name="description" content={description} />
-		<link
-			rel="icon"
-			href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>"
-		/>
-	</head>
-	<body>
-		<header class="brandbar">
-			<a class="brand" href="/">climate<span>board</span></a>
-			<span class="tagline">what actually drives climate change</span>
-			<span class="spacer"></span>
-			<nav>
-				<a href="/" class={path === "/" ? "active" : ""}>Dashboard</a>
-				<a href="/about" class={path.startsWith("/about") ? "active" : ""}
-					>About &amp; sources</a
-				>
-			</nav>
-		</header>
-		<slot />
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090c11" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="brandbar">
+      <a class="brand" href="/">climate<span>board</span></a>
+      <span class="crumb">{crumb}</span>
+      <span class="spacer"></span>
+      <nav>
+        <a href="/" class={path === "/" ? "active" : ""}>Dashboard</a>
+        <a href="/about" class={path.startsWith("/about") ? "active" : ""}
+          >About &amp; sources</a
+        >
+      </nav>
+    </header>
+    <slot />
+  </body>
 </html>

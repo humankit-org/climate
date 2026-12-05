@@ -1,50 +1,65 @@
 # PLAN — Climateboard
 
 Living roadmap. For architecture rules and data sourcing, see AGENTS.md;
-for dataset documentation, see data/README.md.
+for dataset documentation, see data/README.md. The v2 redesign rationale and
+full specification live in SPEC-v2.md.
 
 ## Done
 
-- **Full-screen slide shell** — vertical swipe = tabs, horizontal = graphs;
-  dots-minimap rail, prev/next arrows, deep links (`/#slide-<id>`), dark fade.
-- **Emissions tab**
-  - *By country*: nested donut (outer = emissions, inner = population),
-    outer-ring morph territorial ↔ trade-adjusted, EU-27 bundled with
-    member breakdown, "Rest of world" zooms in place with breakdown panel,
-    per-country zoom panels (stats + import/export bars), ranked ratio lists.
-  - *By sector*: donut (Climate Watch sectors).
-  - *By source & by gas*: two bar charts on one slide.
-- **Temperature tab** — faded HadCRUT5 hockey stick + vertical warming-driver
-  bar (IPCC AR6), Paris limit lines, live °C counter with matching marker line,
-  clickable segments with breakdowns.
-- **Stats tab** — emulated counters: CO2 ppm, human-induced warming, fossil
-  CO2 this year, plastic production. Each labeled with anchor + rate.
-- **Historical tab** — cumulative all-time CO2 by country.
-- **/about** — accuracy caveats + full source list with licenses/DOIs.
-- **Data pipeline** — `npm run fetch-data` regenerates data/*.json (OWID,
-  NOAA, HadCRUT5); every file carries a `sources` block.
+### v1 (archived in git history)
 
-## Next (queued ideas, unsorted)
+- Full-screen slide shell with nested scroll-snap, dots-minimap, arrows.
+- Country donut with EU bundling, Rest-of-world zoom, per-country panels.
+- Sector, source/gas, warming, stats, and cumulative slides.
+- Data pipeline (`scripts/fetch-data.mjs`) from OWID, NOAA, HadCRUT5.
 
-- Aviation drill-down (passenger / cargo / private) — needs a verified
-  source first (ICCT, IEA, Transport & Environment).
-- Transport sub-sectors (road / rail / aviation / shipping) — Climate Watch.
-- "Perspective" section: personal actions at real relative scales (flight vs
-  driving vs diet vs straws); EV battery production; AI-training energy &
-  water; plastics and other hard-to-quantify impacts. Different units per
-  story — never forced into CO2.
-- Physical-output shares (steel, cement, electricity) as an alternative
-  "share of world output" lens (GDP already explored; kept in data/).
-- Curated, sourced per-country "why" notes for zoom panels.
-- Performance pass for low-end Linux/Firefox machines (SVG filter usage,
-  scroll-snap tuning) if reports persist.
-- Light theme (colors are already CSS custom properties).
+### v2 — clean-sheet chart layer (current worktree)
+
+- **Kept the full-screen deck**, but removed the whole-SVG zoom and glow
+  filters that caused the group-click freeze.
+- **New Countries slide**
+  - Nested ring: outer emissions, inner population; no on-arc label clutter.
+  - Produced ↔ Consumed lens toggle.
+  - EU and Rest of world split **in place**, with breadcrumb, group totals,
+    member lists, and no "100% of the world" illusion.
+  - Country detail panel: share, absolute, population share, ratio,
+    per-capita, cumulative share, sector mix, fuel mix.
+  - Selection dims context; Escape/back returns one level.
+- **New minimap** — slim rail, active pill, labels only on hover.
+- **Warming slide** — temperature line instead of 176 bars; horizontal
+  driver waterfall that includes cooling and a net marker; driver rows update
+  a detail note with range.
+- **Sources & gases** — larger bars, explicit total reconciliation notes.
+- **Stats** — 2×2 dashboard, 2-decimal warming, no 9-decimal odometer.
+- **Cumulative** — clean ring + legend.
+- **Performance** — group click ~4 ms handler, no frame >50 ms under 6× CPU
+  throttle (v1 measured 300–433 ms frames / 3–14 fps).
+- **Keyboard** — ring segments focusable, Enter/Space selects, Escape backs
+  out; panel scrolling is not hijacked by the deck arrows.
+
+## Next
+
+- **Actions / Perspective** (phase 2): sourced personal-action comparisons and
+  system-vs-individual levers. Do not ship unsourced numbers. Reserve the nav
+  item until the data is ready.
+- **Countries table** with all 178 countries, search/sort/CSV. Current ring
+  reaches top 10 + EU + Rest top 11 + bundles; the full table is the next step.
+- **Sector/fuel drill-downs** only with verified sources (transport
+  sub-sectors, agriculture, etc.).
+- **Company-level accountability** (Carbon Majors) as a separate optional lens.
+- **Historical trend** for selected countries (absolute / per-capita / share).
+- **Trade lens** (net carbon imports) and fair-share dumbbell.
+- **Light theme** (tokens already centralised).
+- **About/data page** — restore the caveats list and make the methodology
+  explicit; currently it lists sources but the caveats are commented out.
 
 ## Working agreements
 
 - UI iterations happen via todo.md notes → implement → screenshot-verify
-  with `node scripts/screenshot.mjs` (needs playwright + chromium installed
-  and the site served locally).
-- Numbers ship only with a visible source; caveats live on /about and in
-  the data file's `notes`.
+  with Playwright + Chromium (`node scripts/screenshot.mjs`).
+- Numbers ship only with a visible source; caveats live on /about and in the
+  data file's `notes`.
+- Do not reintroduce whole-SVG scale transforms, drop-shadow filters during
+  animation, or implicit DOM-class state machines. The chart state must be a
+  single typed object and the render must be cheap.
 - todo.md is the user's scratch list — clear or archive it after each batch.

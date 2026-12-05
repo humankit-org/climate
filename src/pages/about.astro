@@ -37,20 +37,21 @@ for (const f of files) {
 }
 const sources = [...seen.values()];
 
-// const caveats = [
-//   'Live counters are emulated estimates: each is anchored to a measured value and ticks at a documented rate. They are not live sensor feeds.',
-//   'Fluorinated gas (F-gas) emissions are not published as a column in our source dataset; they are estimated as the residual of total GHG minus fossil CO2, methane and N2O, and cross-checked against independent estimates (~3 Gt CO2e).',
-//   '"Rest of world" includes international aviation and shipping (~3.1% of CO2), which the source dataset does not attribute to any country.',
-//   '"European Union" is the sum of the 27 member states, not a single country.',
-//   'Territorial emissions are for 2024 while trade-adjusted (consumption) emissions are for 2023 — the datasets update on different schedules, so the two views are not exactly comparable year-on-year.',
-//   'The "by gas" chart combines Global Carbon Project figures (CO2) with Jones et al. figures (methane, N2O, total GHG) via the same OWID dataset; their land-use methodologies differ slightly.',
-//   'Warming attribution by driver is assessed for 2010–2019 (IPCC AR6). The "today" marker and live counter use a newer assessment (Indicators of Global Climate Change, 2025). The periods differ by design and are labeled.',
-//   'Uncertainty ranges on warming contributions are per-driver and are not additive.',
-//   'The temperature series is re-baselined from its native 1961–1990 reference to 1850–1900 by subtracting its own 1850–1900 mean — the standard pre-industrial method.',
-//   'The plastic counter tracks production (~460 Mt/year, 2019), not waste or pollution; most plastic ever produced has never been recycled.',
-//   'Per-person figures in the country info boxes exclude countries with fewer than 1 million people.',
-//   'Shares are rounded and may not sum to exactly 100%.',
-// ];
+const caveats = [
+  "Emulated counters are anchored to a measured value and tick at a documented rate. They are not live sensor feeds.",
+  "Fluorinated gas (F-gas) emissions are estimated as the residual of total GHG minus fossil CO2, methane and N2O, then cross-checked against independent estimates (~3 Gt CO2e). Treat them as approximate.",
+  "\"Rest of world\" includes international aviation and shipping (~3.1% of CO2), which the source dataset does not attribute to any country.",
+  "\"European Union\" is the sum of the 27 member states, not a single country. The expanded ring shows the top members and bundles the remainder.",
+  "Territorial emissions are for 2024 while trade-adjusted (consumption) emissions are for 2023 — the datasets update on different schedules, so the two views are not exactly comparable year-on-year.",
+  "The all-GHG sector inventory totals about 52 Gt CO2e (2023); the by-gas view totals about 59 Gt CO2e (2024). They use different inventories and years. Do not add them together.",
+  "Country sector and fuel breakdowns can use different years by country; the panel shows the year where the data provides one.",
+  "Warming attribution by driver is assessed for 2010–2019 (IPCC AR6). The \"today\" marker uses a newer assessment (Indicators of Global Climate Change, 2025). The periods differ by design and are labeled.",
+  "Uncertainty ranges on warming contributions are per-driver and are not additive.",
+  "The temperature series is re-baselined from its native 1961–1990 reference to 1850–1900 by subtracting its own 1850–1900 mean — the standard pre-industrial method.",
+  "The plastic counter tracks production (~460 Mt/year, 2019), not waste or pollution; most plastic ever produced has never been recycled.",
+  "Per-person values are national averages, not individual measurements; they ignore within-country inequality.",
+  "Shares are rounded and may not sum to exactly 100%.",
+];
 ---
 
 <Base
@@ -67,10 +68,36 @@ const sources = [...seen.values()];
 			below.
 		</p>
 
-		<!-- <h2>How these numbers may be inaccurate</h2>
-    <ul>
-      {caveats.map((c) => <li>{c}</li>)}
-    </ul> -->
+		<h2>How to read the numbers</h2>
+		<ul>
+			<li>
+				<b>Produced</b> counts emissions from fuel burned and cement made
+				inside a country's borders (territorial).
+			</li>
+			<li>
+				<b>Consumed</b> counts emissions embodied in the goods and services a
+				country consumes, wherever they were produced (trade-adjusted).
+			</li>
+			<li>
+				<b>Cumulative</b> sums historical CO2 since 1750 and includes land-use
+				change. It is a proxy for historical responsibility, not a verdict.
+			</li>
+			<li>
+				<b>CO2</b> is one gas. <b>CO2e</b> converts methane, N2O and F-gases
+				to a common scale using 100-year global warming potentials.
+			</li>
+			<li>
+				<b>Sector</b> and <b>fuel</b> overlap: one describes what the
+				emissions are for, the other what they physically are. They are not
+				additive.
+			</li>
+		</ul>
+
+		<h2>How these numbers may be inaccurate</h2>
+		<ul>
+			{caveats.map((c) => <li>{c}</li>)}
+		</ul>
+
 		<p>
 			Every figure on the dashboard links to the dataset it came from. To
 			re-verify a number, open the corresponding file in <code>data/</code> of the
