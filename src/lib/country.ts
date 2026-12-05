@@ -28,12 +28,27 @@ export interface CountryDetail {
   sectorYear?: number;
 }
 
+export interface CountryRow {
+  id: string;
+  label: string;
+  iso?: string;
+  color: string;
+  share: number;
+  pop: number;
+  mt: number;
+  perCapita: number;
+  ratio: number;
+  cumulative: number | null;
+  trade: number | null;
+}
+
 export interface CountryData {
   year: number;
   consumptionYear: number;
   worldTotalMt: number;
   items: CountryNode[];
   details: Record<string, CountryDetail>;
+  table: CountryRow[];
   sectorColors: Record<string, string>;
   fuelColors: Record<string, string>;
 }
@@ -225,12 +240,37 @@ export function buildCountryData(
     };
   }
 
+  const row = (item: SourceItem, iso?: string): CountryRow => ({
+    id: slug(item.label),
+    label: item.label,
+    iso,
+    color: colorFor(item.label),
+    share: item.emissionsShare,
+    pop: item.populationShare,
+    mt: item.emissionsShare * byCountry.worldTotalMt,
+    perCapita: item.perCapitaT,
+    ratio: item.populationShare > 0 ? item.emissionsShare / item.populationShare : 0,
+    cumulative: item.cumulativeShare ?? null,
+    trade: consByLabel[item.label] ?? null,
+  });
+
+  // The ring bundles the EU; the table un-bundles it so every country is
+  // reachable. Shares still sum to the world total.
+  const table = [
+    ...byCountry.items
+      .filter((item) => item.iso !== "EUU" && item.label !== "Rest of world")
+      .map((item) => row(item, item.iso ?? undefined)),
+    ...byCountry.euItems.map((item) => row(item)),
+    ...byCountry.restItems.map((item) => row(item)),
+  ].sort((a, b) => b.share - a.share);
+
   return {
     year: byCountry.referenceYear,
     consumptionYear: consumption.referenceYear,
     worldTotalMt: byCountry.worldTotalMt,
     items,
     details,
+    table,
     sectorColors,
     fuelColors,
   };

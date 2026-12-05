@@ -139,6 +139,9 @@ const screenReaderRows = data.items
             </button>
           ))}
         </div>
+        <button type="button" class="all-countries" data-open-table>
+          View all {data.table.length} countries →
+        </button>
         <p class="panel-hint">
           The EU and Rest of world split into their members in place. Nothing
           zooms off the screen.
@@ -147,6 +150,54 @@ const screenReaderRows = data.items
     </div>
     <SourceNote short="Our World in Data (CC-BY 4.0)" />
   </aside>
+
+  <div
+    class="country-table-overlay"
+    data-table-overlay
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="country-table-title"
+    hidden
+  >
+    <div class="ct-head">
+      <div>
+        <div class="panel-kicker">All countries · {data.year}</div>
+        <h2 id="country-table-title">Every country in the data</h2>
+      </div>
+      <button type="button" class="ct-close" data-close-table aria-label="Close table">×</button>
+    </div>
+    <div class="ct-tools">
+      <input
+        type="search"
+        class="ct-search"
+        placeholder="Search countries…"
+        aria-label="Search countries"
+        data-table-search
+      />
+      <span class="ct-count" data-table-count></span>
+    </div>
+    <div class="ct-scroll">
+      <table class="ct-table">
+        <thead>
+          <tr>
+            <th><button type="button" class="ct-sort" data-sort="label">Country</button></th>
+            <th><button type="button" class="ct-sort" data-sort="share">Share</button></th>
+            <th class="ct-mt"><button type="button" class="ct-sort" data-sort="mt">Mt CO₂</button></th>
+            <th class="ct-pop"><button type="button" class="ct-sort" data-sort="pop">Pop. share</button></th>
+            <th><button type="button" class="ct-sort" data-sort="perCapita">Per person</button></th>
+            <th><button type="button" class="ct-sort" data-sort="ratio">Ratio</button></th>
+            <th class="ct-cum"><button type="button" class="ct-sort" data-sort="cumulative">Cumulative</button></th>
+          </tr>
+        </thead>
+        <tbody data-table-body></tbody>
+      </table>
+    </div>
+    <p class="ct-foot">
+      The ring bundles the EU-27; the table lists its member states individually.
+      Per-person values are national averages. Cumulative values are shown where
+      the source provides them. Source: Our World in Data (CC-BY 4.0).
+    </p>
+  </div>
 
   <script type="application/json" data-country-data set:html={JSON.stringify(data)} />
 </div>
@@ -174,12 +225,26 @@ const screenReaderRows = data.items
     sectorMix: { label: string; share: number; color: string }[];
     fuelMix: { label: string; share: number; color: string }[];
   };
+  type CountryRow = {
+    id: string;
+    label: string;
+    iso?: string;
+    color: string;
+    share: number;
+    pop: number;
+    mt: number;
+    perCapita: number;
+    ratio: number;
+    cumulative: number | null;
+    trade: number | null;
+  };
   type Data = {
     year: number;
     consumptionYear: number;
     worldTotalMt: number;
     items: Node[];
     details: Record<string, Detail>;
+    table: CountryRow[];
   };
 
   const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -451,6 +516,7 @@ const screenReaderRows = data.items
         <p class="panel-lede">The largest countries, plus the EU as one group and the rest of the world. Click any segment to inspect it.</p>
         <div class="seg-head"><span>Country</span><span>Share</span><span>Pop.</span></div>
         <div class="seg-list">${rows}</div>
+        <button type="button" class="all-countries" data-open-table>View all ${data.table.length} countries →</button>
         <p class="panel-hint">The EU and Rest of world split into their members in place. Nothing zooms off the screen.</p>
       `;
     };
@@ -499,6 +565,99 @@ const screenReaderRows = data.items
       else if (expanded) expanded = null;
       render();
     };
+
+    // ---------- all-countries table ----------
+    const overlay = root.querySelector<HTMLElement>("[data-table-overlay]");
+    const tableBody = overlay?.querySelector<HTMLElement>("[data-table-body]");
+    const tableSearch = overlay?.querySelector<HTMLInputElement>("[data-table-search]");
+    const tableCount = overlay?.querySelector<HTMLElement>("[data-table-count]");
+    let sortKey: keyof CountryRow = "share";
+    let sortDirection = -1;
+    let tableQuery = "";
+
+    const renderTable = () => {
+      if (!tableBody) return;
+      const query = tableQuery.trim().toLowerCase();
+      const rows = data.table
+        .filter((row) => row.label.toLowerCase().includes(query))
+        .sort((a, b) => {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          if (typeof av === "string" && typeof bv === "string") {
+            return sortDirection * av.localeCompare(bv);
+          }
+          return sortDirection * ((Number(av) || 0) - (Number(bv) || 0));
+        });
+      if (tableCount) {
+        tableCount.textContent = query
+          ? `${rows.length} of ${data.table.length}`
+          : `${data.table.length} countries`;
+      }
+      tableBody.innerHTML = rows
+        .map(
+          (row) => `<tr>
+            <td><span class="swatch" style="background:${row.color}"></span><span class="ct-name">${escape(row.label)}</span></td>
+            <td>${pct(row.share)}</td>
+            <td class="ct-mt">${fmtInt(row.mt)}</td>
+            <td class="ct-pop">${pct(row.pop)}</td>
+            <td>${row.perCapita.toFixed(1)} t</td>
+            <td>${row.ratio.toFixed(1)}×</td>
+            <td class="ct-cum">${row.cumulative != null ? pct(row.cumulative) : "—"}</td>
+          </tr>`,
+        )
+        .join("");
+    };
+
+    const openTable = () => {
+      if (!overlay) return;
+      overlay.hidden = false;
+      document.body.classList.add("table-open");
+      renderTable();
+      requestAnimationFrame(() => tableSearch?.focus());
+    };
+
+    const closeTable = () => {
+      if (!overlay) return;
+      overlay.hidden = true;
+      document.body.classList.remove("table-open");
+    };
+
+    overlay?.querySelectorAll<HTMLElement>("[data-sort]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort as keyof CountryRow | undefined;
+        if (!key) return;
+        if (sortKey === key) sortDirection *= -1;
+        else {
+          sortKey = key;
+          sortDirection = key === "label" ? 1 : -1;
+        }
+        renderTable();
+      });
+    });
+
+    tableSearch?.addEventListener("input", () => {
+      tableQuery = tableSearch.value;
+      renderTable();
+    });
+
+    overlay?.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const focusable = [
+        ...overlay.querySelectorAll<HTMLElement>(
+          'button, input, [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => !element.hasAttribute("disabled"));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
 
     const showTip = (event: PointerEvent, path: Element) => {
       const id = (path as HTMLElement).dataset.id;
@@ -552,6 +711,14 @@ const screenReaderRows = data.items
 
     root.addEventListener("click", (event) => {
       const target = event.target as Element;
+      if (target.closest("[data-open-table]")) {
+        openTable();
+        return;
+      }
+      if (target.closest("[data-close-table]") || target === overlay) {
+        closeTable();
+        return;
+      }
       if (target.closest("[data-back]")) {
         back();
         return;
@@ -561,7 +728,12 @@ const screenReaderRows = data.items
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && (selected || expanded)) back();
+      if (event.key !== "Escape") return;
+      if (overlay && !overlay.hidden) {
+        closeTable();
+        return;
+      }
+      if (selected || expanded) back();
     });
 
     modeButtons.forEach((button) => {
