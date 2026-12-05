@@ -29,7 +29,7 @@ interface Props {
 const { data, current, series, compact = false } = Astro.props;
 
 const W = compact ? 900 : 780;
-const H = compact ? 400 : 640;
+const H = compact ? 500 : 640;
 const PAD = { l: 52, r: 24, t: 26, b: compact ? 46 : 54 };
 const plotW = W - PAD.l - PAD.r;
 const plotH = H - PAD.t - PAD.b;

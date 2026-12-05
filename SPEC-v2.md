@@ -13,8 +13,10 @@ Author: engineering review, 2026-12-05.
 >
 > **Later iteration:** Sources & gases, Warming, and History/cumulative were
 > merged into one Climate slide; the country ring gained in-band country
-> labels, rotation/zoom, a ratio-bar list, a sector/fuel carousel, and a
-> searchable all-countries table. See the current-request checklist in
+> labels, size-dependent rotation/zoom, a ratio-bar list, horizontal
+> sector/fuel bars, a focused member ring for EU/Rest-of-world, and a
+> searchable all-countries table. The cumulative ring is now an interactive
+> nested explorer with an EU group. See the current-request checklist in
 > `PLAN.md` for the authoritative state.
 
 This document is deliberately a clean-sheet specification. It describes what the
@@ -961,8 +963,8 @@ A v2 release is ready when:
 
 - [ ] The overview answers "what is the big picture?" in one screen.
 - [ ] The Countries page can reach all 213 countries via search/table.
-- [ ] EU and Rest of world split **in place**; the arc never grows to 100%; the
-      center always states the group's share of the world.
+- [ ] EU and Rest of world open a focused member ring; the panel keeps the
+      group's real share of the world, and the EU exposes all 27 member arcs.
 - [ ] Selecting a country never scales the SVG, never clips the ring, and never
       moves the chart out of view.
 - [ ] Click-to-panel is < 100 ms on desktop; no frame > 50 ms during a group

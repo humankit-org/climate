@@ -57,7 +57,7 @@ await page.waitForTimeout(200);
 await go("country");
 await clickArc("China");
 await page.locator('[data-mix-tab="1"]').click();
-await page.waitForTimeout(300);
+await page.waitForTimeout(900);
 await page.screenshot({ path: `${out}/country-china-fuel.png` });
 
 await go("country");

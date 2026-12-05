@@ -21,8 +21,10 @@ full specification live in SPEC-v2.md.
   - Thicker nested ring: outer emissions, inner population; country names in
     the outer band where the arc has room.
   - Produced ↔ Consumed lens toggle.
-  - EU and Rest of world split **in place**, with breadcrumb, group totals,
-    all-EU searchable member list, and no "100% of the world" illusion.
+  - EU and Rest of world open a **focused member ring** (all 27 EU arcs), with
+    breadcrumb, the group's world share kept in the panel, and a searchable
+    all-EU member list. Country zoom is size-dependent: large countries get a
+    smaller zoom, small/EU members get a stronger one.
   - Selecting a country rotates both rings to face right, shifts/zooms the
     ring modestly, widens the panel, and opens a detail panel: share,
     absolute, population share, ratio, per-capita, cumulative, and a
@@ -36,8 +38,10 @@ full specification live in SPEC-v2.md.
   - Escape/back returns one level; external selections get a badge.
 - **New minimap** — slim rail, active pill, labels only on hover.
 - **Sectors slide** — interactive ring with a right-hand detail panel:
-  includes/excludes, daily-life notes, why it matters, source. Context lives in
-  `data/sector-context.json`. Company data is explicitly marked as a data gap.
+  includes/excludes, daily-life notes, why it matters, source, plus two country
+  bar lists (largest contributors and sector share vs population). Context
+  lives in `data/sector-context.json`. Company data is explicitly marked as a
+  data gap.
 - **Climate slide** — one combined science slide: temperature line on the
   left; CO2-by-source and greenhouse-gas bars (gases only; drivers are in the
   temperature detail) along the bottom; cumulative ring on the right. Clicking
@@ -61,11 +65,13 @@ verification.
 ### Country slide — follow-up
 
 - [x] Hover tooltip must disappear as soon as the pointer leaves a country
-      segment (not only when leaving the whole SVG). Moved to the top-right so
-      it never covers the segment being inspected.
+      segment (not only when leaving the whole SVG). It follows the pointer
+      bottom-right so it does not cover the inspected segment.
 - [x] Zoom in further on country selection; allowed to push part of the ring
-      off-screen (1.24×). Reset to the world view when leaving the Country
-      slide — verified by navigating to Sectors and back.
+      off-screen. Zoom is now size-dependent: US ~1.31×, EU ~1.6× (members up
+      to 1.9×), with a focused member ring for groups. Reset to the world view
+      when leaving the Country slide — verified by navigating to Sectors and
+      back.
 - [x] Make the detail panel and its text/stats even larger (up to 600 px).
 - [x] Replace the vertical sector/fuel stacked bar with horizontal bars, one
       per sector or fuel, like the science CO₂-source/gas panels; kept the
@@ -82,6 +88,11 @@ verification.
 - [x] Add sector-specific explanations (transport includes freight + personal
       driving; agriculture includes livestock, fertilizer and land use; etc.)
       in `data/sector-context.json`.
+- [x] Rotate the selected sector to the right and apply a constant zoom.
+- [x] Add two country lists to the sector detail, with bars:
+      largest contributors to the sector, and highest sector share relative
+      to population. China is shown as ~40% of electricity & heat, matching the
+      expected example.
 - [x] Investigated company data: Carbon Majors tracks fossil fuel/cement
       producers, not sector-by-sector companies; Climate TRACE is the more
       promising asset/owner-level source but needs a large download and
@@ -93,8 +104,12 @@ verification.
 - [x] Remove the warming-driver bars from the greenhouse-gas panel. Drivers
       now live in the temperature detail only.
 - [x] Cumulative CO₂ expanded view: nested ring with outer cumulative share
-      and inner population share; clickable segments with country context,
-      like the Country slide.
+      and inner population share; hover, rotate selected country to the right,
+      click again to return, and an EU group with all 27 member subdivisions.
+      The year/total text was moved out of the ring centre.
+- [x] Make the temperature panel taller and the two bottom bar panels shorter
+      (grid rows 1.35 / 0.65; compact temperature aspect 900×500). Verified at
+      1600 px.
 
 ### Stats slide
 

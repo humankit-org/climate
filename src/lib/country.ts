@@ -14,6 +14,7 @@ export interface CountryNode {
   group?: "EU" | "ROW";
   memberCount?: number;
   members?: CountryNode[];
+  allMembers?: CountryNode[];
 }
 
 export interface BreakdownItem {
@@ -213,6 +214,12 @@ export function buildCountryData(
           ? byCountry.restItems.length
           : undefined,
       members: isEU ? euMembers : isRest ? restMembers : undefined,
+      allMembers: isEU
+        ? byCountry.euItems.map((item) => ({
+            ...member(item),
+            trade: consByLabel[item.label] ?? null,
+          }))
+        : undefined,
     };
   });
 

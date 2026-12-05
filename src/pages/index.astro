@@ -56,7 +56,7 @@ const COUNTRY_SHORT: Record<string, string> = {
   "Rest of world": "Rest",
 };
 
-const sectorItems = bySector.items.map((item) => ({
+const sectorBaseItems = bySector.items.map((item) => ({
   id: slug(item.label),
   label: item.label,
   short: SECTOR_SHORT[item.label] ?? item.label,
@@ -66,40 +66,129 @@ const sectorItems = bySector.items.map((item) => ({
   detail: sectorContext.items[item.label as keyof typeof sectorContext.items],
 }));
 
-const cumulativeItems = cumulative.items.map((item) => ({
-  id: slug(item.label),
-  label: item.label,
-  short: COUNTRY_SHORT[item.label] ?? item.label,
-  share: item.share,
-  color: colorFor(item.label),
-  detail: `${pct(item.share)} of all-time CO₂`,
-}));
-
 const populationLookup = new Map(
   [...byCountry.items, ...byCountry.euItems, ...byCountry.restItems].map((item) => [
     item.label,
     item,
   ]),
 );
-const namedCumulativePop = cumulative.items
-  .filter((item) => item.label !== "Rest of world")
-  .reduce(
-    (sum, item) => sum + (populationLookup.get(item.label)?.populationShare ?? 0),
-    0,
-  );
-const cumulativeExplorer = cumulativeItems.map((item) => {
-  const source = populationLookup.get(item.label);
-  const isRest = item.label === "Rest of world";
-  const rest =
-    byCountry.items.find((entry) => entry.label === "Rest of world") ?? null;
-  return {
-    ...item,
-    pop: isRest ? 1 - namedCumulativePop : (source?.populationShare ?? 0),
-    perCapita: isRest
-      ? (rest?.perCapitaT ?? null)
-      : (source?.perCapitaT ?? null),
-  };
-});
+
+const euCumulativeMembers = byCountry.euItems.map((item) => ({
+  id: slug(item.label),
+  label: item.label,
+  short: COUNTRY_SHORT[item.label] ?? item.label,
+  share: item.cumulativeShare ?? 0,
+  pop: item.populationShare,
+  perCapita: item.perCapitaT,
+  color: colorFor(item.label),
+  detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
+}));
+const euCumulativeShare = euCumulativeMembers.reduce(
+  (sum, item) => sum + item.share,
+  0,
+);
+const euCumulativePop = euCumulativeMembers.reduce(
+  (sum, item) => sum + item.pop,
+  0,
+);
+const euPerCapita =
+  byCountry.items.find((item) => item.label === "European Union")?.perCapitaT ??
+  null;
+
+const cumulativeNamed = cumulative.items
+  .filter((item) => item.label !== "Rest of world" && item.label !== "Germany")
+  .map((item) => {
+    const source = populationLookup.get(item.label);
+    return {
+      id: slug(item.label),
+      label: item.label,
+      short: COUNTRY_SHORT[item.label] ?? item.label,
+      share: item.share,
+      pop: source?.populationShare ?? 0,
+      perCapita: source?.perCapitaT ?? null,
+      color: colorFor(item.label),
+      detail: `${pct(item.share)} of all-time CO₂`,
+    };
+  });
+const euCumulativeItem = {
+  id: "EU",
+  label: "European Union",
+  short: "EU",
+  share: euCumulativeShare,
+  pop: euCumulativePop,
+  perCapita: euPerCapita,
+  color: colorFor("European Union"),
+  detail: `${pct(euCumulativeShare)} of all-time CO₂`,
+  group: "EU" as const,
+  members: euCumulativeMembers,
+};
+const cumulativeNamedShare = cumulativeNamed.reduce(
+  (sum, item) => sum + item.share,
+  euCumulativeShare,
+);
+const cumulativeNamedPop = cumulativeNamed.reduce(
+  (sum, item) => sum + item.pop,
+  euCumulativePop,
+);
+const restCumulativeItem = {
+  id: "ROW",
+  label: "Rest of world",
+  short: "Rest",
+  share: 1 - cumulativeNamedShare,
+  pop: 1 - cumulativeNamedPop,
+  perCapita:
+    byCountry.items.find((item) => item.label === "Rest of world")?.perCapitaT ??
+    null,
+  color: colorFor("Rest of world"),
+  detail: `${pct(1 - cumulativeNamedShare)} of all-time CO₂`,
+};
+const cumulativeExplorer = [
+  ...cumulativeNamed,
+  euCumulativeItem,
+  restCumulativeItem,
+].sort((a, b) => b.share - a.share);
+
+const sectorContributors = Object.fromEntries(
+  bySector.items.map((sector) => {
+    const rows = Object.entries(breakdowns.items)
+      .filter(
+        ([name]) => name !== "European Union" && name !== "Rest of world",
+      )
+      .map(([name, entry]) => {
+        const mix = entry.sectorMix?.find((item) => item.label === sector.label);
+        const total = entry.totalMtCO2e;
+        const pop = populationLookup.get(name)?.populationShare;
+        if (!mix || !total || !pop) return null;
+        const valueMt = mix.share * total;
+        const share = valueMt / sector.valueMtCO2e;
+        return {
+          label: name,
+          share,
+          valueMt,
+          ratio: share / pop,
+          color: colorFor(name),
+        };
+      })
+      .filter((row): row is NonNullable<typeof row> => row != null);
+    return [
+      sector.label,
+      {
+        topShare: [...rows].sort((a, b) => b.share - a.share).slice(0, 8),
+        topRatio: [...rows]
+          .filter((row) => row.share >= 0.0005)
+          .sort((a, b) => b.ratio - a.ratio)
+          .slice(0, 8),
+      },
+    ];
+  }),
+);
+const sectorItems = sectorBaseItems.map((item) => ({
+  ...item,
+  contributors: sectorContributors[item.label] ?? {
+    topShare: [],
+    topRatio: [],
+  },
+}));
 
 const fuelItems = byFuel.items.map((item) => ({
   ...item,

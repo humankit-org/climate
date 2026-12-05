@@ -178,9 +178,9 @@ const screenReaderRows = data.items
           Find any of {data.table.length} countries →
         </button>
         <p class="panel-hint">
-          The EU and Rest of world split into their members in place. The bar
-          beside each country is its emissions share divided by its population
-          share.
+          The EU and Rest of world open a focused member ring; the panel keeps their
+          world share visible. The bar beside each country is its emissions share
+          divided by its population share.
         </p>
       </div>
     </div>
@@ -255,6 +255,7 @@ const screenReaderRows = data.items
     group?: "EU" | "ROW";
     memberCount?: number;
     members?: Node[];
+    allMembers?: Node[];
   };
   type Detail = {
     sectorYear?: number;
@@ -313,6 +314,7 @@ const screenReaderRows = data.items
     const data: Data = JSON.parse(dataEl.textContent || "{}");
     const svg = root.querySelector<SVGSVGElement>(".country-svg");
     const axisLabel = root.querySelector<HTMLElement>("[data-axis-label]");
+    const innerLabel = root.querySelector<HTMLElement>(".rc-inner strong");
     const selectionBadge = root.querySelector<HTMLElement>("[data-ring-selection]");
     const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
     const panel = root.querySelector<HTMLElement>("[data-panel-content]");
@@ -332,15 +334,15 @@ const screenReaderRows = data.items
     const ratioOf = (node: Node) =>
       node.pop > 0 ? valueOf(node) / node.pop : 0;
 
+    const ringMembers = (group: Node | null) =>
+      group?.allMembers ?? group?.members ?? [];
+
     const visibleNodes = (): { node: Node; parent: Node | null }[] => {
       if (!expanded) return data.items.map((node) => ({ node, parent: null }));
-      const children = expanded.members ?? [];
-      return data.items.flatMap((node) => {
-        if (node.id === expanded?.id && children.length) {
-          return children.map((child) => ({ node: child, parent: node }));
-        }
-        return [{ node, parent: null }];
-      });
+      return ringMembers(expanded).map((node) => ({
+        node,
+        parent: expanded,
+      }));
     };
 
     const findVisible = (id: string) =>
@@ -356,30 +358,10 @@ const screenReaderRows = data.items
       return null;
     };
 
-    const positionBase = (id: string, value: (node: Node) => number) => {
-      let cursor = 0;
-      for (const node of data.items) {
-        const share = value(node);
-        if (node.id === id) return { start: cursor, share };
-        cursor += share;
-      }
-      return null;
-    };
-
     const targetAngles = () => {
       if (selected) {
         const outer = positionVisible(selected.id, valueOf);
         const inner = positionVisible(selected.id, (node) => node.pop);
-        if (outer && inner) {
-          return {
-            outer: -(outer.start + outer.share / 2) * TAU,
-            inner: -(inner.start + inner.share / 2) * TAU,
-          };
-        }
-      }
-      if (expanded) {
-        const outer = positionBase(expanded.id, valueOf);
-        const inner = positionBase(expanded.id, (node) => node.pop);
         if (outer && inner) {
           return {
             outer: -(outer.start + outer.share / 2) * TAU,
@@ -425,14 +407,15 @@ const screenReaderRows = data.items
         selected != null && visible.some(({ node }) => node.id === selected?.id);
       const selectedId = selectedVisible ? selected?.id : null;
       const contextId = expanded?.id;
-      const groupMemberIds = new Set((expanded?.members ?? []).map((node) => node.id));
+      const groupMemberIds = new Set(ringMembers(expanded).map((node) => node.id));
 
       const renderPath = (arc: (typeof outer)[number], ring: "outer" | "inner") => {
         const isSelected = selectedId != null && arc.id === selectedId;
         const isContext =
-          selected == null &&
-          contextId != null &&
-          !groupMemberIds.has(arc.id);
+          (selectedVisible && !isSelected) ||
+          (selected == null &&
+            contextId != null &&
+            !groupMemberIds.has(arc.id));
         const classes = [
           "arc",
           ring,
@@ -441,7 +424,7 @@ const screenReaderRows = data.items
         ]
           .filter(Boolean)
           .join(" ");
-        const label = `${arc.label}: ${pct(arc.share)}`;
+        const label = `${arc.label}: ${pct(arc.frac)}`;
         return `<path class="${classes}" d="${arc.path}" fill="${arc.color}" data-id="${arc.id}" data-ring="${ring}"${
           ring === "outer"
             ? ` tabindex="0" role="button" aria-label="${escape(label)}"`
@@ -456,7 +439,7 @@ const screenReaderRows = data.items
           const text = entry.node.short || entry.node.label;
           const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
           const estimatedWidth = text.length * 6.8 + 14;
-          if (arc.share < 0.032 || arcLength < estimatedWidth) return "";
+          if (arc.frac < 0.032 || arcLength < estimatedWidth) return "";
           const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
           return `<text x="${point.x.toFixed(1)}" y="${(point.y + 4).toFixed(1)}" text-anchor="middle" class="ring-seg-label">${escape(text)}</text>`;
         })
@@ -469,20 +452,20 @@ const screenReaderRows = data.items
       `;
 
       if (axisLabel) {
-        axisLabel.textContent =
-          mode === "consumed"
+        axisLabel.textContent = expanded
+          ? `Outer ring · % of ${expanded.label} emissions · ${pct(
+              valueOf(expanded),
+            )} of world`
+          : mode === "consumed"
             ? "Outer ring · % of global consumption-based CO₂"
             : "Outer ring · % of global fossil CO₂ emissions";
       }
-      if (selectionBadge) {
-        const external = selected != null && !selectedVisible;
-        selectionBadge.hidden = !external;
-        if (external && selected) {
-          selectionBadge.textContent = `${selected.label} · ${pct(
-            valueOf(selected),
-          )} of world`;
-        }
+      if (innerLabel) {
+        innerLabel.textContent = expanded
+          ? `share of ${expanded.label} population`
+          : "share of world population";
       }
+      if (selectionBadge) selectionBadge.hidden = true;
     };
 
     const animateAngles = (toOuter: number, toInner: number) => {
@@ -608,7 +591,7 @@ const screenReaderRows = data.items
         <h2>${escape(group.label)}</h2>
         <p class="panel-lede"><b>${pct(share)}</b> of world ${
           mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
-        }. The group's slice is subdivided in place; use the list to find any member.</p>
+        }. The ring is focused on this group; this percentage is its world share. Use the list to find any member.</p>
         <input type="search" class="group-search" placeholder="Search ${noun}…" value="${escape(
           groupQuery,
         )}" data-group-search />
@@ -680,7 +663,7 @@ const screenReaderRows = data.items
         <div class="seg-head"><span>Country</span><span>Share</span><span title="Emissions share divided by population share">× avg</span></div>
         <div class="seg-list">${rows}</div>
         <button type="button" class="all-countries" data-open-table>Find any of ${data.table.length} countries →</button>
-        <p class="panel-hint">The EU and Rest of world split into their members in place. The bar beside each country is its emissions share divided by its population share.</p>
+        <p class="panel-hint">The EU and Rest of world open a focused member ring; the panel keeps their world share visible. The bar beside each country is its emissions share divided by its population share.</p>
       `;
     };
 
@@ -727,14 +710,37 @@ const screenReaderRows = data.items
       if (expanded && !selected) setupGroupSearch();
     };
 
+    const zoomForShare = (share: number) => {
+      const anchor = 0.13;
+      const extra = Math.max(0, 1 - share / anchor);
+      return Math.min(1.9, 1.3 + 0.6 * extra);
+    };
+
     const render = () => {
       hideTip();
       const visible = visibleNodes();
       const selectedVisible =
         selected != null && visible.some(({ node }) => node.id === selected?.id);
+      let zoom = 1;
+      if (expanded && selectedVisible && selected) {
+        const groupShare = valueOf(expanded);
+        zoom = zoomForShare(
+          groupShare > 0 ? valueOf(selected) / groupShare : 0,
+        );
+      } else if (expanded) {
+        zoom = 1.2;
+      } else if (selectedVisible && selected) {
+        zoom = zoomForShare(valueOf(selected));
+      }
+      root.style.setProperty("--ring-zoom", zoom.toFixed(3));
+      root.style.setProperty(
+        "--ring-shift",
+        selectedVisible ? "-8%" : expanded ? "-4%" : "0%",
+      );
       root.classList.toggle("is-detail", selected != null || expanded != null);
       root.classList.toggle("is-country", selected != null && selectedVisible);
       root.classList.toggle("is-group", expanded != null && selected == null);
+      root.classList.toggle("is-focus", expanded != null);
       modeButtons.forEach((button) => {
         const active = button.dataset.mode === mode;
         button.classList.toggle("active", active);
@@ -804,15 +810,23 @@ const screenReaderRows = data.items
       svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
     };
 
-    const showTip = (path: Element) => {
+    const showTip = (event: PointerEvent, path: Element) => {
       const id = (path as HTMLElement).dataset.id;
       const entry = id ? findVisible(id) : null;
       if (!entry) return;
       const ratio = ratioOf(entry.node);
+      const groupTotal = expanded ? valueOf(expanded) : 1;
+      const ringShare = groupTotal > 0 ? valueOf(entry.node) / groupTotal : 0;
       tip.innerHTML = `<b>${escape(entry.node.label)}</b><span>${pct(
-        valueOf(entry.node),
-      )} · ${ratio.toFixed(1)}× global average per person</span>`;
+        ringShare,
+      )} of ${expanded?.label ?? "world"} · ${ratio.toFixed(
+        1,
+      )}× global average per person</span>`;
       tip.hidden = false;
+      tip.style.transform = `translate(${Math.min(
+        event.clientX + 18,
+        innerWidth - 205,
+      )}px, ${Math.min(event.clientY + 18, innerHeight - 82)}px)`;
     };
 
     svg.addEventListener("click", (event) => {
@@ -832,7 +846,7 @@ const screenReaderRows = data.items
       svg.querySelectorAll(`.arc[data-id="${CSS.escape(id ?? "")}"]`).forEach((el) =>
         el.classList.add("is-hover"),
       );
-      showTip(path);
+      showTip(event, path);
     });
 
     svg.addEventListener("pointerleave", hideTip);

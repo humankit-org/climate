@@ -523,7 +523,11 @@ const { world: secWorld, byCountry: secByCountry } = await parseSectors();
     const total = sums.reduce((s, [, v]) => s + v, 0);
     const years = [...new Set(rows.map((r) => r.year))].sort();
     return total > 0
-      ? { sectorMix: sums.filter(([, v]) => v > 0).map(([label, v]) => ({ label, share: v / total })), sectorYear: years.at(-1) }
+      ? {
+          sectorMix: sums.filter(([, v]) => v > 0).map(([label, v]) => ({ label, share: v / total })),
+          sectorYear: years.at(-1),
+          totalMtCO2e: Math.round(total / Mt),
+        }
       : null;
   };
   for (const [iso, name] of isoToName) {

@@ -68,7 +68,8 @@
           "share": 0.0009511731436643356
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 32
     },
     "Albania": {
       "fuelMix": [
@@ -139,7 +140,8 @@
           "share": 0.03163842522902265
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 9
     },
     "Algeria": {
       "fuelMix": [
@@ -214,7 +216,8 @@
           "share": 0.007365216537366198
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 305
     },
     "Andorra": {
       "fuelMix": [
@@ -226,7 +229,8 @@
           "label": "Gas",
           "share": 0.01674641148325359
         }
-      ]
+      ],
+      "totalMtCO2e": 0
     },
     "Angola": {
       "fuelMix": [
@@ -297,7 +301,8 @@
           "share": 0.012524016313413622
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 141
     },
     "Anguilla": {
       "fuelMix": [
@@ -348,7 +353,8 @@
           "share": 0.07341269841269842
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 5
     },
     "Argentina": {
       "fuelMix": [
@@ -423,7 +429,8 @@
           "share": 0.013842947371298153
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 441
     },
     "Armenia": {
       "fuelMix": [
@@ -490,7 +497,8 @@
           "share": 0.03266787955243916
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 11
     },
     "Aruba": {
       "fuelMix": [
@@ -573,7 +581,8 @@
           "share": 0.017888629342174667
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 664
     },
     "Austria": {
       "fuelMix": [
@@ -644,7 +653,8 @@
           "share": 0.04058869093725794
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 65
     },
     "Azerbaijan": {
       "fuelMix": [
@@ -715,7 +725,8 @@
           "share": 0.02389705882352941
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 54
     },
     "Bahamas": {
       "fuelMix": [
@@ -770,7 +781,8 @@
           "share": 0.2665094339622642
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Bahrain": {
       "fuelMix": [
@@ -829,7 +841,8 @@
           "share": 0.030993336432666975
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 65
     },
     "Bangladesh": {
       "fuelMix": [
@@ -904,7 +917,8 @@
           "share": 0.007911630514873988
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 262
     },
     "Barbados": {
       "fuelMix": [
@@ -959,7 +973,8 @@
           "share": 0.08944954128440367
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Belarus": {
       "fuelMix": [
@@ -987,7 +1002,8 @@
           "label": "Other industry",
           "share": 0.018242661822353953
         }
-      ]
+      ],
+      "totalMtCO2e": -14
     },
     "Belgium": {
       "fuelMix": [
@@ -1066,7 +1082,8 @@
           "share": 0.22364660733240793
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 122
     },
     "Belize": {
       "fuelMix": [
@@ -1121,7 +1138,8 @@
           "share": 0.012903227887617401
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 6
     },
     "Benin": {
       "fuelMix": [
@@ -1192,7 +1210,8 @@
           "share": 0.0042608654297235475
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 31
     },
     "Bermuda": {
       "fuelMix": [
@@ -1255,7 +1274,8 @@
           "share": 0.0016313213703099511
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 6
     },
     "Bolivia": {
       "fuelMix": [
@@ -1330,7 +1350,8 @@
           "share": 0.0014569825890580607
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 137
     },
     "Bonaire Sint Eustatius and Saba": {
       "fuelMix": [
@@ -1401,7 +1422,8 @@
           "share": 0.0044130628602410795
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 23
     },
     "Botswana": {
       "fuelMix": [
@@ -1460,7 +1482,8 @@
           "share": 0.0016891891891891893
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 24
     },
     "Brazil": {
       "fuelMix": [
@@ -1539,7 +1562,8 @@
           "share": 0.007342260555656002
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 2141
     },
     "British Virgin Islands": {
       "fuelMix": [
@@ -1614,7 +1638,8 @@
           "share": 0.016778524897527257
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 12
     },
     "Bulgaria": {
       "fuelMix": [
@@ -1685,7 +1710,8 @@
           "share": 0.03205575136277013
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 29
     },
     "Burkina Faso": {
       "fuelMix": [
@@ -1744,7 +1770,8 @@
           "share": 0.0023744110456405862
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 55
     },
     "Burundi": {
       "fuelMix": [
@@ -1803,7 +1830,8 @@
           "share": 0.0024630541871921183
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 8
     },
     "Cambodia": {
       "fuelMix": [
@@ -1866,7 +1894,8 @@
           "share": 0.0016588988202772637
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 127
     },
     "Cameroon": {
       "fuelMix": [
@@ -1937,7 +1966,8 @@
           "share": 0.0004882812547683717
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 102
     },
     "Canada": {
       "fuelMix": [
@@ -2016,7 +2046,8 @@
           "share": 0.015941312530876883
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 890
     },
     "Cape Verde": {
       "fuelMix": [
@@ -2059,7 +2090,8 @@
           "share": 0.2525255076015228
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     },
     "Central African Republic": {
       "fuelMix": [
@@ -2102,7 +2134,8 @@
           "share": 0.0001736714136853074
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 58
     },
     "Chad": {
       "fuelMix": [
@@ -2165,7 +2198,8 @@
           "share": 0.0006366892160764027
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 126
     },
     "Chile": {
       "fuelMix": [
@@ -2240,7 +2274,8 @@
           "share": 0.021156961784046507
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 105
     },
     "China": {
       "fuelMix": [
@@ -2311,7 +2346,8 @@
           "share": 0.004780847575560489
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 13215
     },
     "Colombia": {
       "fuelMix": [
@@ -2386,7 +2422,8 @@
           "share": 0.010531628532974428
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 297
     },
     "Comoros": {
       "fuelMix": [
@@ -2433,7 +2470,8 @@
           "share": 0.03125
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     },
     "Congo": {
       "fuelMix": [
@@ -2496,7 +2534,8 @@
           "share": 0.006006006366727109
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 17
     },
     "Cook Islands": {
       "fuelMix": [
@@ -2523,7 +2562,8 @@
           "share": 0.16666666666666666
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Costa Rica": {
       "fuelMix": [
@@ -2578,7 +2618,8 @@
           "share": 0.04614518851997749
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 18
     },
     "Cote d'Ivoire": {
       "fuelMix": [
@@ -2645,7 +2686,8 @@
           "share": 0.010572582561178427
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 84
     },
     "Croatia": {
       "fuelMix": [
@@ -2716,7 +2758,8 @@
           "share": 0.03175355450236967
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 21
     },
     "Cuba": {
       "fuelMix": [
@@ -2787,7 +2830,8 @@
           "share": 0.026659696811291166
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 38
     },
     "Curacao": {
       "fuelMix": [
@@ -2854,7 +2898,8 @@
           "share": 0.17006108247850485
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 10
     },
     "Czechia": {
       "fuelMix": [
@@ -2925,7 +2970,8 @@
           "share": 0.010255379046853006
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 99
     },
     "Democratic Republic of Congo": {
       "fuelMix": [
@@ -2996,7 +3042,8 @@
           "share": 0.0006138264405739278
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 261
     },
     "Denmark": {
       "fuelMix": [
@@ -3071,7 +3118,8 @@
           "share": 0.10026010877275952
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 42
     },
     "Djibouti": {
       "fuelMix": [
@@ -3126,7 +3174,8 @@
           "share": 0.16751277538719564
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 2
     },
     "Dominica": {
       "fuelMix": [
@@ -3169,7 +3218,8 @@
           "share": 0.037037037037037035
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Dominican Republic": {
       "fuelMix": [
@@ -3232,7 +3282,8 @@
           "share": 0.03860840050912177
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 47
     },
     "East Timor": {
       "fuelMix": [
@@ -3283,7 +3334,8 @@
           "share": 0.0027624309392265192
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Ecuador": {
       "fuelMix": [
@@ -3350,7 +3402,8 @@
           "share": 0.04464476378288825
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 93
     },
     "Egypt": {
       "fuelMix": [
@@ -3421,7 +3474,8 @@
           "share": 0.010137929194568204
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 375
     },
     "El Salvador": {
       "fuelMix": [
@@ -3480,7 +3534,8 @@
           "share": 0.038
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 15
     },
     "Equatorial Guinea": {
       "fuelMix": [
@@ -3543,7 +3598,8 @@
           "share": 0.005097706032285472
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 12
     },
     "Eritrea": {
       "fuelMix": [
@@ -3598,7 +3654,8 @@
           "share": 0.014285716141002096
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 8
     },
     "Estonia": {
       "fuelMix": [
@@ -3665,7 +3722,8 @@
           "share": 0.045063291139240506
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 20
     },
     "Eswatini": {
       "fuelMix": [
@@ -3728,7 +3786,8 @@
           "share": 0.002824858757062147
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Ethiopia": {
       "fuelMix": [
@@ -3791,7 +3850,8 @@
           "share": 0.017499142198911816
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 204
     },
     "Faroe Islands": {
       "fuelMix": [
@@ -3842,7 +3902,8 @@
           "share": 0.5526315789473685
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     },
     "Finland": {
       "fuelMix": [
@@ -3921,7 +3982,8 @@
           "share": 0.048491191348334205
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 57
     },
     "France": {
       "fuelMix": [
@@ -3992,7 +4054,8 @@
           "share": 0.05341036110211037
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 367
     },
     "French Polynesia": {
       "fuelMix": [
@@ -4071,7 +4134,8 @@
           "share": 0.030202925908447382
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 21
     },
     "Gambia": {
       "fuelMix": [
@@ -4122,7 +4186,8 @@
           "share": 0.016317016317016316
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Georgia": {
       "fuelMix": [
@@ -4185,7 +4250,8 @@
           "share": 0.026871402870851113
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 16
     },
     "Germany": {
       "fuelMix": [
@@ -4260,7 +4326,8 @@
           "share": 0.04624557527743232
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 701
     },
     "Ghana": {
       "fuelMix": [
@@ -4284,7 +4351,8 @@
           "label": "Land-use change",
           "share": 0.3916541266350272
         }
-      ]
+      ],
+      "totalMtCO2e": -11
     },
     "Greece": {
       "fuelMix": [
@@ -4359,7 +4427,8 @@
           "share": 0.12086468410366655
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 84
     },
     "Greenland": {
       "fuelMix": [
@@ -4414,7 +4483,8 @@
           "share": 0.06382978723404255
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Guatemala": {
       "fuelMix": [
@@ -4477,7 +4547,8 @@
           "share": 0.03553897506381307
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 51
     },
     "Guinea": {
       "fuelMix": [
@@ -4524,7 +4595,8 @@
           "share": 0.0027744748315497426
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 50
     },
     "Guinea-Bissau": {
       "fuelMix": [
@@ -4567,7 +4639,8 @@
           "share": 0.028011204481792718
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Guyana": {
       "fuelMix": [
@@ -4638,7 +4711,8 @@
           "share": 0.0056323604710701485
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 20
     },
     "Honduras": {
       "fuelMix": [
@@ -4654,7 +4728,8 @@
           "label": "Land-use change",
           "share": 0.5070368523986655
         }
-      ]
+      ],
+      "totalMtCO2e": -4
     },
     "Hong Kong": {
       "fuelMix": [
@@ -4749,7 +4824,8 @@
           "share": 0.016120365394948953
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 56
     },
     "Iceland": {
       "fuelMix": [
@@ -4820,7 +4896,8 @@
           "share": 0.27645788336933047
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 5
     },
     "India": {
       "fuelMix": [
@@ -4891,7 +4968,8 @@
           "share": 0.004653832081117521
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 3990
     },
     "Indonesia": {
       "fuelMix": [
@@ -4966,7 +5044,8 @@
           "share": 0.003925846630072279
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1577
     },
     "Iran": {
       "fuelMix": [
@@ -5037,7 +5116,8 @@
           "share": 0.006445794423107019
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1053
     },
     "Iraq": {
       "fuelMix": [
@@ -5104,7 +5184,8 @@
           "share": 0.0036881710835489725
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 336
     },
     "Ireland": {
       "fuelMix": [
@@ -5175,7 +5256,8 @@
           "share": 0.05217993079584775
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 72
     },
     "Israel": {
       "fuelMix": [
@@ -5242,7 +5324,8 @@
           "share": 0.04986553003438973
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 89
     },
     "Italy": {
       "fuelMix": [
@@ -5317,7 +5400,8 @@
           "share": 0.04124014856418154
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 442
     },
     "Jamaica": {
       "fuelMix": [
@@ -5380,7 +5464,8 @@
           "share": 0.14884868421052633
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 12
     },
     "Japan": {
       "fuelMix": [
@@ -5455,7 +5540,8 @@
           "share": 0.03378176382660687
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1070
     },
     "Jordan": {
       "fuelMix": [
@@ -5526,7 +5612,8 @@
           "share": 0.030656538252848618
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 37
     },
     "Kazakhstan": {
       "fuelMix": [
@@ -5601,7 +5688,8 @@
           "share": 0.004679773958088062
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 340
     },
     "Kenya": {
       "fuelMix": [
@@ -5664,7 +5752,8 @@
           "share": 0.029780982905982904
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 75
     },
     "Kiribati": {
       "fuelMix": [
@@ -5699,7 +5788,8 @@
           "share": 0.1111111111111111
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Kuwait": {
       "fuelMix": [
@@ -5766,7 +5856,8 @@
           "share": 0.0445833040791968
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 142
     },
     "Kyrgyzstan": {
       "fuelMix": [
@@ -5829,7 +5920,8 @@
           "share": 0.0010368066355624676
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 19
     },
     "Laos": {
       "fuelMix": [
@@ -5892,7 +5984,8 @@
           "share": 0.0016731734523145567
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 54
     },
     "Latvia": {
       "fuelMix": [
@@ -5967,7 +6060,8 @@
           "share": 0.029262747848213158
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 18
     },
     "Lebanon": {
       "fuelMix": [
@@ -6030,7 +6124,8 @@
           "share": 0.03222398309561542
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 19
     },
     "Lesotho": {
       "fuelMix": [
@@ -6073,7 +6168,8 @@
           "share": 0.12990196078431374
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Liberia": {
       "fuelMix": [
@@ -6132,7 +6228,8 @@
           "share": 0.0012200081333875558
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 25
     },
     "Libya": {
       "fuelMix": [
@@ -6195,7 +6292,8 @@
           "share": 0.01098302623218662
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 110
     },
     "Liechtenstein": {
       "fuelMix": [
@@ -6207,7 +6305,8 @@
           "label": "Gas",
           "share": 0.3474576271186441
         }
-      ]
+      ],
+      "totalMtCO2e": 0
     },
     "Lithuania": {
       "fuelMix": [
@@ -6282,7 +6381,8 @@
           "share": 0.02816342721142404
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 25
     },
     "Luxembourg": {
       "fuelMix": [
@@ -6353,7 +6453,8 @@
           "share": 0.18789144050104384
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 10
     },
     "Macao": {
       "fuelMix": [
@@ -6432,7 +6533,8 @@
           "share": 0.0014374060468245477
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 90
     },
     "Malawi": {
       "fuelMix": [
@@ -6499,7 +6601,8 @@
           "share": 0.0013786765339465319
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 22
     },
     "Malaysia": {
       "fuelMix": [
@@ -6574,7 +6677,8 @@
           "share": 0.020147635833533618
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 410
     },
     "Maldives": {
       "fuelMix": [
@@ -6613,7 +6717,8 @@
           "share": 0.10094637223974763
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 3
     },
     "Mali": {
       "fuelMix": [
@@ -6672,7 +6777,8 @@
           "share": 0.0029181589457243527
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 75
     },
     "Malta": {
       "fuelMix": [
@@ -6727,7 +6833,8 @@
           "share": 0.7590597453476984
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 10
     },
     "Marshall Islands": {
       "fuelMix": [
@@ -6750,7 +6857,8 @@
           "share": 0.0625
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Mauritania": {
       "fuelMix": [
@@ -6805,7 +6913,8 @@
           "share": 0.003942181599354901
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 15
     },
     "Mauritius": {
       "fuelMix": [
@@ -6856,7 +6965,8 @@
           "share": 0.23940677966101695
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 9
     },
     "Mexico": {
       "fuelMix": [
@@ -6927,7 +7037,8 @@
           "share": 0.012268943897956977
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 740
     },
     "Micronesia (country)": {
       "fuelMix": [
@@ -6962,7 +7073,8 @@
           "share": 0.12
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Moldova": {
       "fuelMix": [
@@ -7029,7 +7141,8 @@
           "share": 0.011636927851047323
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 13
     },
     "Mongolia": {
       "fuelMix": [
@@ -7096,7 +7209,8 @@
           "share": 0.00370016714848612
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 84
     },
     "Montserrat": {
       "fuelMix": [
@@ -7171,7 +7285,8 @@
           "share": 0.027413587604290822
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 109
     },
     "Mozambique": {
       "fuelMix": [
@@ -7246,7 +7361,8 @@
           "share": 0.0016377649325626203
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 104
     },
     "Myanmar": {
       "fuelMix": [
@@ -7321,7 +7437,8 @@
           "share": 0.0005739929033604675
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 192
     },
     "Namibia": {
       "fuelMix": [
@@ -7384,7 +7501,8 @@
           "share": 0.022271716575480074
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 13
     },
     "Nauru": {
       "fuelMix": [
@@ -7411,7 +7529,8 @@
           "share": 0.25
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Nepal": {
       "fuelMix": [
@@ -7470,7 +7589,8 @@
           "share": 0.00875374337710205
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 43
     },
     "Netherlands": {
       "fuelMix": [
@@ -7545,7 +7665,8 @@
           "share": 0.22689878456557508
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 188
     },
     "New Caledonia": {
       "fuelMix": [
@@ -7636,7 +7757,8 @@
           "share": 0.04777460187831768
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 73
     },
     "Nicaragua": {
       "fuelMix": [
@@ -7695,7 +7817,8 @@
           "share": 0.00265352539802881
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 26
     },
     "Niger": {
       "fuelMix": [
@@ -7766,7 +7889,8 @@
           "share": 0.001968503937007874
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 46
     },
     "Nigeria": {
       "fuelMix": [
@@ -7841,7 +7965,8 @@
           "share": 0.007352728325372702
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 345
     },
     "Niue": {
       "fuelMix": [
@@ -7849,7 +7974,8 @@
           "label": "Oil",
           "share": 1
         }
-      ]
+      ],
+      "totalMtCO2e": 0
     },
     "North Korea": {
       "fuelMix": [
@@ -7908,7 +8034,8 @@
           "share": 0.06419098143236074
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 75
     },
     "North Macedonia": {
       "fuelMix": [
@@ -7967,7 +8094,8 @@
           "share": 0.0034453060676404882
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 12
     },
     "Norway": {
       "fuelMix": [
@@ -8046,7 +8174,8 @@
           "share": 0.04498938018922572
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 52
     },
     "Oman": {
       "fuelMix": [
@@ -8117,7 +8246,8 @@
           "share": 0.07163445235673109
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 118
     },
     "Pakistan": {
       "fuelMix": [
@@ -8184,7 +8314,8 @@
           "share": 0.004228741285961995
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 565
     },
     "Palau": {
       "fuelMix": [
@@ -8215,7 +8346,8 @@
           "share": 0.09523809523809523
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Palestine": {
       "fuelMix": [
@@ -8298,7 +8430,8 @@
           "share": 0.3405320079149857
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 38
     },
     "Papua New Guinea": {
       "fuelMix": [
@@ -8365,7 +8498,8 @@
           "share": 0.005326876513317191
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 41
     },
     "Paraguay": {
       "fuelMix": [
@@ -8424,7 +8558,8 @@
           "share": 0.005680243834857301
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 72
     },
     "Peru": {
       "fuelMix": [
@@ -8499,7 +8634,8 @@
           "share": 0.009174686059267191
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 245
     },
     "Philippines": {
       "fuelMix": [
@@ -8570,7 +8706,8 @@
           "share": 0.020771027080175346
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 244
     },
     "Poland": {
       "fuelMix": [
@@ -8645,7 +8782,8 @@
           "share": 0.012246715653529281
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 359
     },
     "Portugal": {
       "fuelMix": [
@@ -8720,7 +8858,8 @@
           "share": 0.11569537562317346
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 58
     },
     "Qatar": {
       "fuelMix": [
@@ -8787,7 +8926,8 @@
           "share": 0.05567586447782047
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 143
     },
     "Romania": {
       "fuelMix": [
@@ -8858,7 +8998,8 @@
           "share": 0.0039465029598772195
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 91
     },
     "Russia": {
       "fuelMix": [
@@ -8933,7 +9074,8 @@
           "share": 0.02047596518571604
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1345
     },
     "Rwanda": {
       "fuelMix": [
@@ -8957,7 +9099,8 @@
           "label": "Land-use change",
           "share": 0.5293845441925036
         }
-      ]
+      ],
+      "totalMtCO2e": -2
     },
     "Saint Helena": {
       "fuelMix": [
@@ -9008,7 +9151,8 @@
           "share": 0.0625
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Saint Lucia": {
       "fuelMix": [
@@ -9055,7 +9199,8 @@
           "share": 0.2222227160504801
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Saint Pierre and Miquelon": {
       "fuelMix": [
@@ -9098,7 +9243,8 @@
           "share": 0.3448275862068966
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Samoa": {
       "fuelMix": [
@@ -9141,7 +9287,8 @@
           "share": 0.019230769230769232
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     },
     "Sao Tome and Principe": {
       "fuelMix": [
@@ -9188,7 +9335,8 @@
           "share": 0.05
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Saudi Arabia": {
       "fuelMix": [
@@ -9255,7 +9403,8 @@
           "share": 0.027830795311169398
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 802
     },
     "Senegal": {
       "fuelMix": [
@@ -9326,7 +9475,8 @@
           "share": 0.035683453237410075
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 35
     },
     "Serbia": {
       "fuelMix": [
@@ -9389,7 +9539,8 @@
           "share": 0.014262333744735416
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 43
     },
     "Seychelles": {
       "fuelMix": [
@@ -9436,7 +9587,8 @@
           "share": 0.2635135135135135
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     },
     "Sierra Leone": {
       "fuelMix": [
@@ -9491,7 +9643,8 @@
           "share": 0.0009149130832570906
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 11
     },
     "Singapore": {
       "fuelMix": [
@@ -9554,7 +9707,8 @@
           "share": 0.7415984185258402
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 248
     },
     "Sint Maarten (Dutch part)": {
       "fuelMix": [
@@ -9637,7 +9791,8 @@
           "share": 0.0027531355154481493
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 33
     },
     "Slovenia": {
       "fuelMix": [
@@ -9712,7 +9867,8 @@
           "share": 0.004210526315789474
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 14
     },
     "Solomon Islands": {
       "fuelMix": [
@@ -9763,7 +9919,8 @@
           "share": 0.02197802197802198
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     },
     "Somalia": {
       "fuelMix": [
@@ -9814,7 +9971,8 @@
           "share": 0.011059371362048894
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 34
     },
     "South Africa": {
       "fuelMix": [
@@ -9885,7 +10043,8 @@
           "share": 0.02683335874371093
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 394
     },
     "South Korea": {
       "fuelMix": [
@@ -9956,7 +10115,8 @@
           "share": 0.07399180753476028
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 693
     },
     "South Sudan": {
       "fuelMix": [
@@ -10015,7 +10175,8 @@
           "share": 0.003506721266901246
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 68
     },
     "Spain": {
       "fuelMix": [
@@ -10090,7 +10251,8 @@
           "share": 0.1263188368502316
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 311
     },
     "Sri Lanka": {
       "fuelMix": [
@@ -10157,7 +10319,8 @@
           "share": 0.06966580976863754
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 39
     },
     "Sudan": {
       "fuelMix": [
@@ -10220,7 +10383,8 @@
           "share": 0.002459288800265869
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 150
     },
     "Suriname": {
       "fuelMix": [
@@ -10287,7 +10451,8 @@
           "share": 0.009168704156479218
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 16
     },
     "Sweden": {
       "fuelMix": [
@@ -10366,7 +10531,8 @@
           "share": 0.12346487637137711
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 61
     },
     "Switzerland": {
       "fuelMix": [
@@ -10441,7 +10607,8 @@
           "share": 0.10382059800664452
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 48
     },
     "Syria": {
       "fuelMix": [
@@ -10508,7 +10675,8 @@
           "share": 0.013965406790518898
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 78
     },
     "Taiwan": {
       "fuelMix": [
@@ -10599,7 +10767,8 @@
           "share": 0.006362672322375398
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 19
     },
     "Tanzania": {
       "fuelMix": [
@@ -10670,7 +10839,8 @@
           "share": 0.0030843222493822063
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 191
     },
     "Thailand": {
       "fuelMix": [
@@ -10745,7 +10915,8 @@
           "share": 0.030051110279411937
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 472
     },
     "Togo": {
       "fuelMix": [
@@ -10804,7 +10975,8 @@
           "share": 0.0391304347826087
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 9
     },
     "Tonga": {
       "fuelMix": [
@@ -10839,7 +11011,8 @@
           "share": 0.19230769230769232
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Trinidad and Tobago": {
       "fuelMix": [
@@ -10902,7 +11075,8 @@
           "share": 0.024790083966413436
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 25
     },
     "Tunisia": {
       "fuelMix": [
@@ -10969,7 +11143,8 @@
           "share": 0.01781228591002512
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 44
     },
     "Turkey": {
       "fuelMix": [
@@ -11040,7 +11215,8 @@
           "share": 0.028878769138509397
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 534
     },
     "Turkmenistan": {
       "fuelMix": [
@@ -11103,7 +11279,8 @@
           "share": 0.0018435496788182415
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 239
     },
     "Turks and Caicos Islands": {
       "fuelMix": [
@@ -11130,7 +11307,8 @@
           "share": 0.5
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 0
     },
     "Uganda": {
       "fuelMix": [
@@ -11193,7 +11371,8 @@
           "share": 0.0064955151020030175
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 65
     },
     "Ukraine": {
       "fuelMix": [
@@ -11272,7 +11451,8 @@
           "share": 0.0011144544745347153
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 179
     },
     "United Arab Emirates": {
       "fuelMix": [
@@ -11339,7 +11519,8 @@
           "share": 0.2548223947306516
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 340
     },
     "United Kingdom": {
       "fuelMix": [
@@ -11414,7 +11595,8 @@
           "share": 0.08546701941616967
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 446
     },
     "United States": {
       "fuelMix": [
@@ -11489,7 +11671,8 @@
           "share": 0.02263301217659796
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 5560
     },
     "Uruguay": {
       "fuelMix": [
@@ -11556,7 +11739,8 @@
           "share": 0.016352550342365588
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 36
     },
     "Uzbekistan": {
       "fuelMix": [
@@ -11623,7 +11807,8 @@
           "share": 0.00323401548086099
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 189
     },
     "Venezuela": {
       "fuelMix": [
@@ -11694,7 +11879,8 @@
           "share": 0.006602735418959283
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 254
     },
     "Vietnam": {
       "fuelMix": [
@@ -11765,7 +11951,8 @@
           "share": 0.011188176038312278
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 484
     },
     "Wallis and Futuna": {
       "fuelMix": [
@@ -11844,7 +12031,8 @@
           "share": 0.008422887017136218
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 34
     },
     "Zambia": {
       "fuelMix": [
@@ -11911,7 +12099,8 @@
           "share": 0.0016040329972502293
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 87
     },
     "Zimbabwe": {
       "fuelMix": [
@@ -11974,7 +12163,8 @@
           "share": 0.0035566093657379964
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 51
     },
     "European Union": {
       "fuelMix": [
@@ -12165,7 +12355,8 @@
           "share": 0.0010683760683760685
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 9
     },
     "Montenegro": {
       "sectorMix": [
@@ -12214,7 +12405,8 @@
           "share": 0.02185792349726776
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 4
     },
     "Vanuatu": {
       "sectorMix": [
@@ -12251,11 +12443,14 @@
           "share": 0.03968253968253968
         }
       ],
-      "sectorYear": 2023
+      "sectorYear": 2023,
+      "totalMtCO2e": 1
     }
   },
   "notes": [
-    "Sector year can vary by country (Climate Watch updates unevenly); sectorYear is included per entry."
+    "Sector year can vary by country (Climate Watch updates unevenly); sectorYear is included per entry.",
+    "totalMtCO2e is the country total GHG for the same sector inventory/year, used to compute each country’s contribution to a global sector.",
+    "totalMtCO2e was added 2026-12-05 from the same OWID sector file; sector/fuel shares retain their 2026-07-27 fetch date."
   ],
   "sources": [
     {

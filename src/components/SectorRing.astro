@@ -9,6 +9,13 @@ interface Detail {
   why: string;
   source: string;
 }
+interface Contributor {
+  label: string;
+  share: number;
+  valueMt: number;
+  ratio: number;
+  color: string;
+}
 interface Item {
   id: string;
   label: string;
@@ -17,6 +24,7 @@ interface Item {
   valueMt: number;
   color: string;
   detail: Detail;
+  contributors: { topShare: Contributor[]; topRatio: Contributor[] };
 }
 interface Props {
   items: Item[];
@@ -138,6 +146,13 @@ const labels = arcs
     why: string;
     source: string;
   };
+  type Contributor = {
+    label: string;
+    share: number;
+    valueMt: number;
+    ratio: number;
+    color: string;
+  };
   type Item = {
     id: string;
     label: string;
@@ -146,6 +161,7 @@ const labels = arcs
     valueMt: number;
     color: string;
     detail: Detail;
+    contributors: { topShare: Contributor[]; topRatio: Contributor[] };
   };
 
   const CX = 380;
@@ -153,6 +169,8 @@ const labels = arcs
   const OUTER_R = 316;
   const OUTER_INNER = 240;
   const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
+  const START = -Math.PI / 2;
+  const TAU = Math.PI * 2;
   const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
   const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
   const escape = (value: string) =>
@@ -168,6 +186,8 @@ const labels = arcs
     const panel = root.querySelector<HTMLElement>("[data-sector-panel]");
     if (!svg || !panel) return;
     let selected: Item | null = null;
+    let rotation = START;
+    let rotationRaf = 0;
 
     const renderRing = () => {
       const arcs = buildArcs(
@@ -181,6 +201,8 @@ const labels = arcs
         CY,
         OUTER_R,
         OUTER_INNER,
+        0.006,
+        rotation,
       );
       const labels = arcs
         .map((arc) => {
@@ -207,6 +229,30 @@ const labels = arcs
           .join("")}</g>
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
+    };
+
+    const contributorRows = (rows: Contributor[], mode: "share" | "ratio") => {
+      if (!rows.length) return `<p class="panel-hint">No country breakdown available for this sector.</p>`;
+      const max = Math.max(
+        ...rows.map((row) => (mode === "share" ? row.share : row.ratio)),
+        0.0001,
+      );
+      return `<div class="sector-country-list">${rows
+        .map((row) => {
+          const value = mode === "share" ? row.share : row.ratio;
+          return `<div class="sc-row" title="${escape(row.label)}: ${pct(
+            row.share,
+          )} of sector · ${row.ratio.toFixed(1)}× population share">
+            <span class="sc-name"><i style="background:${row.color}"></i>${escape(row.label)}</span>
+            <span class="sc-track"><span style="width:${(value / max) * 100}%;background:${row.color}"></span></span>
+            <span class="sc-value">${
+              mode === "share"
+                ? pct(row.share)
+                : `${row.ratio.toFixed(1)}× <em>${pct(row.share)}</em>`
+            }</span>
+          </div>`;
+        })
+        .join("")}</div>`;
     };
 
     const defaultHTML = () => `
@@ -242,6 +288,10 @@ const labels = arcs
         <h4>In daily life</h4><p>${escape(item.detail.daily)}</p>
         <h4>Why it matters</h4><p>${escape(item.detail.why)}</p>
       </div>
+      <h4 class="sector-list-head">Largest contributors to this sector</h4>
+      ${contributorRows(item.contributors.topShare, "share")}
+      <h4 class="sector-list-head">Highest share relative to population</h4>
+      ${contributorRows(item.contributors.topRatio, "ratio")}
       <p class="sector-gap"><b>Top companies:</b> not in this sector dataset. Carbon Majors tracks fossil fuel and cement producers, not the whole economy; a company lens needs a separate dataset and mapping.</p>
       <p class="sector-source">${escape(item.detail.source)}</p>
     `;
@@ -251,10 +301,46 @@ const labels = arcs
       panel.scrollTop = 0;
     };
 
+    const targetRotation = () => {
+      if (!selected) return START;
+      let cursor = 0;
+      for (const item of data.items) {
+        if (item.id === selected.id) {
+          return -(cursor + item.share / 2) * TAU;
+        }
+        cursor += item.share;
+      }
+      return START;
+    };
+
+    const animateTo = (target: number) => {
+      cancelAnimationFrame(rotationRaf);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rotation = target;
+        renderRing();
+        return;
+      }
+      const from = rotation;
+      if (Math.abs(from - target) < 0.0001) {
+        renderRing();
+        return;
+      }
+      const t0 = performance.now();
+      const step = (time: number) => {
+        const k = Math.min(1, (time - t0) / 420);
+        const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+        rotation = from + (target - from) * e;
+        renderRing();
+        if (k < 1) rotationRaf = requestAnimationFrame(step);
+      };
+      rotationRaf = requestAnimationFrame(step);
+    };
+
     const render = () => {
       root.classList.toggle("is-detail", selected != null);
       renderRing();
       renderPanel();
+      animateTo(targetRotation());
     };
 
     const select = (id: string) => {

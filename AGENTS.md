@@ -21,26 +21,32 @@ The Countries slide uses a thicker nested ring (outer emissions, inner
 population) with a Produced ↔ Consumed toggle. Country names are drawn inside
 the outer band where the arc has room; the center only explains the inner
 ring. Rows carry a ratio bar (emissions share ÷ population share). Selecting a
-country rotates both rings so its arcs face right, shifts/zooms the ring 1.24×,
-enlarges the panel to up to 600 px, and opens a detail panel with horizontal
-sector/fuel bars. The hover tooltip lives at the top-right of the chart stage
-and disappears as soon as the pointer leaves an arc. Leaving the Country slide
-dispatches `country:reset`, so the ring returns to the world view. EU and Rest
-of world split in place; the EU panel lists all 27 member states with search,
-and the all-countries overlay (213 countries) has search/sort and rows that
-select a country. A selected country that is not on the visible ring gets a
-small badge above the chart.
+country rotates both rings so its arcs face right, applies a size-dependent
+zoom (US ~1.31×, EU member ~1.8×, small member up to 1.9×), enlarges the panel
+to up to 600 px, and opens a detail panel with horizontal sector/fuel bars. The
+hover tooltip follows the pointer bottom-right and disappears as soon as the
+pointer leaves an arc. Leaving the Country slide dispatches `country:reset`, so
+the ring returns to the world view.
 
-The Sectors slide is interactive: click a sector (or a row) to show what it
-includes/excludes, why it matters, what part of daily life it touches, and a
-source. The data-gap note explains why company-level rankings are not shipped.
-Sector copy lives in `data/sector-context.json` (curated, qualitative).
+EU and Rest of world open a **focused member ring**: the group's members fill
+the ring, the panel keeps the group's world share, and the EU shows all 27
+member arcs plus the searchable member list. Clicking a member selects it;
+back returns to the group, then the world. The all-countries overlay (213
+countries) has search/sort and rows that select a country.
 
-The Climate slide combines a compact temperature chart, CO2-by-source bars,
-greenhouse-gas bars (only gases) and the cumulative ring. There is no permanent
+The Sectors slide is interactive: click a sector (or a row) to rotate it to the
+right and zoom it, then show what it includes/excludes, why it matters, what
+part of daily life it touches, and a source. It also shows two country bar
+lists: largest contributors to that sector, and highest sector share relative
+to population. The data-gap note explains why company-level rankings are not
+shipped. Sector copy lives in `data/sector-context.json` (curated, qualitative).
+
+The Climate slide combines a taller temperature chart, shorter CO2-by-source
+and greenhouse-gas bar panels, and the cumulative ring. There is no permanent
 info panel; clicking a panel expands it with its info/source on the right.
 The cumulative expanded view is a nested interactive ring (outer cumulative
-share, inner population share) with a country list/detail panel.
+share, inner population share) with hover, selected-country rotation, click-to-
+toggle, and an EU group with all 27 subdivisions.
 
 The Stats slide focuses on "what should I care about?", has clickable cards with
 longer sourced context, and a global per-capita comparison. Clicking a card
@@ -73,10 +79,13 @@ Gotchas learned (don't reintroduce):
   visible split gets the badge above the ring.
 - The country panel is a flex column: `.panel-top` must flex so the source
   note sits at the bottom and the panel content scrolls.
-- The detail panel grows to 600 px and the ring shifts/zooms (1.24×) with
-  `.is-country`; `.is-detail` also widens group panels. The hover tooltip is
-  outside `.ring-wrap` at the top-right of `.ring-stage`; it must hide as soon
-  as the pointer leaves an arc.
+- The detail panel grows to 600 px and the ring uses a size-dependent
+  `--ring-zoom` (`zoomForShare`) with `.is-country`; group focus is 1.2× and
+  all 27 EU members fill the ring. The hover tooltip is fixed, follows the
+  pointer bottom-right, and hides as soon as the pointer leaves an arc.
+- The group-focus axis label is hidden; the panel carries the group's world
+  share. Do not reintroduce the tiny in-place group split — it made EU
+  members unclickable.
 - Leaving the Country slide dispatches `country:reset`; do not let the rotated
   /zoomed state leak into another slide.
 - Sector detail copy lives in `data/sector-context.json`; company data is not
