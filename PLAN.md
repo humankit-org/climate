@@ -23,7 +23,11 @@ full specification live in SPEC-v2.md.
   - EU and Rest of world split **in place**, with breadcrumb, group totals,
     member lists, and no "100% of the world" illusion.
   - Country detail panel: share, absolute, population share, ratio,
-    per-capita, cumulative share, sector mix, fuel mix.
+    per-capita, cumulative share, produced-vs-consumed bars, sector mix,
+    fuel mix.
+  - **All-countries table** (213 rows): searchable, sortable, with share,
+    absolute, population share, per-person, ratio and cumulative where
+    available. The EU is un-bundled; Rest of world is not shown as a country.
   - Selection dims context; Escape/back returns one level.
 - **New minimap** — slim rail, active pill, labels only on hover.
 - **Warming slide** — temperature line instead of 176 bars; horizontal
@@ -42,11 +46,10 @@ full specification live in SPEC-v2.md.
 - **Actions / Perspective** (phase 2): sourced personal-action comparisons and
   system-vs-individual levers. Do not ship unsourced numbers. Reserve the nav
   item until the data is ready.
-- **Countries table** with all 178 countries, search/sort/CSV. Current ring
-  reaches top 10 + EU + Rest top 11 + bundles; the full table is the next step.
 - **Sector/fuel drill-downs** only with verified sources (transport
   sub-sectors, agriculture, etc.).
 - **Company-level accountability** (Carbon Majors) as a separate optional lens.
+- **CSV download** for the all-countries table.
 - **Historical trend** for selected countries (absolute / per-capita / share).
 - **Trade lens** (net carbon imports) and fair-share dumbbell.
 - **Light theme** (tokens already centralised).

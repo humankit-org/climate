@@ -23,7 +23,10 @@ with a Produced ↔ Consumed toggle. EU and Rest of world split **in place**
 inside their existing arc, with a breadcrumb and member list; the center keeps
 the group's real share of the world. Selecting a country dims the rest, opens a
 detail panel (share, absolute, population share, ratio, per-capita, cumulative,
-sector mix, fuel mix), and never scales the SVG. Escape/back returns one level.
+produced-vs-consumed, sector mix, fuel mix), and never scales the SVG.
+Escape/back returns one level. A searchable/sortable all-countries overlay
+un-bundles the EU and lists 213 countries; "Rest of world" is not a country and
+is excluded from that table.
 The Warming slide uses a temperature line and a horizontal waterfall that
 includes cooling and a net marker; driver rows update a detail note. The ring
 data and geometry primitives are in `src/lib/ring.ts`, `src/lib/country.ts`,

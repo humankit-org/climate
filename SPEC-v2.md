@@ -66,7 +66,7 @@ must not be forced into CO2 where the unit is dishonest (plastic, water, land).
    persistent detail state with a breadcrumb and a back action.
 4. **Every number has a unit, a year, and a source.** Metric differences (CO2 vs
    CO2e, territorial vs consumption) are visible, not buried in `/about`.
-5. **Top N + other, with the full list one click away.** A ring cannot show 178
+5. **Top N + other, with the full list one click away.** A ring cannot show 213
    countries honestly. The ring shows the top 10 + EU + rest; the table shows
    all of them.
 6. **Labels outside the ring.** At most three on-arc labels; the rest are in a
@@ -329,7 +329,8 @@ losing context, drill into groups, and reach every country.
 **Side panel — default (no selection)**
 - Title: "Top 10 emitters".
 - A compact ranked list with a mini bar, share, and ratio.
-- A "View all 178 countries" button that opens the table.
+- A "View all 213 countries" button that opens the table (EU un-bundled;
+  Rest of world excluded because it is a group, not a country).
 - A one-sentence "What the rings mean" with a link to the methodology.
 
 **Side panel — country selected**
@@ -953,7 +954,7 @@ Rough total: 2–3 weeks for one developer, with data work as the main unknown.
 A v2 release is ready when:
 
 - [ ] The overview answers "what is the big picture?" in one screen.
-- [ ] The Countries page can reach all 178 countries via search/table.
+- [ ] The Countries page can reach all 213 countries via search/table.
 - [ ] EU and Rest of world split **in place**; the arc never grows to 100%; the
       center always states the group's share of the world.
 - [ ] Selecting a country never scales the SVG, never clips the ring, and never
