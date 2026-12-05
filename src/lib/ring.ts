@@ -77,9 +77,10 @@ export function buildArcs(
   rOuter: number,
   rInner: number,
   gap = 0.006,
+  startAngle = START,
 ): ArcSegment[] {
   const total = segments.reduce((sum, s) => sum + Math.max(0, s.share), 0) || 1;
-  let cursor = START;
+  let cursor = startAngle;
 
   return segments.map((segment, index) => {
     const share = Math.max(0, segment.share) / total;

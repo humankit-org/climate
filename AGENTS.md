@@ -12,50 +12,58 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 ## Current status
 
 **v2 built: clean-sheet chart layer, same full-screen deck.** Astro 5 static
-site. One graph per screen with a side panel; vertical tabs and horizontal
-graphs via nested scroll-snap; a slim minimap rail (active pill, labels on
-hover) and bottom-right slide arrows. **Four tabs:** Emissions (Countries,
-Sectors, Sources & gases), Warming (line + attribution waterfall), Stats
-(emulated counters), History (cumulative).
+site. Vertical tabs and horizontal graphs via nested scroll-snap; a slim
+minimap rail (active pill, labels on hover) and top-right slide arrows.
+**Three tabs:** Emissions (Countries, Sectors), Climate (one combined science
+slide), Stats (emulated counters with context overlays).
 
-The Countries slide uses a nested ring (outer emissions, inner population)
-with a Produced ↔ Consumed toggle. EU and Rest of world split **in place**
-inside their existing arc, with a breadcrumb and member list; the center keeps
-the group's real share of the world. Selecting a country dims the rest, opens a
-detail panel (share, absolute, population share, ratio, per-capita, cumulative,
-produced-vs-consumed, sector mix, fuel mix), and never scales the SVG.
-Escape/back returns one level. A searchable/sortable all-countries overlay
-un-bundles the EU and lists 213 countries; "Rest of world" is not a country and
-is excluded from that table.
-The Warming slide uses a temperature line and a horizontal waterfall that
-includes cooling and a net marker; driver rows update a detail note. The ring
-data and geometry primitives are in `src/lib/ring.ts`, `src/lib/country.ts`,
-and `src/lib/colors.ts`. The spec/rationale is `SPEC-v2.md`; roadmap is
-`PLAN.md`.
+The Countries slide uses a thicker nested ring (outer emissions, inner
+population) with a Produced ↔ Consumed toggle. Country names are drawn inside
+the outer band where the arc has room; the center only explains the inner
+ring. Rows carry a ratio bar (emissions share ÷ population share). Selecting a
+country rotates both rings so its arcs face right, shifts/zooms the ring
+modestly, enlarges the panel, and opens a detail panel with a sector/fuel
+vertical-bar carousel. EU and Rest of world split in place; the EU panel lists
+all 27 member states with search, and the all-countries overlay (213 countries)
+has search/sort and rows that select a country. A selected country that is not
+on the visible ring gets a small badge above the chart.
+The Climate slide combines a compact temperature chart, CO2-by-source bars,
+greenhouse-gas bars plus warming drivers, and the cumulative ring. There is no
+permanent info panel; clicking a panel expands it with its info/source on the
+right. The Stats slide focuses on "what should I care about?", has clickable
+cards with longer sourced context, and a global per-capita comparison.
+
+Ring data and geometry primitives are in `src/lib/ring.ts`,
+`src/lib/country.ts`, and `src/lib/colors.ts`. The spec/rationale is
+`SPEC-v2.md`; roadmap is `PLAN.md`.
 
 Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from OWID,
 NOAA, HadCRUT5; curated IPCC/IGCC files are hand-maintained. See
 `data/README.md`.
 
 Gotchas learned (don't reintroduce):
-- **Never scale the whole SVG for zoom** and never apply `drop-shadow`
-  filters during animation. The v1 group zoom scaled a 1200 px SVG to 3.6×
-  and dropped to 3–14 fps with 300–433 ms frames. Use in-place arc splits and
-  emphasis (opacity/stroke) instead.
+- **Do not return to the v1 whole-SVG zoom.** A small wrapper scale
+  (≤1.1) without filters is fine; the v1 3.6× scale dropped to 3–14 fps with
+  300–433 ms frames. Rotate/resize by re-rendering arc geometry, not by scaling
+  a huge filtered layer.
 - **No implicit DOM-class state machines.** Keep one typed state object
-  (`expanded`, `selected`, `mode`) and re-render the small path list from it.
-  Label-based lookups (`data-label`, `CSS.escape`) caused stale highlights and
-  back-button bugs.
+  (`expanded`, `selected`, `mode`, rotations) and re-render the small path list
+  from it. Label-based lookups caused stale highlights and back-button bugs.
 - Use `<path>` annular sectors with fill, not `<circle>` dash arrays; this
   gives a proper hit area and avoids gaps/transform issues.
-- Labels belong outside the ring or in the legend. On-arc labels collided and
-  scaled with the SVG; the current ring deliberately has none.
-- When a group is expanded, subdivide its arc **without growing it to 100%**;
-  the center must always state the group's share of the world.
+- Band labels must be measured against arc length. Only draw a name when the
+  arc is long enough; never force every segment label. At ≤1150 px the SVG band
+  labels are hidden and the panel legend carries the names.
+- When a group is expanded, subdivide its arc **without growing it to 100%**.
+  The group’s real share lives in the panel; a selected country outside the
+  visible split gets the badge above the ring.
 - The country panel is a flex column: `.panel-top` must flex so the source
   note sits at the bottom and the panel content scrolls.
+- The detail panel grows to 540 px and the ring shifts/scales with
+  `.is-country`; `.is-detail` also widens group panels.
 - On mobile, the country slide uses fixed grid rows and an internally
-  scrolling panel; hide the slide arrows to avoid overlaying it.
+  scrolling panel; the Climate slide stacks its four panels and scrolls; hide
+  the slide arrows to avoid overlaying them.
 
 UI verification: headless Firefox cannot render in this environment
 (SWGL framebuffer error); use Playwright + Chromium installed to screenshot

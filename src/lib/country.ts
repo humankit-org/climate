@@ -32,6 +32,7 @@ export interface CountryRow {
   id: string;
   label: string;
   iso?: string;
+  group?: "EU" | "ROW";
   color: string;
   share: number;
   pop: number;
@@ -220,6 +221,9 @@ export function buildCountryData(
     detailLabels.add(item.label);
     for (const child of item.members ?? []) detailLabels.add(child.label);
   }
+  // Every EU member must be inspectable from the group panel, not only the
+  // top nine that fit in the ring split.
+  for (const item of byCountry.euItems) detailLabels.add(item.label);
 
   const details: Record<string, CountryDetail> = {};
   for (const label of detailLabels) {
@@ -240,10 +244,15 @@ export function buildCountryData(
     };
   }
 
-  const row = (item: SourceItem, iso?: string): CountryRow => ({
+  const row = (
+    item: SourceItem,
+    iso?: string,
+    group?: "EU" | "ROW",
+  ): CountryRow => ({
     id: slug(item.label),
     label: item.label,
     iso,
+    group,
     color: colorFor(item.label),
     share: item.emissionsShare,
     pop: item.populationShare,
@@ -260,8 +269,8 @@ export function buildCountryData(
     ...byCountry.items
       .filter((item) => item.iso !== "EUU" && item.label !== "Rest of world")
       .map((item) => row(item, item.iso ?? undefined)),
-    ...byCountry.euItems.map((item) => row(item)),
-    ...byCountry.restItems.map((item) => row(item)),
+    ...byCountry.euItems.map((item) => row(item, undefined, "EU")),
+    ...byCountry.restItems.map((item) => row(item, undefined, "ROW")),
   ].sort((a, b) => b.share - a.share);
 
   return {

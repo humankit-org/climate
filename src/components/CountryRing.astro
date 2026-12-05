@@ -1,6 +1,6 @@
 ---
 import SourceNote from "./SourceNote.astro";
-import { buildArcs } from "../lib/ring";
+import { arcLabelPoint, buildArcs } from "../lib/ring";
 import type { CountryData, CountryNode } from "../lib/country";
 
 interface Props {
@@ -8,14 +8,18 @@ interface Props {
 }
 const { data } = Astro.props;
 
-const CX = 380;
-const CY = 380;
-const OUTER_R = 316;
-const OUTER_INNER = 254;
-const INNER_R = 186;
-const INNER_INNER = 146;
+const CX = 410;
+const CY = 410;
+const OUTER_R = 340;
+const OUTER_INNER = 260;
+const INNER_R = 194;
+const INNER_INNER = 134;
+const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 
 const valueOf = (node: CountryNode) => node.share;
+const shortById = Object.fromEntries(
+  data.items.map((node) => [node.id, node.short]),
+);
 const arcsOuter = buildArcs(
   data.items.map((node) => ({
     id: node.id,
@@ -44,6 +48,7 @@ const arcsInner = buildArcs(
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
+const ratioWidth = (ratio: number) => `${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
 
 const screenReaderRows = data.items
   .map(
@@ -55,10 +60,14 @@ const screenReaderRows = data.items
 
 <div class="country-root" data-country-root>
   <div class="ring-stage">
+    <p class="ring-axis-label" data-axis-label>
+      Outer ring · % of global fossil CO₂ emissions
+    </p>
+    <div class="ring-selection" data-ring-selection hidden></div>
     <div class="ring-wrap">
       <svg
         class="country-svg"
-        viewBox="0 0 760 760"
+        viewBox="0 0 820 820"
         role="group"
         aria-label={`CO2 emissions by country. ${screenReaderRows}`}
       >
@@ -89,17 +98,32 @@ const screenReaderRows = data.items
             </path>
           ))}
         </g>
+        <g class="ring-labels" pointer-events="none">
+          {arcsOuter
+            .filter((arc) => arc.share >= 0.035)
+            .map((arc) => {
+              const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+              return (
+                <text
+                  x={point.x}
+                  y={point.y + 4}
+                  text-anchor="middle"
+                  class="ring-seg-label"
+                >
+                  {shortById[arc.id] ?? arc.label}
+                </text>
+              );
+            })}
+        </g>
       </svg>
       <div class="ring-center" data-ring-center>
-        <div class="rc-value">{gt(data.worldTotalMt)}</div>
-        <div class="rc-label">fossil CO₂ · {data.year}</div>
-        <div class="rc-sub">emissions outer · population inner</div>
+        <div class="rc-inner">
+          <span>Inner ring</span>
+          <strong>share of world population</strong>
+        </div>
       </div>
       <div class="ring-tip" data-ring-tip hidden></div>
     </div>
-    <p class="ring-caption">
-      Outer ring: share of emissions. Inner ring: share of population.
-    </p>
   </div>
 
   <aside class="panel country-panel">
@@ -113,7 +137,9 @@ const screenReaderRows = data.items
         </button>
       </div>
       <div class="panel-scroll" data-panel-content>
-        <div class="panel-kicker">Emissions · {data.year}</div>
+        <div class="panel-kicker">
+          World · {gt(data.worldTotalMt)} fossil CO₂ · {data.year}
+        </div>
         <h2>Who emits?</h2>
         <p class="panel-lede">
           The largest countries, plus the EU as one group and the rest of the
@@ -122,7 +148,7 @@ const screenReaderRows = data.items
         <div class="seg-head">
           <span>Country</span>
           <span>Share</span>
-          <span>Pop.</span>
+          <span title="Emissions share divided by population share">× avg</span>
         </div>
         <div class="seg-list" data-seg-list>
           {data.items.map((node) => (
@@ -135,16 +161,26 @@ const screenReaderRows = data.items
               <span class="swatch" style={`background:${node.color}`}></span>
               <span class="seg-name">{node.label}</span>
               <span class="seg-val">{pct(node.share)}</span>
-              <span class="seg-pop">{pct(node.pop)}</span>
+              <span class="ratio-cell">
+                <span class="ratio-track">
+                  <span
+                    style={`width:${ratioWidth(node.pop > 0 ? node.share / node.pop : 0)};background:${node.color}`}
+                  />
+                </span>
+                <span class="ratio-val">
+                  {(node.pop > 0 ? node.share / node.pop : 0).toFixed(1)}×
+                </span>
+              </span>
             </button>
           ))}
         </div>
         <button type="button" class="all-countries" data-open-table>
-          View all {data.table.length} countries →
+          Find any of {data.table.length} countries →
         </button>
         <p class="panel-hint">
-          The EU and Rest of world split into their members in place. Nothing
-          zooms off the screen.
+          The EU and Rest of world split into their members in place. The bar
+          beside each country is its emissions share divided by its population
+          share.
         </p>
       </div>
     </div>
@@ -203,7 +239,7 @@ const screenReaderRows = data.items
 </div>
 
 <script>
-  import { buildArcs } from "../lib/ring";
+  import { arcLabelPoint, buildArcs } from "../lib/ring";
 
   type Node = {
     id: string;
@@ -229,6 +265,7 @@ const screenReaderRows = data.items
     id: string;
     label: string;
     iso?: string;
+    group?: "EU" | "ROW";
     color: string;
     share: number;
     pop: number;
@@ -247,6 +284,16 @@ const screenReaderRows = data.items
     table: CountryRow[];
   };
 
+  const START = -Math.PI / 2;
+  const TAU = Math.PI * 2;
+  const CX = 410;
+  const CY = 410;
+  const OUTER_R = 340;
+  const OUTER_INNER = 260;
+  const INNER_R = 194;
+  const INNER_INNER = 134;
+  const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
+
   const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
   const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
   const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
@@ -257,25 +304,33 @@ const screenReaderRows = data.items
   const slug = (value: string) =>
     value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const ratioWidth = (ratio: number) => `${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   document.querySelectorAll<HTMLElement>("[data-country-root]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-country-data]");
     if (!dataEl) return;
     const data: Data = JSON.parse(dataEl.textContent || "{}");
     const svg = root.querySelector<SVGSVGElement>(".country-svg");
-    const center = root.querySelector<HTMLElement>("[data-ring-center]");
+    const axisLabel = root.querySelector<HTMLElement>("[data-axis-label]");
+    const selectionBadge = root.querySelector<HTMLElement>("[data-ring-selection]");
     const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
     const panel = root.querySelector<HTMLElement>("[data-panel-content]");
     const modeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-mode]")];
-    if (!svg || !center || !tip || !panel) return;
+    if (!svg || !tip || !panel) return;
 
     let mode: "produced" | "consumed" = "produced";
     let expanded: Node | null = null;
     let selected: Node | null = null;
+    let outerStart = START;
+    let innerStart = START;
+    let rotationRaf = 0;
+    let groupQuery = "";
 
     const valueOf = (node: Node) =>
       mode === "consumed" ? (node.trade ?? node.share) : node.share;
-    const labelOf = (node: Node) => node.short || node.label;
+    const ratioOf = (node: Node) =>
+      node.pop > 0 ? valueOf(node) / node.pop : 0;
 
     const visibleNodes = (): { node: Node; parent: Node | null }[] => {
       if (!expanded) return data.items.map((node) => ({ node, parent: null }));
@@ -291,6 +346,50 @@ const screenReaderRows = data.items
     const findVisible = (id: string) =>
       visibleNodes().find((entry) => entry.node.id === id) ?? null;
 
+    const positionVisible = (id: string, value: (node: Node) => number) => {
+      let cursor = 0;
+      for (const { node } of visibleNodes()) {
+        const share = value(node);
+        if (node.id === id) return { start: cursor, share };
+        cursor += share;
+      }
+      return null;
+    };
+
+    const positionBase = (id: string, value: (node: Node) => number) => {
+      let cursor = 0;
+      for (const node of data.items) {
+        const share = value(node);
+        if (node.id === id) return { start: cursor, share };
+        cursor += share;
+      }
+      return null;
+    };
+
+    const targetAngles = () => {
+      if (selected) {
+        const outer = positionVisible(selected.id, valueOf);
+        const inner = positionVisible(selected.id, (node) => node.pop);
+        if (outer && inner) {
+          return {
+            outer: -(outer.start + outer.share / 2) * TAU,
+            inner: -(inner.start + inner.share / 2) * TAU,
+          };
+        }
+      }
+      if (expanded) {
+        const outer = positionBase(expanded.id, valueOf);
+        const inner = positionBase(expanded.id, (node) => node.pop);
+        if (outer && inner) {
+          return {
+            outer: -(outer.start + outer.share / 2) * TAU,
+            inner: -(inner.start + inner.share / 2) * TAU,
+          };
+        }
+      }
+      return { outer: START, inner: START };
+    };
+
     const renderRing = () => {
       const visible = visibleNodes();
       const outer = buildArcs(
@@ -300,10 +399,12 @@ const screenReaderRows = data.items
           share: valueOf(node),
           color: node.color,
         })),
-        380,
-        380,
-        316,
-        254,
+        CX,
+        CY,
+        OUTER_R,
+        OUTER_INNER,
+        0.006,
+        outerStart,
       );
       const inner = buildArcs(
         visible.map(({ node }) => ({
@@ -312,25 +413,31 @@ const screenReaderRows = data.items
           share: node.pop,
           color: node.color,
         })),
-        380,
-        380,
-        186,
-        146,
+        CX,
+        CY,
+        INNER_R,
+        INNER_INNER,
+        0.006,
+        innerStart,
       );
 
-      const selectedId = selected?.id;
+      const selectedVisible =
+        selected != null && visible.some(({ node }) => node.id === selected?.id);
+      const selectedId = selectedVisible ? selected?.id : null;
       const contextId = expanded?.id;
+      const groupMemberIds = new Set((expanded?.members ?? []).map((node) => node.id));
 
       const renderPath = (arc: (typeof outer)[number], ring: "outer" | "inner") => {
         const isSelected = selectedId != null && arc.id === selectedId;
         const isContext =
-          expanded != null &&
-          !(expanded.members ?? []).some((member) => member.id === arc.id);
+          selected == null &&
+          contextId != null &&
+          !groupMemberIds.has(arc.id);
         const classes = [
           "arc",
           ring,
           isSelected ? "is-selected" : "",
-          isContext && !selectedId ? "is-context" : "",
+          isContext ? "is-context" : "",
         ]
           .filter(Boolean)
           .join(" ");
@@ -342,97 +449,190 @@ const screenReaderRows = data.items
         }><title>${escape(arc.label)}</title></path>`;
       };
 
+      const labels = outer
+        .map((arc) => {
+          const entry = visible.find(({ node }) => node.id === arc.id);
+          if (!entry) return "";
+          const text = entry.node.short || entry.node.label;
+          const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
+          const estimatedWidth = text.length * 6.8 + 14;
+          if (arc.share < 0.032 || arcLength < estimatedWidth) return "";
+          const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+          return `<text x="${point.x.toFixed(1)}" y="${(point.y + 4).toFixed(1)}" text-anchor="middle" class="ring-seg-label">${escape(text)}</text>`;
+        })
+        .join("");
+
       svg.innerHTML = `
         <g class="ring ring-inner">${inner.map((arc) => renderPath(arc, "inner")).join("")}</g>
         <g class="ring ring-outer">${outer.map((arc) => renderPath(arc, "outer")).join("")}</g>
+        <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
-      root.classList.toggle("has-selection", selected != null);
 
-      if (selected) {
-        const share = valueOf(selected);
-        const sub =
+      if (axisLabel) {
+        axisLabel.textContent =
           mode === "consumed"
-            ? "of world consumption-based CO₂"
-            : `of world fossil CO₂ · ${fmtInt(selected.mt)} Mt`;
-        center.innerHTML = `<div class="rc-value">${pct(share)}</div><div class="rc-label">${escape(
-          selected.label,
-        )}</div><div class="rc-sub">${sub}</div>`;
-      } else if (expanded) {
-        const share = valueOf(expanded);
-        const count = expanded.memberCount ?? expanded.members?.length ?? 0;
-        const noun = expanded.group === "EU" ? "member states" : "countries";
-        center.innerHTML = `<div class="rc-value">${pct(share)}</div><div class="rc-label">${escape(
-          expanded.label,
-        )}</div><div class="rc-sub">of world emissions · ${count} ${noun}</div>`;
-      } else if (mode === "consumed") {
-        center.innerHTML = `<div class="rc-value">World</div><div class="rc-label">consumption-based CO₂ · ${data.consumptionYear}</div><div class="rc-sub">outer consumption · inner population</div>`;
-      } else {
-        center.innerHTML = `<div class="rc-value">${gt(data.worldTotalMt)}</div><div class="rc-label">fossil CO₂ · ${data.year}</div><div class="rc-sub">emissions outer · population inner</div>`;
+            ? "Outer ring · % of global consumption-based CO₂"
+            : "Outer ring · % of global fossil CO₂ emissions";
+      }
+      if (selectionBadge) {
+        const external = selected != null && !selectedVisible;
+        selectionBadge.hidden = !external;
+        if (external && selected) {
+          selectionBadge.textContent = `${selected.label} · ${pct(
+            valueOf(selected),
+          )} of world`;
+        }
       }
     };
 
-    const mixBar = (title: string, year: string | number | undefined, items: { label: string; share: number; color: string }[]) => {
-      const positive = items
+    const animateAngles = (toOuter: number, toInner: number) => {
+      cancelAnimationFrame(rotationRaf);
+      if (reducedMotion) {
+        outerStart = toOuter;
+        innerStart = toInner;
+        renderRing();
+        return;
+      }
+      const fromOuter = outerStart;
+      const fromInner = innerStart;
+      if (Math.abs(fromOuter - toOuter) < 0.0001 && Math.abs(fromInner - toInner) < 0.0001) {
+        renderRing();
+        return;
+      }
+      const t0 = performance.now();
+      const step = (time: number) => {
+        const k = Math.min(1, (time - t0) / 420);
+        const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+        outerStart = fromOuter + (toOuter - fromOuter) * e;
+        innerStart = fromInner + (toInner - fromInner) * e;
+        renderRing();
+        if (k < 1) rotationRaf = requestAnimationFrame(step);
+      };
+      renderRing();
+      rotationRaf = requestAnimationFrame(step);
+    };
+
+    const mixSlide = (
+      kind: string,
+      items: { label: string; share: number; color: string }[],
+    ) => {
+      const sorted = [...items]
         .filter((item) => item.share > 0)
         .sort((a, b) => b.share - a.share);
-      const top = positive.slice(0, 8);
-      const used = sum(top.map((item) => item.share));
-      const rest = Math.max(0, 1 - used);
-      const segments = rest > 0.004
-        ? [...top, { label: "Other", share: rest, color: "#4a5468" }]
-        : top;
-      const bars = segments
+      const bar = sorted
         .map(
           (item) =>
-            `<span style="width:${(item.share * 100).toFixed(2)}%;background:${item.color}" title="${escape(
+            `<span style="height:${(item.share * 100).toFixed(2)}%;background:${item.color}" title="${escape(
               item.label,
-            )}: ${pct(item.share)}"></span>`,
+            )}: ${pct(item.share)}">${
+              item.share >= 0.12 ? `${(item.share * 100).toFixed(0)}%` : ""
+            }</span>`,
         )
         .join("");
-      const key = segments
-        .slice(0, 4)
+      const legend = sorted
         .map(
           (item) =>
-            `<span class="mix-key-row"><i style="background:${item.color}"></i>${escape(
+            `<span class="mix-vrow"><i style="background:${item.color}"></i><span>${escape(
               item.label,
-            )}<b>${pct(item.share)}</b></span>`,
+            )}</span><b>${pct(item.share)}</b></span>`,
         )
         .join("");
-      return `<div class="mix">
-        <div class="mix-head"><span>${escape(title)}</span><span>${escape(String(year ?? ""))}</span></div>
-        <div class="mix-bar">${bars}</div>
-        <div class="mix-keys">${key}</div>
+      return `<div class="mix-slide" data-mix-slide="${kind}">
+        <div class="mix-v">
+          <div class="mix-vbar">${bar}</div>
+          <div class="mix-vlegend">${legend}</div>
+        </div>
       </div>`;
+    };
+
+    const mixCarouselHTML = (detail: Detail) => `
+      <div class="mix-carousel" data-mix-carousel>
+        <div class="mix-tabs">
+          <button type="button" class="active" data-mix-tab="0">By sector <span>${detail.sectorYear ?? "latest"}</span></button>
+          <button type="button" data-mix-tab="1">By fuel <span>${data.year}</span></button>
+        </div>
+        <div class="mix-track" data-mix-track>
+          ${mixSlide("sector", detail.sectorMix)}
+          ${mixSlide("fuel", detail.fuelMix)}
+        </div>
+        <div class="mix-dots">
+          <button type="button" class="active" data-mix-dot="0" aria-label="Sector breakdown"></button>
+          <button type="button" data-mix-dot="1" aria-label="Fuel breakdown"></button>
+        </div>
+      </div>`;
+
+    const rowHTML = (row: {
+      id: string;
+      label: string;
+      color: string;
+      share: number;
+      pop: number;
+      ratio: number;
+      trade: number | null;
+    }) => {
+      const ratio =
+        mode === "consumed" && row.pop > 0
+          ? (row.trade ?? row.share) / row.pop
+          : row.ratio;
+      return `<button type="button" class="member-row" data-row-select="${row.id}">
+      <span class="swatch" style="background:${row.color}"></span>
+      <span class="member-name">${escape(row.label)}</span>
+      <span class="member-share">${pct(
+        mode === "consumed" ? (row.trade ?? row.share) : row.share,
+      )}</span>
+      <span class="ratio-cell">
+        <span class="ratio-track"><span style="width:${ratioWidth(ratio)};background:${row.color}"></span></span>
+        <span class="ratio-val">${ratio.toFixed(1)}×</span>
+      </span>
+    </button>`;
+    };
+
+    const groupListHTML = (group: Node, query = "") => {
+      const rows = data.table
+        .filter((row) => row.group === group.group)
+        .filter((row) => row.label.toLowerCase().includes(query.toLowerCase()))
+        .sort((a, b) => b.share - a.share);
+      const shown = query ? rows : rows.slice(0, 30);
+      return {
+        rows: shown.map(rowHTML).join(""),
+        total: rows.length,
+        shown: shown.length,
+      };
+    };
+
+    const groupHTML = (group: Node) => {
+      const share = valueOf(group);
+      const count = group.memberCount ?? group.members?.length ?? 0;
+      const noun = group.group === "EU" ? "member states" : "countries";
+      const list = groupListHTML(group, groupQuery);
+      return `
+        <div class="panel-breadcrumb">
+          <button type="button" class="crumb-back" data-back>←</button>
+          <span>World</span><span class="crumb-sep">/</span>
+          <span class="crumb-current">${escape(group.label)}</span>
+        </div>
+        <div class="panel-kicker">Group · ${count} ${noun}</div>
+        <h2>${escape(group.label)}</h2>
+        <p class="panel-lede"><b>${pct(share)}</b> of world ${
+          mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
+        }. The group's slice is subdivided in place; use the list to find any member.</p>
+        <input type="search" class="group-search" placeholder="Search ${noun}…" value="${escape(
+          groupQuery,
+        )}" data-group-search />
+        <div class="member-list" data-group-list>${list.rows}</div>
+        <p class="panel-hint">Showing ${list.shown} of ${list.total}. ${
+          group.group === "ROW"
+            ? "Includes international aviation and shipping."
+            : "All 27 EU member states are listed."
+        }</p>
+        <button type="button" class="all-countries" data-open-table>Open the full country table →</button>
+      `;
     };
 
     const detailHTML = (node: Node) => {
       const detail = data.details[slug(node.label)];
       const share = valueOf(node);
-      const ratio = node.pop > 0 ? share / node.pop : 0;
-      const traded = node.trade != null ? pct(node.trade) : "not available";
-      const tradeMax = Math.max(node.share, node.trade ?? 0, 0.001);
-      const tradeDelta = node.trade != null ? (node.trade - node.share) * 100 : null;
-      const tradeBlock = `
-        <div class="trade-block">
-          <div class="mix-head"><span>Produced vs consumed</span><span>share of world</span></div>
-          <div class="trade-row">
-            <span>Produced</span>
-            <span class="trade-track"><span style="width:${(node.share / tradeMax) * 100}%;background:#ef6a5b"></span></span>
-            <b>${pct(node.share)}</b>
-          </div>
-          <div class="trade-row">
-            <span>Consumed</span>
-            <span class="trade-track"><span style="width:${((node.trade ?? 0) / tradeMax) * 100}%;background:#6cb6ff"></span></span>
-            <b>${traded}</b>
-          </div>
-          ${
-            tradeDelta != null
-              ? `<div class="trade-net">${
-                  tradeDelta >= 0 ? "Net carbon imports" : "Net carbon exports"
-                } ${Math.abs(tradeDelta).toFixed(1)} pp of world CO₂</div>`
-              : ""
-          }
-        </div>`;
+      const ratio = ratioOf(node);
       return `
         <div class="panel-breadcrumb">
           <button type="button" class="crumb-back" data-back>←</button>
@@ -452,73 +652,77 @@ const screenReaderRows = data.items
           <div class="stat"><b>${node.perCapita.toFixed(1)} t</b><span>territorial CO₂ per person</span></div>
           <div class="stat"><b>${node.cumulative != null ? pct(node.cumulative) : "—"}</b><span>of cumulative historical CO₂</span></div>
         </div>
-        ${tradeBlock}
         ${
           detail
-            ? `${mixBar("By sector", detail.sectorYear ?? "latest", detail.sectorMix)}
-               ${mixBar("By fuel", data.year, detail.fuelMix)}`
+            ? mixCarouselHTML(detail)
             : `<p class="panel-hint">No verified sector/fuel breakdown for this entry.</p>`
         }
         <p class="panel-hint">Use the back arrow or press Escape to return.</p>
       `;
     };
 
-    const groupHTML = (group: Node) => {
-      const share = valueOf(group);
-      const count = group.memberCount ?? group.members?.length ?? 0;
-      const noun = group.group === "EU" ? "member states" : "countries";
-      const shown = group.members?.length ?? 0;
-      const bundled = Math.max(0, count - Math.max(0, shown - 1));
-      const rows = (group.members ?? [])
-        .map(
-          (member) => `<button type="button" class="member-row" data-select="${member.id}">
-            <span class="swatch" style="background:${member.color}"></span>
-            <span class="member-name">${escape(member.label)}</span>
-            <span class="member-share">${pct(valueOf(member))}</span>
-            <span class="member-pop">${pct(member.pop)} pop</span>
-          </button>`,
-        )
-        .join("");
-      return `
-        <div class="panel-breadcrumb">
-          <button type="button" class="crumb-back" data-back>←</button>
-          <span>World</span><span class="crumb-sep">/</span>
-          <span class="crumb-current">${escape(group.label)}</span>
-        </div>
-        <div class="panel-kicker">Group · ${count} ${noun}</div>
-        <h2>${escape(group.label)}</h2>
-        <p class="panel-lede"><b>${pct(share)}</b> of world ${
-          mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
-        }. The arc keeps its real size; only this group's slice is subdivided.</p>
-        <div class="member-list">${rows}</div>
-        <p class="panel-hint">Showing the top ${Math.max(0, shown - 1)}; the remaining ${bundled} are bundled. Click a member, or press ← to return to the world.${
-          group.group === "ROW"
-            ? " Includes international aviation and shipping."
-            : ""
-        }</p>
-      `;
-    };
-
     const defaultHTML = () => {
       const rows = data.items
-        .map(
-          (node) => `<button type="button" class="seg-row" data-select="${node.id}">
+        .map((node) => {
+          const ratio = ratioOf(node);
+          return `<button type="button" class="seg-row" data-select="${node.id}">
             <span class="swatch" style="background:${node.color}"></span>
             <span class="seg-name">${escape(node.label)}</span>
             <span class="seg-val">${pct(valueOf(node))}</span>
-            <span class="seg-pop">${pct(node.pop)}</span>
-          </button>`,
-        )
+            <span class="ratio-cell">
+              <span class="ratio-track"><span style="width:${ratioWidth(ratio)};background:${node.color}"></span></span>
+              <span class="ratio-val">${ratio.toFixed(1)}×</span>
+            </span>
+          </button>`;
+        })
         .join("");
       return `
-        <div class="panel-kicker">Emissions · ${mode === "consumed" ? data.consumptionYear : data.year}</div>
+        <div class="panel-kicker">${
+          mode === "consumed"
+            ? `World · consumption-based CO₂ · ${data.consumptionYear}`
+            : `World · ${gt(data.worldTotalMt)} fossil CO₂ · ${data.year}`
+        }</div>
         <h2>Who emits?</h2>
         <p class="panel-lede">The largest countries, plus the EU as one group and the rest of the world. Click any segment to inspect it.</p>
-        <div class="seg-head"><span>Country</span><span>Share</span><span>Pop.</span></div>
+        <div class="seg-head"><span>Country</span><span>Share</span><span title="Emissions share divided by population share">× avg</span></div>
         <div class="seg-list">${rows}</div>
-        <button type="button" class="all-countries" data-open-table>View all ${data.table.length} countries →</button>
-        <p class="panel-hint">The EU and Rest of world split into their members in place. Nothing zooms off the screen.</p>
+        <button type="button" class="all-countries" data-open-table>Find any of ${data.table.length} countries →</button>
+        <p class="panel-hint">The EU and Rest of world split into their members in place. The bar beside each country is its emissions share divided by its population share.</p>
       `;
+    };
+
+    const setupMixCarousel = () => {
+      const carousel = panel.querySelector<HTMLElement>("[data-mix-carousel]");
+      if (!carousel) return;
+      const track = carousel.querySelector<HTMLElement>("[data-mix-track]");
+      const tabs = [...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-tab]")];
+      const dots = [...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-dot]")];
+      if (!track || !tabs.length) return;
+      const setActive = (index: number) => {
+        tabs.forEach((tab, i) => tab.classList.toggle("active", i === index));
+        dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+      };
+      const go = (index: number) => {
+        track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+        setActive(index);
+      };
+      tabs.forEach((tab, index) => tab.addEventListener("click", () => go(index)));
+      dots.forEach((dot, index) => dot.addEventListener("click", () => go(index)));
+      track.addEventListener("scroll", () => {
+        const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        setActive(index);
+      });
+    };
+
+    const setupGroupSearch = () => {
+      const input = panel.querySelector<HTMLInputElement>("[data-group-search]");
+      if (!input || !expanded) return;
+      input.addEventListener("input", () => {
+        groupQuery = input.value;
+        const list = panel.querySelector<HTMLElement>("[data-group-list]");
+        if (!list) return;
+        list.innerHTML = groupListHTML(expanded!, groupQuery).rows;
+      });
     };
 
     const renderPanel = () => {
@@ -526,16 +730,47 @@ const screenReaderRows = data.items
       else if (expanded) panel.innerHTML = groupHTML(expanded);
       else panel.innerHTML = defaultHTML();
       panel.scrollTop = 0;
+      if (selected) setupMixCarousel();
+      if (expanded && !selected) setupGroupSearch();
     };
 
     const render = () => {
-      renderRing();
-      renderPanel();
+      const visible = visibleNodes();
+      const selectedVisible =
+        selected != null && visible.some(({ node }) => node.id === selected?.id);
+      root.classList.toggle("is-detail", selected != null || expanded != null);
+      root.classList.toggle("is-country", selected != null && selectedVisible);
+      root.classList.toggle("is-group", expanded != null && selected == null);
       modeButtons.forEach((button) => {
         const active = button.dataset.mode === mode;
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       });
+      renderPanel();
+      const target = targetAngles();
+      animateAngles(target.outer, target.inner);
+    };
+
+    const rowToNode = (row: CountryRow): Node => ({
+      id: row.id,
+      label: row.label,
+      short: row.label,
+      color: row.color,
+      share: row.share,
+      pop: row.pop,
+      mt: row.mt,
+      perCapita: row.perCapita,
+      cumulative: row.cumulative,
+      trade: row.trade,
+      group: row.group,
+    });
+
+    const selectRow = (id: string, keepGroup = false) => {
+      const row = data.table.find((item) => item.id === id);
+      if (!row) return;
+      selected = rowToNode(row);
+      if (!keepGroup) expanded = null;
+      render();
     };
 
     const select = (id: string) => {
@@ -550,6 +785,7 @@ const screenReaderRows = data.items
       if (!expanded && node.group && node.members?.length) {
         expanded = node;
         selected = null;
+        groupQuery = "";
         render();
         return;
       }
@@ -562,9 +798,62 @@ const screenReaderRows = data.items
 
     const back = () => {
       if (selected) selected = null;
-      else if (expanded) expanded = null;
+      else if (expanded) {
+        expanded = null;
+        groupQuery = "";
+      }
       render();
     };
+
+    const showTip = (event: PointerEvent, path: Element) => {
+      const id = (path as HTMLElement).dataset.id;
+      const entry = id ? findVisible(id) : null;
+      if (!entry) return;
+      const ratio = ratioOf(entry.node);
+      tip.innerHTML = `<b>${escape(entry.node.label)}</b><span>${pct(
+        valueOf(entry.node),
+      )} · ${ratio.toFixed(1)}× global average per person</span>`;
+      tip.hidden = false;
+      const stage = (tip.parentElement ?? root).getBoundingClientRect();
+      const x = event.clientX - stage.left;
+      const y = event.clientY - stage.top;
+      tip.style.transform = `translate(${Math.min(x + 16, stage.width - 210)}px, ${Math.max(
+        12,
+        y - 46,
+      )}px)`;
+    };
+
+    svg.addEventListener("click", (event) => {
+      const path = (event.target as Element).closest(".arc");
+      const id = (path as HTMLElement | null)?.dataset.id;
+      if (id) select(id);
+    });
+
+    svg.addEventListener("pointermove", (event) => {
+      const path = (event.target as Element).closest(".arc");
+      if (!path) return;
+      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
+      const id = (path as HTMLElement).dataset.id;
+      svg.querySelectorAll(`.arc[data-id="${CSS.escape(id ?? "")}"]`).forEach((el) =>
+        el.classList.add("is-hover"),
+      );
+      showTip(event, path);
+    });
+
+    svg.addEventListener("pointerleave", () => {
+      tip.hidden = true;
+      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
+    });
+
+    svg.addEventListener("keydown", (event) => {
+      const path = (event.target as Element).closest(".arc");
+      if (!path) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        const id = (path as HTMLElement).dataset.id;
+        if (id) select(id);
+      }
+    });
 
     // ---------- all-countries table ----------
     const overlay = root.querySelector<HTMLElement>("[data-table-overlay]");
@@ -595,7 +884,7 @@ const screenReaderRows = data.items
       }
       tableBody.innerHTML = rows
         .map(
-          (row) => `<tr>
+          (row) => `<tr data-row-select="${row.id}" tabindex="0">
             <td><span class="swatch" style="background:${row.color}"></span><span class="ct-name">${escape(row.label)}</span></td>
             <td>${pct(row.share)}</td>
             <td class="ct-mt">${fmtInt(row.mt)}</td>
@@ -640,6 +929,22 @@ const screenReaderRows = data.items
       renderTable();
     });
 
+    tableBody?.addEventListener("click", (event) => {
+      const row = (event.target as Element).closest<HTMLElement>("[data-row-select]");
+      if (!row?.dataset.rowSelect) return;
+      selectRow(row.dataset.rowSelect);
+      closeTable();
+    });
+
+    tableBody?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const row = (event.target as Element).closest<HTMLElement>("[data-row-select]");
+      if (!row?.dataset.rowSelect) return;
+      event.preventDefault();
+      selectRow(row.dataset.rowSelect);
+      closeTable();
+    });
+
     overlay?.addEventListener("keydown", (event) => {
       if (event.key !== "Tab") return;
       const focusable = [
@@ -659,56 +964,6 @@ const screenReaderRows = data.items
       }
     });
 
-    const showTip = (event: PointerEvent, path: Element) => {
-      const id = (path as HTMLElement).dataset.id;
-      const entry = id ? findVisible(id) : null;
-      if (!entry) return;
-      const share = valueOf(entry.node);
-      tip.innerHTML = `<b>${escape(entry.node.label)}</b><span>${pct(share)} · ${pct(
-        entry.node.pop,
-      )} of population</span>`;
-      tip.hidden = false;
-      const stage = (tip.parentElement ?? root).getBoundingClientRect();
-      const x = event.clientX - stage.left;
-      const y = event.clientY - stage.top;
-      tip.style.transform = `translate(${Math.min(x + 16, stage.width - 190)}px, ${Math.max(
-        12,
-        y - 46,
-      )}px)`;
-    };
-
-    svg.addEventListener("click", (event) => {
-      const path = (event.target as Element).closest(".arc");
-      const id = (path as HTMLElement | null)?.dataset.id;
-      if (id) select(id);
-    });
-
-    svg.addEventListener("pointermove", (event) => {
-      const path = (event.target as Element).closest(".arc");
-      if (!path) return;
-      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
-      const id = (path as HTMLElement).dataset.id;
-      svg.querySelectorAll(`.arc[data-id="${CSS.escape(id ?? "")}"]`).forEach((el) =>
-        el.classList.add("is-hover"),
-      );
-      showTip(event, path);
-    });
-
-    svg.addEventListener("pointerleave", () => {
-      tip.hidden = true;
-      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
-    });
-
-    svg.addEventListener("keydown", (event) => {
-      const path = (event.target as Element).closest(".arc");
-      if (!path) return;
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        const id = (path as HTMLElement).dataset.id;
-        if (id) select(id);
-      }
-    });
-
     root.addEventListener("click", (event) => {
       const target = event.target as Element;
       if (target.closest("[data-open-table]")) {
@@ -723,8 +978,13 @@ const screenReaderRows = data.items
         back();
         return;
       }
-      const row = target.closest<HTMLElement>("[data-select]");
-      if (row?.dataset.select) select(row.dataset.select);
+      const row = target.closest<HTMLElement>("[data-row-select]");
+      if (row?.dataset.rowSelect) {
+        selectRow(row.dataset.rowSelect, true);
+        return;
+      }
+      const seg = target.closest<HTMLElement>("[data-select]");
+      if (seg?.dataset.select) select(seg.dataset.select);
     });
 
     document.addEventListener("keydown", (event) => {

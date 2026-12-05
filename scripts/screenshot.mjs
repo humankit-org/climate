@@ -33,10 +33,10 @@ const clickArc = async (label) => {
     );
     path?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   }, label);
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(550);
 };
 
-for (const id of ["country", "sector", "sources", "temperature", "stats", "cumulative"]) {
+for (const id of ["country", "sector", "science", "stats"]) {
   await go(id);
   await page.screenshot({ path: `${out}/${id}.png` });
   console.log("shot", id);
@@ -51,7 +51,9 @@ await page.waitForTimeout(200);
 
 await go("country");
 await clickArc("China");
-await page.screenshot({ path: `${out}/country-china.png` });
+await page.locator('[data-mix-tab="1"]').click();
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/country-china-fuel.png` });
 
 await go("country");
 await clickArc("European Union");
@@ -66,16 +68,27 @@ await page.locator('[data-mode="consumed"]').click();
 await page.waitForTimeout(450);
 await page.screenshot({ path: `${out}/country-consumed.png` });
 
-await go("temperature");
-await page.locator('[data-driver-row="co2"]').click();
+await go("science");
+for (const id of ["temperature", "source", "gas", "cumulative"]) {
+  await page.locator(`[data-science-panel="${id}"]`).click({ position: { x: 20, y: 20 } });
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: `${out}/science-${id}.png` });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+}
+
+await go("stats");
+await page.locator('[data-fact="co2"]').click();
 await page.waitForTimeout(250);
-await page.screenshot({ path: `${out}/temperature-co2.png` });
+await page.screenshot({ path: `${out}/stats-co2.png` });
 
 await page.setViewportSize({ width: 390, height: 844 });
 await go("country");
 await page.screenshot({ path: `${out}/mobile-country.png` });
-await go("temperature");
-await page.screenshot({ path: `${out}/mobile-temperature.png` });
+await go("science");
+await page.screenshot({ path: `${out}/mobile-science.png` });
+await go("stats");
+await page.screenshot({ path: `${out}/mobile-stats.png` });
 
 await page.setViewportSize({ width: 1600, height: 1000 });
 await page.goto(`${base}/about`, { waitUntil: "networkidle" });

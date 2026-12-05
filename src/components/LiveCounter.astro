@@ -10,11 +10,21 @@ interface Props {
   decimals: number;
   note: string;
   short: string; // compact source credit
+  factId?: string;
 }
-const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, short } = Astro.props;
+const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, short, factId } = Astro.props;
 ---
-<div class="counter-card">
-  <span class="counter-label">{label}</span>
+<div
+  class="counter-card"
+  data-fact={factId}
+  tabindex={factId ? "0" : undefined}
+  role={factId ? "button" : undefined}
+  aria-haspopup={factId ? "dialog" : undefined}
+>
+  <div class="counter-label-row">
+    <span class="counter-label">{label}</span>
+    {factId && <span class="counter-more">More →</span>}
+  </div>
   <div class="counter-value">
     <span
       data-counter

@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import CountryRing from "../components/CountryRing.astro";
 import SimpleRing from "../components/SimpleRing.astro";
-import WarmingChart from "../components/WarmingChart.astro";
+import ScienceSlide from "../components/ScienceSlide.astro";
 import LiveCounter from "../components/LiveCounter.astro";
 import SourceNote from "../components/SourceNote.astro";
 
@@ -28,7 +28,6 @@ import {
   gasColor,
   SECTOR_COLORS,
   FUEL_COLORS,
-  WARMING_COLORS,
 } from "../lib/colors";
 
 const countryData = buildCountryData(
@@ -42,11 +41,26 @@ const countryData = buildCountryData(
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
-const fmtC = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
+
+const SECTOR_SHORT: Record<string, string> = {
+  "Electricity and heat": "Electricity",
+  "Manufacturing and construction": "Manufacturing",
+  "Fugitive emissions": "Fugitive",
+  "Aviation and shipping": "Aviation",
+  "Other fuel combustion": "Other fuel",
+  "Land-use change and forestry": "Land use",
+};
+const COUNTRY_SHORT: Record<string, string> = {
+  "United States": "US",
+  "United Kingdom": "UK",
+  "European Union": "EU",
+  "Rest of world": "Rest",
+};
 
 const sectorItems = bySector.items.map((item) => ({
   id: slug(item.label),
   label: item.label,
+  short: SECTOR_SHORT[item.label] ?? item.label,
   share: item.share,
   color: sectorColor(item.label),
   detail: `${pct(item.share)} · ${fmtInt(item.valueMtCO2e)} Mt CO₂e`,
@@ -55,6 +69,7 @@ const sectorItems = bySector.items.map((item) => ({
 const cumulativeItems = cumulative.items.map((item) => ({
   id: slug(item.label),
   label: item.label,
+  short: COUNTRY_SHORT[item.label] ?? item.label,
   share: item.share,
   color: colorFor(item.label),
   detail: `${pct(item.share)} of all-time CO₂`,
@@ -69,15 +84,6 @@ const gasItems = byGas.items.map((item) => ({
   color: gasColor(item.label),
 }));
 
-const driverRows = attribution.segments.map((segment) => ({
-  ...segment,
-  color: WARMING_COLORS[segment.id] ?? "#8b949e",
-}));
-const attributionNet = attribution.segments.reduce(
-  (sum, segment) => sum + segment.warmingC,
-  0,
-);
-
 const tabs = [
   {
     id: "emissions",
@@ -85,34 +91,29 @@ const tabs = [
     slides: [
       { id: "country", label: "Countries", crumb: "Emissions / Countries" },
       { id: "sector", label: "Sectors", crumb: "Emissions / Sectors" },
-      { id: "sources", label: "Sources & gases", crumb: "Emissions / Sources & gases" },
     ],
   },
   {
-    id: "temperature",
-    label: "Warming",
-    slides: [{ id: "temperature", label: "Attribution", crumb: "Warming / Attribution" }],
+    id: "climate",
+    label: "Climate",
+    slides: [{ id: "science", label: "Science", crumb: "Climate / Science" }],
   },
   {
     id: "stats",
     label: "Stats",
     slides: [{ id: "stats", label: "Live estimates", crumb: "Stats / Live estimates" }],
   },
-  {
-    id: "historical",
-    label: "History",
-    slides: [{ id: "cumulative", label: "Cumulative", crumb: "History / Cumulative" }],
-  },
 ];
-
-const allSlides = tabs.flatMap((tab) => tab.slides);
 const YEAR_NOW = new Date().getUTCFullYear();
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 const emitted = {
   iso: `${YEAR_NOW}-01-01T00:00:00Z`,
   rate: emissionsRate.tonnesPerSecond,
 };
-const latestYear = tempSeries.series.at(-1)!;
+const globalPerCapita =
+  (byCountry.worldTotalMt * 1e6) / byCountry.worldPopulation;
+const perCapitaOf = (label: string) =>
+  byCountry.items.find((item) => item.label === label)?.perCapitaT ?? null;
 ---
 
 <Base
@@ -191,7 +192,8 @@ const latestYear = tempSeries.series.at(-1)!;
                 <p class="panel-hint">
                   Shares are of global greenhouse gases in CO₂-equivalents. The
                   sector split is not additive with the country split: they
-                  answer different questions.
+                  answer different questions. Company-level rankings are not in
+                  this dataset yet; they need a separate industry source.
                 </p>
               </div>
               <SourceNote short="Our World in Data / Climate Watch (CC-BY 4.0)" />
@@ -199,144 +201,31 @@ const latestYear = tempSeries.series.at(-1)!;
           </div>
         </section>
 
-        <section
-          class="slide slide-sources"
-          id="slide-sources"
-          data-slide="sources"
-          data-title="Sources & gases"
-          data-crumb="Emissions / Sources & gases"
-        >
-          <div class="slide-grid">
-            <div class="stage sources-stage">
-              <div class="bargroups">
-                <div class="bargroup">
-                  <div class="bargroup-head">
-                    <h3>CO₂ by source</h3>
-                    <span>{byFuel.referenceYear} · {gt(byFuel.worldTotalMt)}</span>
-                  </div>
-                  {fuelItems.map((item) => (
-                    <div class="bar-row" title={`${item.label} — ${pct(item.share)} (${fmtInt(item.emissionsMt)} Mt)`}>
-                      <span class="bar-label">{item.label}</span>
-                      <span class="bar-track">
-                        <span style={`width:${(item.share / fuelItems[0].share) * 100}%;background:${item.color}`} />
-                      </span>
-                      <span class="bar-value">{pct(item.share)}</span>
-                    </div>
-                  ))}
-                  <p class="bar-foot">
-                    Includes land-use change. Fossil-only country ring: {gt(byCountry.worldTotalMt)}.
-                  </p>
-                </div>
-
-                <div class="bargroup">
-                  <div class="bargroup-head">
-                    <h3>Greenhouse gases</h3>
-                    <span>{byGas.referenceYear} · {gt(byGas.worldTotalMtCO2e)} CO₂e</span>
-                  </div>
-                  {gasItems.map((item) => (
-                    <div class="bar-row" title={`${item.label} — ${pct(item.share)} (${fmtInt(item.valueMtCO2e)} Mt CO₂e)`}>
-                      <span class="bar-label">{item.label
-                        .replace("Carbon dioxide — fossil fuels & industry", "Carbon dioxide — fossil")
-                        .replace("Carbon dioxide — land-use change", "Carbon dioxide — land use")
-                        .replace("Fluorinated gases (residual estimate)", "F-gases (residual)")}</span>
-                      <span class="bar-track">
-                        <span style={`width:${(item.share / gasItems[0].share) * 100}%;background:${item.color}`} />
-                      </span>
-                      <span class="bar-value">{pct(item.share)}</span>
-                    </div>
-                  ))}
-                  <p class="bar-foot">
-                    CO₂-equivalents use 100-year global warming potentials. F-gases
-                    are a residual estimate. The total differs from the sector
-                    inventory because the datasets cover different gases and years.
-                  </p>
-                </div>
-              </div>
-            </div>
-            <aside class="panel">
-              <div class="panel-scroll">
-                <div class="panel-kicker">Physical sources · 2024</div>
-                <h2>What is it made of?</h2>
-                <p class="panel-lede">
-                  Coal is still the single largest source of CO₂. Oil and gas
-                  follow; cement, flaring and land-use change complete the
-                  picture.
-                </p>
-                <p class="panel-hint">
-                  By source and by gas answer different questions: one is the
-                  fuel or process, the other is the gas. They overlap, so never
-                  add the two charts together.
-                </p>
-                <div class="formula">
-                  <span>CO₂ · fossil + land use</span>
-                  <b>{gt(byFuel.worldTotalMt)}</b>
-                </div>
-                <div class="formula">
-                  <span>All greenhouse gases · CO₂e</span>
-                  <b>{gt(byGas.worldTotalMtCO2e)}</b>
-                </div>
-              </div>
-              <SourceNote short="Our World in Data (CC-BY 4.0)" />
-            </aside>
-          </div>
-        </section>
       </div>
     </div>
 
-    <div class="tab-row" data-tab-row="temperature">
+    <div class="tab-row" data-tab-row="climate">
       <div class="slides-h">
         <section
-          class="slide slide-temperature"
-          id="slide-temperature"
-          data-slide="temperature"
-          data-title="Attribution"
-          data-crumb="Warming / Attribution"
+          class="slide slide-science"
+          id="slide-science"
+          data-slide="science"
+          data-title="Science"
+          data-crumb="Climate / Science"
         >
-          <div class="slide-grid warming-layout">
-            <div class="stage">
-              <WarmingChart data={attribution} current={warmingCurrent} series={tempSeries.series} />
-            </div>
-            <aside class="panel">
-              <div class="panel-scroll">
-                <div class="panel-kicker">Warming · {attribution.referencePeriod}</div>
-                <h2>Why is it warming?</h2>
-                <p class="panel-lede">
-                  The thin line is the annual observed temperature; the thick
-                  line is a 10-year moving average. The driver breakdown adds
-                  the warming effects, then subtracts the cooling ones. The net
-                  of these drivers is about {fmtC(attributionNet)} °C for
-                  {" "}{attribution.referencePeriod}.
-                </p>
-                <div class="driver-list">
-                  {driverRows.map((driver) => (
-                    <button
-                      type="button"
-                      class="driver-row"
-                      data-driver-row={driver.id}
-                    >
-                      <span class="swatch" style={`background:${driver.color}`} />
-                      <span class="driver-name">{driver.label}</span>
-                      <span class="driver-value">{fmtC(driver.warmingC)} °C</span>
-                    </button>
-                  ))}
-                </div>
-                <p class="warming-note" data-warming-note>
-                  Click a driver for its range and source. Cooling is drawn as
-                  negative, so the bar never pretends that gross drivers are the
-                  same as observed warming.
-                </p>
-                <p class="panel-hint">
-                  Human-induced warming today is ≈{warmingCurrent.humanInducedWarming.valueC} °C
-                  ({warmingCurrent.humanInducedWarming.period}); the observed
-                  single year {warmingCurrent.latestSingleYearObserved.year} was
-                  {warmingCurrent.latestSingleYearObserved.valueC.toFixed(2)} °C.
-                  Latest complete year in the series: {latestYear.year},
-                  {latestYear.anomalyC.toFixed(2)} °C.
-                </p>
-              </div>
-              <SourceNote short="IPCC AR6 (CC-BY 4.0) · HadCRUT5 (OGL) · IGCC/ESSD · WMO" />
-            </aside>
-          </div>
+          <ScienceSlide
+            fuel={fuelItems}
+            fuelYear={byFuel.referenceYear}
+            fuelTotal={byFuel.worldTotalMt}
+            gas={gasItems}
+            gasYear={byGas.referenceYear}
+            gasTotal={byGas.worldTotalMtCO2e}
+            cumulative={cumulativeItems}
+            cumulativeYear={cumulative.referenceYear}
+            tempSeries={tempSeries.series}
+            attribution={attribution}
+            warmingCurrent={warmingCurrent}
+          />
         </section>
       </div>
     </div>
@@ -353,15 +242,17 @@ const latestYear = tempSeries.series.at(-1)!;
           <div class="stats-page">
             <div class="stats-head">
               <div class="panel-kicker">The numbers, now</div>
-              <h2>Big numbers, honest labels</h2>
+              <h2>What should I care about?</h2>
               <p class="panel-lede">
                 These are emulated estimates: each is anchored to a measured
-                value and ticks at a documented rate. They are not live sensors.
+                value and ticks at a documented rate. Click any card for the
+                context behind it — what it means, and what it does not mean.
               </p>
             </div>
             <div class="stats-grid">
               <LiveCounter
                 label="Carbon dioxide in the atmosphere"
+                factId="co2"
                 unit="ppm"
                 anchorValue={co2conc.anchor.ppm}
                 anchorISO={`${co2conc.anchor.date}-15T00:00:00Z`}
@@ -372,6 +263,7 @@ const latestYear = tempSeries.series.at(-1)!;
               />
               <LiveCounter
                 label="Human-induced warming vs 1850–1900"
+                factId="warming"
                 unit="°C"
                 anchorValue={warmingCurrent.humanInducedWarming.valueC}
                 anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
@@ -382,6 +274,7 @@ const latestYear = tempSeries.series.at(-1)!;
               />
               <LiveCounter
                 label={`Fossil CO₂ emitted so far in ${YEAR_NOW}`}
+                factId="emitted"
                 unit="t CO₂"
                 anchorValue={0}
                 anchorISO={emitted.iso}
@@ -392,6 +285,7 @@ const latestYear = tempSeries.series.at(-1)!;
               />
               <LiveCounter
                 label={`Plastic produced worldwide in ${YEAR_NOW}`}
+                factId="plastic"
                 unit="t"
                 anchorValue={0}
                 anchorISO={emitted.iso}
@@ -401,69 +295,50 @@ const latestYear = tempSeries.series.at(-1)!;
                 short="Our World in Data / Geyer et al. (CC-BY 4.0)"
               />
             </div>
+            <div class="stats-takeaway">
+              <div class="panel-kicker">Putting it in proportion</div>
+              <p>
+                The global average is about <b>{globalPerCapita.toFixed(1)} t CO₂</b>
+                per person per year. Country averages vary widely: the United
+                States is {perCapitaOf("United States")?.toFixed(1)} t, the EU
+                {perCapitaOf("European Union")?.toFixed(1)} t, India
+                {perCapitaOf("India")?.toFixed(1)} t. Personal choices act mainly
+                through transport, buildings, food and goods; electricity and
+                industry are shaped by infrastructure and policy.
+              </p>
+            </div>
             <p class="stats-foot">
               Carbon dioxide is the climate gas; carbon monoxide is not a
               meaningful warming driver. The 1.5 °C and 2 °C figures are Paris
               limits, not the current temperature.
             </p>
           </div>
-        </section>
-      </div>
-    </div>
 
-    <div class="tab-row" data-tab-row="historical">
-      <div class="slides-h">
-        <section
-          class="slide"
-          id="slide-cumulative"
-          data-slide="cumulative"
-          data-title="Cumulative"
-          data-crumb="History / Cumulative"
-        >
-          <div class="slide-grid">
-            <div class="stage">
-              <SimpleRing
-                items={cumulativeItems}
-                centerValue={`1750→${cumulative.referenceYear}`}
-                centerLabel="all-time CO₂ incl. land use"
-                subtitle="cumulative historical emissions"
-                ariaLabel="Cumulative historical CO2 emissions by country"
-              />
+          <div
+            class="stat-overlay"
+            data-stat-overlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stat-title"
+            hidden
+          >
+            <div class="stat-modal">
+              <button type="button" class="ct-close" data-stat-close aria-label="Close context">×</button>
+              <div class="panel-kicker" data-stat-kicker></div>
+              <h2 id="stat-title" data-stat-title></h2>
+              <div class="stat-body" data-stat-body></div>
+              <p class="stat-source" data-stat-source></p>
             </div>
-            <aside class="panel">
-              <div class="panel-scroll">
-                <div class="panel-kicker">History · 1750–{cumulative.referenceYear}</div>
-                <h2>Who emitted over time?</h2>
-                <p class="panel-lede">
-                  Cumulative emissions are the best available proxy for
-                  historical responsibility. The United States has emitted about
-                  a fifth of all CO₂ since 1750; China is second.
-                </p>
-                <ul class="legend-list">
-                  {cumulativeItems.map((item) => (
-                    <li>
-                      <span class="swatch" style={`background:${item.color}`} />
-                      <span class="legend-name">{item.label}</span>
-                      <span class="legend-share">{pct(item.share)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p class="panel-hint">
-                  Includes land-use change. The remaining countries are bundled
-                  as Rest of world; cumulative coverage before 1950 is weaker.
-                </p>
-              </div>
-              <SourceNote short="Our World in Data (CC-BY 4.0)" />
-            </aside>
           </div>
         </section>
       </div>
     </div>
+
   </div>
 
   <div class="deck-controls" aria-label="Slide controls">
     <button type="button" class="deck-arrow" data-prev aria-label="Previous graph">←</button>
-    <span class="deck-count" data-deck-count>01 / 06</span>
+    <span class="deck-count" data-deck-count>01 / 02</span>
     <button type="button" class="deck-arrow" data-next aria-label="Next graph">→</button>
   </div>
 
@@ -496,6 +371,88 @@ const latestYear = tempSeries.series.at(-1)!;
       };
       requestAnimationFrame(tick);
     }
+
+    // ---------- stats context overlays ----------
+    const statFacts: Record<string, { kicker: string; title: string; body: string[]; source: string }> = {
+      co2: {
+        kicker: "Atmospheric CO₂ · NOAA Mauna Loa",
+        title: "Why carbon dioxide matters",
+        body: [
+          "CO₂ is the main long-lived greenhouse gas. It absorbs outgoing infrared radiation and warms the surface. A share stays in the atmosphere for centuries, so cumulative emissions set the long-term temperature.",
+          "The current level is about 431 ppm, roughly 50% above the pre-industrial level of ~280 ppm. The seasonal sawtooth comes from Northern Hemisphere plants; the upward trend is fossil fuel use and land-use change.",
+        ],
+        source: "NOAA Global Monitoring Laboratory; IPCC AR6 WGI (CC-BY 4.0).",
+      },
+      warming: {
+        kicker: "Human-induced warming · IGCC/ESSD",
+        title: "What 1.4 °C means",
+        body: [
+          "This is the human-caused part of warming relative to 1850–1900, not a weather forecast. It is currently about 1.37 °C and rising at roughly 0.27 °C per decade.",
+          "1.5 °C and 2 °C are Paris Agreement limits, not today's temperature. Every fraction of a degree increases the frequency and intensity of heatwaves, heavy rain, drought and sea-level rise.",
+        ],
+        source: "Indicators of Global Climate Change 2025 (ESSD); IPCC AR6 WGI (CC-BY 4.0).",
+      },
+      emitted: {
+        kicker: "Fossil CO₂ · global rate",
+        title: "What one year of emissions means",
+        body: [
+          "At about 38.6 Gt per year, the world emits roughly 1,223 tonnes of fossil CO₂ every second.",
+          "The global average is about 4.7 t per person per year, but country averages range from around 2 t to over 20 t. Personal choices matter, but infrastructure and policy set much of the baseline.",
+        ],
+        source: "Our World in Data (CC-BY 4.0); IPCC AR6.",
+      },
+      plastic: {
+        kicker: "Plastic production · global rate",
+        title: "Plastic is a different problem",
+        body: [
+          "This counter tracks production (~460 Mt per year in 2019), not waste or pollution. Most plastic ever produced has never been recycled; it fragments into microplastics and persists in ecosystems.",
+          "Plastic is not a major direct climate driver compared with CO₂. Its main harms are ecological and waste-related, so keep the units separate rather than converting everything to carbon.",
+        ],
+        source: "Our World in Data / Geyer et al. (CC-BY 4.0).",
+      },
+    };
+    const statOverlay = document.querySelector<HTMLElement>("[data-stat-overlay]");
+    const statKicker = document.querySelector<HTMLElement>("[data-stat-kicker]");
+    const statTitle = document.querySelector<HTMLElement>("[data-stat-title]");
+    const statBody = document.querySelector<HTMLElement>("[data-stat-body]");
+    const statSource = document.querySelector<HTMLElement>("[data-stat-source]");
+    const statClose = document.querySelector<HTMLElement>("[data-stat-close]");
+    const closeStat = () => {
+      if (!statOverlay) return;
+      statOverlay.hidden = true;
+      document.body.classList.remove("stat-open");
+    };
+    const openStat = (id: string) => {
+      const fact = statFacts[id];
+      if (!fact || !statOverlay) return;
+      if (statKicker) statKicker.textContent = fact.kicker;
+      if (statTitle) statTitle.textContent = fact.title;
+      if (statBody) statBody.innerHTML = fact.body.map((paragraph) => `<p>${paragraph}</p>`).join("");
+      if (statSource) statSource.textContent = fact.source;
+      statOverlay.hidden = false;
+      document.body.classList.add("stat-open");
+      statClose?.focus();
+    };
+    document.querySelectorAll<HTMLElement>("[data-fact]").forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if ((event.target as Element).closest("a")) return;
+        if (card.dataset.fact) openStat(card.dataset.fact);
+      });
+      card.addEventListener("keydown", (event) => {
+        if ((event.target as Element).closest("a")) return;
+        if ((event.key === "Enter" || event.key === " ") && card.dataset.fact) {
+          event.preventDefault();
+          openStat(card.dataset.fact);
+        }
+      });
+    });
+    statClose?.addEventListener("click", closeStat);
+    statOverlay?.addEventListener("click", (event) => {
+      if (event.target === statOverlay) closeStat();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && statOverlay && !statOverlay.hidden) closeStat();
+    });
 
     // ---------- deck navigation ----------
     const deck = document.getElementById("deck");
@@ -624,6 +581,13 @@ const latestYear = tempSeries.series.at(-1)!;
 
     addEventListener("keydown", (event) => {
       if (event.defaultPrevented) return;
+      if (
+        document.body.classList.contains("science-open") ||
+        document.body.classList.contains("table-open") ||
+        document.body.classList.contains("stat-open")
+      ) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -660,10 +624,25 @@ const latestYear = tempSeries.series.at(-1)!;
 
     // initial state: deep link or the first slide
     history.scrollRestoration = "manual";
+    const legacySlides: Record<string, string> = {
+      "slide-sources": "science",
+      "slide-temperature": "science",
+      "slide-cumulative": "science",
+    };
+    addEventListener("hashchange", () => {
+      const hash = location.hash.replace("#", "");
+      const id = legacySlides[hash] ?? hash.replace(/^slide-/, "");
+      if (id && document.getElementById(`slide-${id}`)) {
+        goTo(id, false, false);
+      }
+    });
     requestAnimationFrame(() => {
       const hash = location.hash.replace("#", "");
-      if (hash) goTo(hash.replace(/^slide-/, ""), false, false);
-      else update();
+      if (hash) {
+        goTo(legacySlides[hash] ?? hash.replace(/^slide-/, ""), false, false);
+      } else {
+        update();
+      }
     });
   </script>
 </Base>

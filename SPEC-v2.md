@@ -10,6 +10,12 @@ Author: engineering review, 2026-12-05.
 > arrows. The "scrollable chapter pages" recommendation elsewhere in this
 > document was not adopted. The performance rules — no whole-SVG scale, no
 > filter-based animation, no on-arc label clutter — still apply.
+>
+> **Later iteration:** Sources & gases, Warming, and History/cumulative were
+> merged into one Climate slide; the country ring gained in-band country
+> labels, rotation/zoom, a ratio-bar list, a sector/fuel carousel, and a
+> searchable all-countries table. See the current-request checklist in
+> `PLAN.md` for the authoritative state.
 
 This document is deliberately a clean-sheet specification. It describes what the
 site should do, not what the current code does. The current implementation is

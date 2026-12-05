@@ -18,28 +18,114 @@ full specification live in SPEC-v2.md.
 - **Kept the full-screen deck**, but removed the whole-SVG zoom and glow
   filters that caused the group-click freeze.
 - **New Countries slide**
-  - Nested ring: outer emissions, inner population; no on-arc label clutter.
+  - Thicker nested ring: outer emissions, inner population; country names in
+    the outer band where the arc has room.
   - Produced ↔ Consumed lens toggle.
   - EU and Rest of world split **in place**, with breadcrumb, group totals,
-    member lists, and no "100% of the world" illusion.
-  - Country detail panel: share, absolute, population share, ratio,
-    per-capita, cumulative share, produced-vs-consumed bars, sector mix,
-    fuel mix.
+    all-EU searchable member list, and no "100% of the world" illusion.
+  - Selecting a country rotates both rings to face right, shifts/zooms the
+    ring modestly, widens the panel, and opens a detail panel: share,
+    absolute, population share, ratio, per-capita, cumulative, and a
+    sector/fuel vertical-bar carousel.
+  - Rows use a ratio bar (emissions share ÷ population share) instead of a
+    population column, sorted by emissions share.
   - **All-countries table** (213 rows): searchable, sortable, with share,
     absolute, population share, per-person, ratio and cumulative where
-    available. The EU is un-bundled; Rest of world is not shown as a country.
-  - Selection dims context; Escape/back returns one level.
+    available. Rows select a country; the EU is un-bundled; Rest of world is
+    not shown as a country.
+  - Escape/back returns one level; external selections get a badge.
 - **New minimap** — slim rail, active pill, labels only on hover.
-- **Warming slide** — temperature line instead of 176 bars; horizontal
-  driver waterfall that includes cooling and a net marker; driver rows update
-  a detail note with range.
-- **Sources & gases** — larger bars, explicit total reconciliation notes.
-- **Stats** — 2×2 dashboard, 2-decimal warming, no 9-decimal odometer.
-- **Cumulative** — clean ring + legend.
-- **Performance** — group click ~4 ms handler, no frame >50 ms under 6× CPU
-  throttle (v1 measured 300–433 ms frames / 3–14 fps).
+- **Climate slide** — one combined science slide: temperature line on the
+  left; CO2-by-source and greenhouse-gas bars (with warming drivers) along the
+  bottom; cumulative ring on the right. Clicking a panel expands it with the
+  related info on the right.
+- **Stats** — "What should I care about?" 2×2 dashboard, 2-decimal warming,
+  clickable cards with sourced context, and a global per-capita comparison.
+- **Performance** — country selection ~17–40 ms handler, no frame >50 ms under
+  4× CPU throttle (v1 measured 300–433 ms frames / 3–14 fps).
 - **Keyboard** — ring segments focusable, Enter/Space selects, Escape backs
-  out; panel scrolling is not hijacked by the deck arrows.
+  out; overlays block deck keys; panel scrolling is not hijacked.
+
+## Current request — 2026-12-05
+
+Work through these in order; tick each one only after screenshot/behaviour
+verification.
+
+### Countries slide
+
+- [x] Remove the produced-vs-consumed bars from the country detail panel.
+- [x] Rebuild the ring labels: "Outer ring · % global share of emissions"
+      above the outer ring and "Inner ring · % global share of population" in
+      the inner circle; remove the duplicated centre/caption copy and the big
+      centre total (move the total into the panel header).
+- [x] Replace the panel's "Pop." column with a small horizontal ratio bar
+      (n× global average per person), keeping the list sorted by emissions
+      share.
+- [x] On country selection, rotate the outer and inner rings so the selected
+      country faces right; shift the chart left; add a modest zoom. Verified:
+      no frame >50 ms, no clipping at 1280/1600/1920.
+- [x] Make every EU member reachable from the EU group panel (all 27, with a
+      search/filter), not just the top 9 + bundle. All-countries table rows
+      also select a country.
+- [x] Enlarge the detail panel and its typography when a country/group is
+      selected.
+- [x] Replace the two horizontal sector/fuel bars with one larger vertical
+      stacked bar carousel (sector ↔ fuel) with tabs/swipe and a bigger legend.
+- [x] Add country names inside the outer ring band where the arc has room
+      (preferred over flags); make both rings thicker.
+- [x] Add sector labels inside the sector ring where there is room.
+- [ ] Add top companies per sector when a sector is clicked — **blocked on a
+      verified company/sector dataset** (Carbon Majors or similar). The sector
+      panel currently says the data is not yet in the dataset.
+
+### Combined science slide
+
+- [x] Merge Sources & gases, Warming, and History/cumulative into one slide:
+      temperature on the left; source + greenhouse-gas charts along the bottom;
+      cumulative pie on the right.
+- [x] Add the warming-driver breakdown to the greenhouse-gas panel.
+- [x] Remove the permanent right-hand info box on this slide. Clicking a chart
+      expands it, centred, with the associated info panel on the right.
+- [x] Make the combined layout readable at 1280–1920 px and on mobile; verified
+      with screenshots. Mobile stacks the panels and scrolls the slide.
+
+### Live estimates
+
+- [x] Make the stats cards clickable: each expands with a longer sourced note.
+- [x] Add a "what matters on an average day" framing and a small set of
+      everyday-action facts — only with verified sources. Added the global
+      per-capita comparison and sourced context overlays for CO2, warming,
+      emitted CO2 and plastic.
+- [ ] Add more diverse everyday facts (AI electricity/water, beef vs driving,
+      hot showers, data centres/streaming/crypto) once each has a solid source
+      and a clear functional unit.
+- [ ] Brainstorm / source list for later:
+      - AI electricity demand and water use; how large is it relative to
+        global emissions? Candidate sources: IEA Electricity reports / data
+        centre commentary; Lawrence Berkeley National Lab US data-centre
+        reports; UNEP water material. Keep electricity (TWh) and water (L)
+        as separate units, then show the CO2e conversion with a grid factor.
+      - 1 kg beef vs miles driven / hot showers: use OWID environmental
+        impacts of food for the food footprint and DEFRA/EPA conversion
+        factors for driving and water heating. State the car, shower volume
+        and grid mix; do not ship a meme number.
+      - Why atmospheric CO2 is a problem; the greenhouse effect in one
+        sourced paragraph (NOAA/NASA/IPCC).
+      - Plastic: production vs waste vs recycling; consequences in their own
+        units, not forced into CO2 (OWID/Geyer, UNEP).
+      - Data-centre / streaming / crypto energy comparisons; IEA and
+        academic estimates, with a clear boundary.
+      - Personal actions at 10× / 100× scale (flight, car, diet, home);
+        IPCC AR6 WGIII, Project Drawdown, national conversion factors.
+- [ ] Add an "Actions / Perspective" tab once the sourced action data exists.
+
+### Data / research tasks
+
+- [ ] Company-level dataset for sector panels (Carbon Majors / CDP).
+- [ ] Source pack for everyday-action facts (OWID food, DEFRA/ICCT, IEA,
+      EPA, UNEP).
+- [ ] Lazy-load full country sector/fuel details so every country in the
+      table can open a detail panel without bloating the initial HTML.
 
 ## Next
 
@@ -53,8 +139,8 @@ full specification live in SPEC-v2.md.
 - **Historical trend** for selected countries (absolute / per-capita / share).
 - **Trade lens** (net carbon imports) and fair-share dumbbell.
 - **Light theme** (tokens already centralised).
-- **About/data page** — restore the caveats list and make the methodology
-  explicit; currently it lists sources but the caveats are commented out.
+- **Lazy-load full country detail** so every country row can show sector/fuel
+  data without bloating the initial HTML.
 
 ## Working agreements
 

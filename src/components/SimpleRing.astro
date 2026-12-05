@@ -1,9 +1,10 @@
 ---
-import { buildArcs } from "../lib/ring";
+import { arcLabelPoint, buildArcs } from "../lib/ring";
 
 interface Item {
   id: string;
   label: string;
+  short?: string;
   share: number;
   color: string;
   detail: string;
@@ -14,11 +15,20 @@ interface Props {
   centerLabel: string;
   subtitle?: string;
   ariaLabel: string;
+  labelThreshold?: number;
 }
 
-const { items, centerValue, centerLabel, subtitle, ariaLabel } = Astro.props;
+const {
+  items,
+  centerValue,
+  centerLabel,
+  subtitle,
+  ariaLabel,
+  labelThreshold = 0.05,
+} = Astro.props;
 const CX = 380;
 const CY = 380;
+const LABEL_RADIUS = 278;
 const arcs = buildArcs(
   items.map((item) => ({
     id: item.id,
@@ -32,6 +42,17 @@ const arcs = buildArcs(
   240,
   0.005,
 );
+const labels = arcs
+  .map((arc) => {
+    const item = items.find((candidate) => candidate.id === arc.id);
+    if (!item || item.share < labelThreshold) return null;
+    const text = item.short ?? item.label;
+    const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
+    if (arcLength < text.length * 6.8 + 14) return null;
+    const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+    return { ...item, text, point };
+  })
+  .filter((label): label is NonNullable<typeof label> => label != null);
 ---
 
 <div class="simple-ring" data-simple-ring>
@@ -48,6 +69,18 @@ const arcs = buildArcs(
           >
             <title>{arc.label}</title>
           </path>
+        ))}
+      </g>
+      <g class="ring-labels" pointer-events="none">
+        {labels.map((label) => (
+          <text
+            x={label.point.x}
+            y={label.point.y + 4}
+            text-anchor="middle"
+            class="ring-seg-label"
+          >
+            {label.text}
+          </text>
         ))}
       </g>
     </svg>
