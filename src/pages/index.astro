@@ -157,27 +157,30 @@ const sectorContributors = Object.fromEntries(
       .map(([name, entry]) => {
         const mix = entry.sectorMix?.find((item) => item.label === sector.label);
         const total = entry.totalMtCO2e;
-        const pop = populationLookup.get(name)?.populationShare;
-        if (!mix || !total || !pop) return null;
+        if (!mix || !total || sector.share <= 0) return null;
         const valueMt = mix.share * total;
         const share = valueMt / sector.valueMtCO2e;
         return {
           label: name,
           share,
           valueMt,
-          ratio: share / pop,
+          mix: mix.share,
+          relative: mix.share / sector.share,
           color: colorFor(name),
         };
       })
       .filter((row): row is NonNullable<typeof row> => row != null);
+    const significant = rows.filter((row) => row.valueMt >= 5);
     return [
       sector.label,
       {
-        topShare: [...rows].sort((a, b) => b.share - a.share).slice(0, 8),
-        topRatio: [...rows]
-          .filter((row) => row.share >= 0.0005)
-          .sort((a, b) => b.ratio - a.ratio)
-          .slice(0, 8),
+        topShare: [...rows].sort((a, b) => b.share - a.share).slice(0, 6),
+        topRelative: [...significant]
+          .sort((a, b) => b.relative - a.relative)
+          .slice(0, 6),
+        bottomRelative: [...significant]
+          .sort((a, b) => a.relative - b.relative)
+          .slice(0, 6),
       },
     ];
   }),
@@ -186,7 +189,8 @@ const sectorItems = sectorBaseItems.map((item) => ({
   ...item,
   contributors: sectorContributors[item.label] ?? {
     topShare: [],
-    topRatio: [],
+    topRelative: [],
+    bottomRelative: [],
   },
 }));
 

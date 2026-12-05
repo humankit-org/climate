@@ -18,35 +18,42 @@ minimap rail (active pill, labels on hover) and top-right slide arrows.
 slide), Stats (emulated counters with context overlays).
 
 The Countries slide uses a thicker nested ring (outer emissions, inner
-population) with a Produced ↔ Consumed toggle. Country names are drawn inside
-the outer band where the arc has room; the center only explains the inner
-ring. Rows carry a ratio bar (emissions share ÷ population share). Selecting a
-country rotates both rings so its arcs face right, applies a size-dependent
-zoom (US ~1.31×, EU member ~1.8×, small member up to 1.9×), enlarges the panel
-to up to 600 px, and opens a detail panel with horizontal sector/fuel bars. The
-hover tooltip follows the pointer bottom-right and disappears as soon as the
-pointer leaves an arc. Leaving the Country slide dispatches `country:reset`, so
-the ring returns to the world view.
+population) with a Produced ↔ Consumed toggle, defaulting to **Consumed**.
+Country names are drawn inside the outer band where the arc has room; the
+center only explains the inner ring. Rows carry a ratio bar (emissions share ÷
+population share). Selecting a country rotates both rings so its arcs face
+right, applies a size-dependent zoom (US ~1.31×, EU member ~1.8×, small member
+up to 1.9×), enlarges the panel to up to 600 px, and opens a detail panel with
+horizontal sector/fuel bars. The ring's left shift grows with zoom, keeping the
+selected arc just before the panel while pushing the rest off-screen. The hover
+tooltip follows the pointer bottom-right and disappears as soon as the pointer
+leaves an arc. Leaving the Country slide dispatches `country:reset`, so the ring
+returns to the world view.
 
 EU and Rest of world open a **focused member ring**: the group's members fill
-the ring, the panel keeps the group's world share, and the EU shows all 27
-member arcs plus the searchable member list. Clicking a member selects it;
-back returns to the group, then the world. The all-countries overlay (213
-countries) has search/sort and rows that select a country.
+the ring, the panel keeps the group's world share with four stat tiles, and the
+EU shows all 27 member arcs plus the searchable member list. Clicking any
+member keeps the group focus and selects that member; back returns to the group,
+then the world. The all-countries overlay (213 countries) has search/sort and
+rows that select a country; its share and ratio columns follow the selected
+lens, while Mt CO₂, per-person and cumulative values stay territorial/current.
 
 The Sectors slide is interactive: click a sector (or a row) to rotate it to the
 right and zoom it, then show what it includes/excludes, why it matters, what
-part of daily life it touches, and a source. It also shows two country bar
-lists: largest contributors to that sector, and highest sector share relative
-to population. The data-gap note explains why company-level rankings are not
-shipped. Sector copy lives in `data/sector-context.json` (curated, qualitative).
+part of daily life it touches, and a source. It also shows three country bar
+lists: largest contributors to that sector, most concentrated (country sector
+share ÷ global sector share), and least concentrated. The data-gap note explains
+why company-level rankings are not shipped. Sector copy lives in
+`data/sector-context.json` (curated, qualitative).
 
 The Climate slide combines a taller temperature chart, shorter CO2-by-source
 and greenhouse-gas bar panels, and the cumulative ring. There is no permanent
 info panel; clicking a panel expands it with its info/source on the right.
-The cumulative expanded view is a nested interactive ring (outer cumulative
-share, inner population share) with hover, selected-country rotation, click-to-
-toggle, and an EU group with all 27 subdivisions.
+The compact cumulative panel shows a country bar chart below the ring; the
+expanded view is a nested interactive ring (outer cumulative share, inner
+population share) with hover, click-to-toggle, and an EU group with all 27
+subdivisions. The two rings rotate independently so a selected country's
+cumulative and population arcs both face right.
 
 The Stats slide focuses on "what should I care about?", has clickable cards with
 longer sourced context, and a global per-capita comparison. Clicking a card
@@ -81,11 +88,26 @@ Gotchas learned (don't reintroduce):
   note sits at the bottom and the panel content scrolls.
 - The detail panel grows to 600 px and the ring uses a size-dependent
   `--ring-zoom` (`zoomForShare`) with `.is-country`; group focus is 1.2× and
-  all 27 EU members fill the ring. The hover tooltip is fixed, follows the
-  pointer bottom-right, and hides as soon as the pointer leaves an arc.
-- The group-focus axis label is hidden; the panel carries the group's world
-  share. Do not reintroduce the tiny in-place group split — it made EU
-  members unclickable.
+  all 27 EU members fill the ring. `--ring-shift` is derived from the zoom and
+  stage width, using the outer arc radius (340/410 of the wrapper half, not the
+  wrapper half) so the selected arc lands just before the panel; stronger zooms
+  move the ring further left. The hover tooltip is fixed, follows the pointer
+  bottom-right, and hides as soon as the pointer leaves an arc.
+- **Normalise group positions before computing a selection angle.** `buildArcs`
+  normalises shares within the visible ring (an EU member's world share becomes
+  its share of the EU ring). `positionVisible` must divide by the visible total
+  too; mixing raw world shares with normalised geometry points the selected
+  arc at the wrong angle. The same rule applies to the cumulative explorer,
+  which also needs separate outer/inner rotations because cumulative and
+  population shares place a country at different angles.
+- `buildArcs` returns `frac` (the normalised share); use `arc.frac` for label
+  thresholds and aria/tooltips, not the raw `arc.share`.
+- The group-focus axis label is hidden, as is the axis label when a country is
+  selected; the panel carries the world/group share and four stat tiles. Do not
+  reintroduce the tiny in-place group split — it made EU members unclickable.
+- Use `ringMembers(expanded)` (which prefers `allMembers`) when testing whether
+  a clicked country belongs to the focused group. Checking only
+  `expanded.members` drops the group for EU members outside the top-nine split.
 - Leaving the Country slide dispatches `country:reset`; do not let the rotated
   /zoomed state leak into another slide.
 - Sector detail copy lives in `data/sector-context.json`; company data is not
@@ -94,8 +116,10 @@ Gotchas learned (don't reintroduce):
   placeholder on close; the live counter keeps ticking because the DOM node is
   preserved.
 - On mobile, the country and sector slides use fixed grid rows with an
-  internally scrolling panel; the Climate slide stacks its four panels and
-  scrolls; hide the slide arrows to avoid overlaying them.
+  internally scrolling panel; the Climate slide stacks its panels with natural
+  heights and scrolls (do not keep the desktop `flex:1` grid height on mobile,
+  or the cumulative ring/bars overlap the panels); hide the slide arrows to
+  avoid overlaying them.
 
 UI verification: headless Firefox cannot render in this environment
 (SWGL framebuffer error); use Playwright + Chromium installed to screenshot

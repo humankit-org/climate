@@ -7,6 +7,7 @@ export interface RingSegment {
 }
 
 export interface ArcSegment extends RingSegment {
+  frac: number;
   path: string;
   startAngle: number;
   endAngle: number;
@@ -92,6 +93,7 @@ export function buildArcs(
 
     const arc: ArcSegment = {
       ...segment,
+      frac: share,
       index,
       startAngle: start,
       endAngle: safeEnd,

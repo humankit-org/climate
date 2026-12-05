@@ -13,7 +13,8 @@ interface Contributor {
   label: string;
   share: number;
   valueMt: number;
-  ratio: number;
+  mix: number;
+  relative: number;
   color: string;
 }
 interface Item {
@@ -24,7 +25,11 @@ interface Item {
   valueMt: number;
   color: string;
   detail: Detail;
-  contributors: { topShare: Contributor[]; topRatio: Contributor[] };
+  contributors: {
+    topShare: Contributor[];
+    topRelative: Contributor[];
+    bottomRelative: Contributor[];
+  };
 }
 interface Props {
   items: Item[];
@@ -150,7 +155,8 @@ const labels = arcs
     label: string;
     share: number;
     valueMt: number;
-    ratio: number;
+    mix: number;
+    relative: number;
     color: string;
   };
   type Item = {
@@ -161,7 +167,11 @@ const labels = arcs
     valueMt: number;
     color: string;
     detail: Detail;
-    contributors: { topShare: Contributor[]; topRatio: Contributor[] };
+    contributors: {
+      topShare: Contributor[];
+      topRelative: Contributor[];
+      bottomRelative: Contributor[];
+    };
   };
 
   const CX = 380;
@@ -231,24 +241,30 @@ const labels = arcs
       `;
     };
 
-    const contributorRows = (rows: Contributor[], mode: "share" | "ratio") => {
-      if (!rows.length) return `<p class="panel-hint">No country breakdown available for this sector.</p>`;
+    const contributorRows = (
+      rows: Contributor[],
+      mode: "share" | "relative",
+    ) => {
+      if (!rows.length)
+        return `<p class="panel-hint">No country breakdown available for this sector.</p>`;
       const max = Math.max(
-        ...rows.map((row) => (mode === "share" ? row.share : row.ratio)),
+        ...rows.map((row) => (mode === "share" ? row.share : row.relative)),
         0.0001,
       );
       return `<div class="sector-country-list">${rows
         .map((row) => {
-          const value = mode === "share" ? row.share : row.ratio;
+          const value = mode === "share" ? row.share : row.relative;
           return `<div class="sc-row" title="${escape(row.label)}: ${pct(
             row.share,
-          )} of sector · ${row.ratio.toFixed(1)}× population share">
+          )} of global sector · ${pct(row.mix)} of the country's emissions · ${row.relative.toFixed(
+            2,
+          )}× the global sector share">
             <span class="sc-name"><i style="background:${row.color}"></i>${escape(row.label)}</span>
             <span class="sc-track"><span style="width:${(value / max) * 100}%;background:${row.color}"></span></span>
             <span class="sc-value">${
               mode === "share"
                 ? pct(row.share)
-                : `${row.ratio.toFixed(1)}× <em>${pct(row.share)}</em>`
+                : `${row.relative.toFixed(1)}× <em>${pct(row.mix)}</em>`
             }</span>
           </div>`;
         })
@@ -290,8 +306,12 @@ const labels = arcs
       </div>
       <h4 class="sector-list-head">Largest contributors to this sector</h4>
       ${contributorRows(item.contributors.topShare, "share")}
-      <h4 class="sector-list-head">Highest share relative to population</h4>
-      ${contributorRows(item.contributors.topRatio, "ratio")}
+      <h4 class="sector-list-head">Most concentrated in this sector</h4>
+      <p class="sector-list-sub">Sector share of the country's emissions ÷ the sector's share of global emissions. 1× = world average; 2× = twice as concentrated.</p>
+      ${contributorRows(item.contributors.topRelative, "relative")}
+      <h4 class="sector-list-head">Least concentrated in this sector</h4>
+      <p class="sector-list-sub">Countries with at least 5 Mt CO₂e in this sector. Low values mean the sector is a small part of their emissions.</p>
+      ${contributorRows(item.contributors.bottomRelative, "relative")}
       <p class="sector-gap"><b>Top companies:</b> not in this sector dataset. Carbon Majors tracks fossil fuel and cement producers, not the whole economy; a company lens needs a separate dataset and mapping.</p>
       <p class="sector-source">${escape(item.detail.source)}</p>
     `;

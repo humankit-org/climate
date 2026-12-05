@@ -16,7 +16,7 @@ const INNER_R = 194;
 const INNER_INNER = 134;
 const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 
-const valueOf = (node: CountryNode) => node.share;
+const valueOf = (node: CountryNode) => node.trade ?? node.share;
 const shortById = Object.fromEntries(
   data.items.map((node) => [node.id, node.short]),
 );
@@ -49,11 +49,14 @@ const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
 const ratioWidth = (ratio: number) => `${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
+const displayValue = (node: CountryNode) => node.trade ?? node.share;
+const displayRatio = (node: CountryNode) =>
+  node.pop > 0 ? displayValue(node) / node.pop : 0;
 
 const screenReaderRows = data.items
   .map(
     (node) =>
-      `${node.label}: ${pct(node.share)} of emissions, ${pct(node.pop)} of population`,
+      `${node.label}: ${pct(displayValue(node))} of consumption-based emissions, ${pct(node.pop)} of population`,
   )
   .join("; ");
 ---
@@ -61,7 +64,7 @@ const screenReaderRows = data.items
 <div class="country-root" data-country-root>
   <div class="ring-stage">
     <p class="ring-axis-label" data-axis-label>
-      Outer ring · % of global fossil CO₂ emissions
+      Outer ring · % of global consumption-based CO₂
     </p>
     <div class="ring-selection" data-ring-selection hidden></div>
     <div class="ring-wrap">
@@ -100,7 +103,7 @@ const screenReaderRows = data.items
         </g>
         <g class="ring-labels" pointer-events="none">
           {arcsOuter
-            .filter((arc) => arc.share >= 0.035)
+            .filter((arc) => arc.frac >= 0.035)
             .map((arc) => {
               const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
               return (
@@ -129,16 +132,16 @@ const screenReaderRows = data.items
   <aside class="panel country-panel">
     <div class="panel-top">
       <div class="mode-toggle" role="group" aria-label="Accounting lens">
-        <button type="button" class="active" data-mode="produced" aria-pressed="true">
+        <button type="button" data-mode="produced" aria-pressed="false">
           Produced <span>{data.year}</span>
         </button>
-        <button type="button" data-mode="consumed" aria-pressed="false">
+        <button type="button" class="active" data-mode="consumed" aria-pressed="true">
           Consumed <span>{data.consumptionYear}</span>
         </button>
       </div>
       <div class="panel-scroll" data-panel-content>
         <div class="panel-kicker">
-          World · {gt(data.worldTotalMt)} fossil CO₂ · {data.year}
+          World · consumption-based CO₂ · {data.consumptionYear}
         </div>
         <h2>Who emits?</h2>
         <p class="panel-lede">
@@ -148,7 +151,7 @@ const screenReaderRows = data.items
         <div class="seg-head">
           <span>Country</span>
           <span>Share</span>
-          <span title="Emissions share divided by population share">× avg</span>
+          <span title="Consumption share divided by population share">× avg</span>
         </div>
         <div class="seg-list" data-seg-list>
           {data.items.map((node) => (
@@ -156,19 +159,19 @@ const screenReaderRows = data.items
               type="button"
               class="seg-row"
               data-select={node.id}
-              aria-label={`${node.label}, ${pct(node.share)} of emissions`}
+              aria-label={`${node.label}, ${pct(displayValue(node))} of consumption-based emissions`}
             >
               <span class="swatch" style={`background:${node.color}`}></span>
               <span class="seg-name">{node.label}</span>
-              <span class="seg-val">{pct(node.share)}</span>
+              <span class="seg-val">{pct(displayValue(node))}</span>
               <span class="ratio-cell">
                 <span class="ratio-track">
                   <span
-                    style={`width:${ratioWidth(node.pop > 0 ? node.share / node.pop : 0)};background:${node.color}`}
+                    style={`width:${ratioWidth(displayRatio(node))};background:${node.color}`}
                   />
                 </span>
                 <span class="ratio-val">
-                  {(node.pop > 0 ? node.share / node.pop : 0).toFixed(1)}×
+                  {displayRatio(node).toFixed(1)}×
                 </span>
               </span>
             </button>
@@ -179,8 +182,8 @@ const screenReaderRows = data.items
         </button>
         <p class="panel-hint">
           The EU and Rest of world open a focused member ring; the panel keeps their
-          world share visible. The bar beside each country is its emissions share
-          divided by its population share.
+          world share visible. The bar beside each country is its consumption-based
+          emissions share divided by its population share.
         </p>
       </div>
     </div>
@@ -217,11 +220,11 @@ const screenReaderRows = data.items
         <thead>
           <tr>
             <th><button type="button" class="ct-sort" data-sort="label">Country</button></th>
-            <th><button type="button" class="ct-sort" data-sort="share">Share</button></th>
+            <th><button type="button" class="ct-sort" data-sort="share" title="Share under the selected Produced or Consumed lens">Share</button></th>
             <th class="ct-mt"><button type="button" class="ct-sort" data-sort="mt">Mt CO₂</button></th>
             <th class="ct-pop"><button type="button" class="ct-sort" data-sort="pop">Pop. share</button></th>
             <th><button type="button" class="ct-sort" data-sort="perCapita">Per person</button></th>
-            <th><button type="button" class="ct-sort" data-sort="ratio">Ratio</button></th>
+            <th><button type="button" class="ct-sort" data-sort="ratio" title="Selected-lens share divided by population share">Ratio</button></th>
             <th class="ct-cum"><button type="button" class="ct-sort" data-sort="cumulative">Cumulative</button></th>
           </tr>
         </thead>
@@ -230,8 +233,11 @@ const screenReaderRows = data.items
     </div>
     <p class="ct-foot">
       The ring bundles the EU-27; the table lists its member states individually.
-      Per-person values are national averages. Cumulative values are shown where
-      the source provides them. Source: Our World in Data (CC-BY 4.0).
+      Share and ratio follow the selected Produced/Consumed lens; Mt CO₂,
+      population share, per-person and cumulative values are territorial or
+      current. Per-person values are national averages. Cumulative values are
+      shown where the source provides them. Source: Our World in Data (CC-BY
+      4.0).
     </p>
   </div>
 
@@ -318,10 +324,12 @@ const screenReaderRows = data.items
     const selectionBadge = root.querySelector<HTMLElement>("[data-ring-selection]");
     const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
     const panel = root.querySelector<HTMLElement>("[data-panel-content]");
+    const ringStage = root.querySelector<HTMLElement>(".ring-stage");
+    const ringWrap = root.querySelector<HTMLElement>(".ring-wrap");
     const modeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-mode]")];
     if (!svg || !tip || !panel) return;
 
-    let mode: "produced" | "consumed" = "produced";
+    let mode: "produced" | "consumed" = "consumed";
     let expanded: Node | null = null;
     let selected: Node | null = null;
     let outerStart = START;
@@ -349,9 +357,12 @@ const screenReaderRows = data.items
       visibleNodes().find((entry) => entry.node.id === id) ?? null;
 
     const positionVisible = (id: string, value: (node: Node) => number) => {
+      const visible = visibleNodes();
+      const total =
+        sum(visible.map(({ node }) => Math.max(0, value(node)))) || 1;
       let cursor = 0;
-      for (const { node } of visibleNodes()) {
-        const share = value(node);
+      for (const { node } of visible) {
+        const share = Math.max(0, value(node)) / total;
         if (node.id === id) return { start: cursor, share };
         cursor += share;
       }
@@ -578,8 +589,12 @@ const screenReaderRows = data.items
 
     const groupHTML = (group: Node) => {
       const share = valueOf(group);
+      const members = ringMembers(group);
       const count = group.memberCount ?? group.members?.length ?? 0;
       const noun = group.group === "EU" ? "member states" : "countries";
+      const pop = sum(members.map((node) => node.pop));
+      const mt = sum(members.map((node) => node.mt));
+      const ratio = pop > 0 ? share / pop : 0;
       const list = groupListHTML(group, groupQuery);
       return `
         <div class="panel-breadcrumb">
@@ -592,6 +607,14 @@ const screenReaderRows = data.items
         <p class="panel-lede"><b>${pct(share)}</b> of world ${
           mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
         }. The ring is focused on this group; this percentage is its world share. Use the list to find any member.</p>
+        <div class="stat-grid group-stats">
+          <div class="stat"><b>${pct(share)}</b><span>of world ${
+            mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
+          }</span></div>
+          <div class="stat"><b>${pct(pop)}</b><span>of world population</span></div>
+          <div class="stat"><b>${ratio.toFixed(1)}×</b><span>the global average per person</span></div>
+          <div class="stat"><b>${gt(mt)}</b><span>territorial CO₂ · ${data.year}</span></div>
+        </div>
         <input type="search" class="group-search" placeholder="Search ${noun}…" value="${escape(
           groupQuery,
         )}" data-group-search />
@@ -663,7 +686,9 @@ const screenReaderRows = data.items
         <div class="seg-head"><span>Country</span><span>Share</span><span title="Emissions share divided by population share">× avg</span></div>
         <div class="seg-list">${rows}</div>
         <button type="button" class="all-countries" data-open-table>Find any of ${data.table.length} countries →</button>
-        <p class="panel-hint">The EU and Rest of world open a focused member ring; the panel keeps their world share visible. The bar beside each country is its emissions share divided by its population share.</p>
+        <p class="panel-hint">The EU and Rest of world open a focused member ring; the panel keeps their world share visible. The bar beside each country is its ${
+          mode === "consumed" ? "consumption-based emissions" : "emissions"
+        } share divided by its population share.</p>
       `;
     };
 
@@ -732,15 +757,30 @@ const screenReaderRows = data.items
       } else if (selectedVisible && selected) {
         zoom = zoomForShare(valueOf(selected));
       }
-      root.style.setProperty("--ring-zoom", zoom.toFixed(3));
-      root.style.setProperty(
-        "--ring-shift",
-        selectedVisible ? "-8%" : expanded ? "-4%" : "0%",
-      );
       root.classList.toggle("is-detail", selected != null || expanded != null);
       root.classList.toggle("is-country", selected != null && selectedVisible);
       root.classList.toggle("is-group", expanded != null && selected == null);
       root.classList.toggle("is-focus", expanded != null);
+      root.style.setProperty("--ring-zoom", zoom.toFixed(3));
+      let shift = 0;
+      if (selectedVisible || expanded) {
+        const stageWidth = ringStage?.clientWidth ?? 0;
+        const ringWidth = ringWrap?.clientWidth ?? 0;
+        if (stageWidth > 0 && ringWidth > 0) {
+          // Keep the selected arc (parked at 3 o'clock) just inside the stage,
+          // using a little of the gap before the panel. Stronger zooms
+          // therefore push the ring further left.
+          const desiredRight = stageWidth + 22;
+          // The SVG viewBox is 820 wide; the outer arc radius is 340, so the
+          // visible ring edge sits inside the wrapper (410 units = half box).
+          const radius = (OUTER_R / 410) * (ringWidth / 2) * zoom;
+          const shiftPx = desiredRight - radius - stageWidth / 2;
+          shift = Math.min(-1, (shiftPx / ringWidth) * 100);
+        } else {
+          shift = selectedVisible ? -8 : -4;
+        }
+      }
+      root.style.setProperty("--ring-shift", `${shift.toFixed(2)}%`);
       modeButtons.forEach((button) => {
         const active = button.dataset.mode === mode;
         button.classList.toggle("active", active);
@@ -789,7 +829,7 @@ const screenReaderRows = data.items
         render();
         return;
       }
-      if (expanded && !expanded.members?.some((member) => member.id === id)) {
+      if (expanded && !ringMembers(expanded).some((member) => member.id === id)) {
         expanded = null;
       }
       selected = node;
@@ -873,11 +913,25 @@ const screenReaderRows = data.items
     const renderTable = () => {
       if (!tableBody) return;
       const query = tableQuery.trim().toLowerCase();
+      const tableValue = (row: CountryRow) =>
+        mode === "consumed" ? (row.trade ?? row.share) : row.share;
+      const tableRatio = (row: CountryRow) =>
+        row.pop > 0 ? tableValue(row) / row.pop : 0;
       const rows = data.table
         .filter((row) => row.label.toLowerCase().includes(query))
         .sort((a, b) => {
-          const av = a[sortKey];
-          const bv = b[sortKey];
+          const av =
+            sortKey === "share"
+              ? tableValue(a)
+              : sortKey === "ratio"
+                ? tableRatio(a)
+                : a[sortKey];
+          const bv =
+            sortKey === "share"
+              ? tableValue(b)
+              : sortKey === "ratio"
+                ? tableRatio(b)
+                : b[sortKey];
           if (typeof av === "string" && typeof bv === "string") {
             return sortDirection * av.localeCompare(bv);
           }
@@ -892,11 +946,11 @@ const screenReaderRows = data.items
         .map(
           (row) => `<tr data-row-select="${row.id}" tabindex="0">
             <td><span class="swatch" style="background:${row.color}"></span><span class="ct-name">${escape(row.label)}</span></td>
-            <td>${pct(row.share)}</td>
+            <td>${pct(tableValue(row))}</td>
             <td class="ct-mt">${fmtInt(row.mt)}</td>
             <td class="ct-pop">${pct(row.pop)}</td>
             <td>${row.perCapita.toFixed(1)} t</td>
-            <td>${row.ratio.toFixed(1)}×</td>
+            <td>${tableRatio(row).toFixed(1)}×</td>
             <td class="ct-cum">${row.cumulative != null ? pct(row.cumulative) : "—"}</td>
           </tr>`,
         )
