@@ -1,0 +1,218 @@
+---
+import { arcLabelPoint, buildArcs } from "../lib/ring";
+
+interface Item {
+  id: string;
+  label: string;
+  short?: string;
+  share: number;
+  pop: number;
+  perCapita: number | null;
+  color: string;
+  detail: string;
+}
+interface Props {
+  items: Item[];
+  year: number;
+}
+
+const { items, year } = Astro.props;
+const CX = 380;
+const CY = 380;
+const OUTER_R = 316;
+const OUTER_INNER = 240;
+const INNER_R = 186;
+const INNER_INNER = 134;
+const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
+const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+
+const arcsOuter = buildArcs(
+  items.map((item) => ({
+    id: item.id,
+    label: item.label,
+    share: item.share,
+    color: item.color,
+  })),
+  CX,
+  CY,
+  OUTER_R,
+  OUTER_INNER,
+);
+const arcsInner = buildArcs(
+  items.map((item) => ({
+    id: item.id,
+    label: item.label,
+    share: item.pop,
+    color: item.color,
+  })),
+  CX,
+  CY,
+  INNER_R,
+  INNER_INNER,
+);
+const labels = arcsOuter
+  .map((arc) => {
+    const item = items.find((candidate) => candidate.id === arc.id);
+    if (!item || item.share < 0.04) return null;
+    const text = item.short ?? item.label;
+    const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
+    if (arcLength < text.length * 6.8 + 14) return null;
+    const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+    return { ...item, text, point };
+  })
+  .filter((label): label is NonNullable<typeof label> => label != null);
+---
+
+<div class="cumulative-explorer" data-cumulative-explorer>
+  <div class="ce-chart">
+    <div class="ring-wrap ce-ring">
+      <svg viewBox="0 0 760 760" role="group" aria-label="Cumulative CO2 by country, with population share on the inner ring">
+        <g class="ring ring-inner" aria-hidden="true">
+          {arcsInner.map((arc) => (
+            <path class="arc inner" d={arc.path} fill={arc.color} data-id={arc.id} data-ring="inner" />
+          ))}
+        </g>
+        <g class="ring ring-outer" aria-hidden="true">
+          {arcsOuter.map((arc) => (
+            <path
+              class="arc outer"
+              d={arc.path}
+              fill={arc.color}
+              data-id={arc.id}
+              data-ring="outer"
+              tabindex="0"
+              role="button"
+              aria-label={`${arc.label}: ${pct(arc.share)} of cumulative emissions`}
+            >
+              <title>{arc.label}</title>
+            </path>
+          ))}
+        </g>
+        <g class="ring-labels" pointer-events="none">
+          {labels.map((label) => (
+            <text x={label.point.x} y={label.point.y + 4} text-anchor="middle" class="ring-seg-label">
+              {label.text}
+            </text>
+          ))}
+        </g>
+      </svg>
+      <div class="ring-center">
+        <div class="rc-value">1750→{year}</div>
+        <div class="rc-label">all-time CO₂ incl. land use</div>
+        <div class="rc-sub">outer: emissions · inner: population</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="ce-panel">
+    <button type="button" class="ce-back" data-ce-back hidden>← All countries</button>
+    <div class="ce-body" data-ce-body></div>
+  </aside>
+
+  <script type="application/json" data-ce-data set:html={JSON.stringify({ items, year })} />
+</div>
+
+<script>
+  type Item = {
+    id: string;
+    label: string;
+    short?: string;
+    share: number;
+    pop: number;
+    perCapita: number | null;
+    color: string;
+    detail: string;
+  };
+  const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+  const escape = (value: string) =>
+    value.replace(/[&<>"]/g, (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
+    );
+
+  document.querySelectorAll<HTMLElement>("[data-cumulative-explorer]").forEach((root) => {
+    const dataEl = root.querySelector<HTMLScriptElement>("[data-ce-data]");
+    if (!dataEl) return;
+    const data: { items: Item[]; year: number } = JSON.parse(dataEl.textContent || "{}");
+    const svg = root.querySelector<SVGSVGElement>(".ce-ring svg");
+    const body = root.querySelector<HTMLElement>("[data-ce-body]");
+    const back = root.querySelector<HTMLButtonElement>("[data-ce-back]");
+    if (!svg || !body) return;
+
+    let selected: Item | null = null;
+    const defaultHTML = () => `
+      <div class="panel-kicker">History · 1750–${data.year}</div>
+      <h4>Cumulative CO₂</h4>
+      <p class="ce-lede">Outer ring: share of all-time CO₂ since 1750. Inner ring: share of world population. Click a country for context.</p>
+      <div class="ce-list">
+        ${data.items
+          .map(
+            (item) => `<button type="button" class="ce-row" data-ce-select="${item.id}">
+              <span class="swatch" style="background:${item.color}"></span>
+              <span class="ce-name">${escape(item.label)}</span>
+              <span class="ce-share">${pct(item.share)}</span>
+              <span class="ce-pop">${pct(item.pop)} pop</span>
+            </button>`,
+          )
+          .join("")}
+      </div>
+      <p class="ce-note">Cumulative emissions are a proxy for historical responsibility, not a verdict. Coverage before 1950 is weaker.</p>
+      <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
+    `;
+    const detailHTML = (item: Item) => {
+      const ratio = item.pop > 0 ? item.share / item.pop : 0;
+      return `
+        <div class="panel-kicker">Country · cumulative CO₂</div>
+        <h4>${escape(item.label)}</h4>
+        <div class="ce-stats">
+          <div><b>${pct(item.share)}</b><span>of all-time CO₂</span></div>
+          <div><b>${pct(item.pop)}</b><span>of world population</span></div>
+          <div><b>${ratio.toFixed(1)}×</b><span>its population share</span></div>
+          <div><b>${item.perCapita != null ? `${item.perCapita.toFixed(1)} t` : "—"}</b><span>current territorial CO₂ per person</span></div>
+        </div>
+        <p class="ce-note">${escape(item.detail)}. The per-person figure is current territorial CO₂, not a cumulative per-person figure.</p>
+        <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
+      `;
+    };
+
+    const render = () => {
+      svg.querySelectorAll(".arc").forEach((path) => {
+        const id = (path as HTMLElement).dataset.id;
+        path.classList.toggle("is-selected", selected?.id === id);
+        path.classList.toggle("is-context", selected != null && selected.id !== id);
+      });
+      body.innerHTML = selected ? detailHTML(selected) : defaultHTML();
+      if (back) back.hidden = selected == null;
+    };
+
+    const select = (id: string) => {
+      selected = data.items.find((item) => item.id === id) ?? null;
+      render();
+    };
+
+    root.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      if (target.closest("[data-ce-back]")) {
+        selected = null;
+        render();
+        return;
+      }
+      const arc = target.closest<HTMLElement>(".arc[data-id]");
+      if (arc?.dataset.id) {
+        select(arc.dataset.id);
+        return;
+      }
+      const row = target.closest<HTMLElement>("[data-ce-select]");
+      if (row?.dataset.ceSelect) select(row.dataset.ceSelect);
+    });
+
+    svg.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const arc = (event.target as Element).closest<HTMLElement>(".arc[data-id]");
+      if (!arc?.dataset.id) return;
+      event.preventDefault();
+      select(arc.dataset.id);
+    });
+
+    render();
+  });
+</script>

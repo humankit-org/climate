@@ -1,10 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import CountryRing from "../components/CountryRing.astro";
-import SimpleRing from "../components/SimpleRing.astro";
+import SectorRing from "../components/SectorRing.astro";
 import ScienceSlide from "../components/ScienceSlide.astro";
 import LiveCounter from "../components/LiveCounter.astro";
-import SourceNote from "../components/SourceNote.astro";
 
 import byCountry from "../../data/emissions-by-country.json";
 import breakdowns from "../../data/country-breakdowns.json";
@@ -13,6 +12,7 @@ import cumulative from "../../data/cumulative-by-country.json";
 import byFuel from "../../data/emissions-by-fuel.json";
 import byGas from "../../data/emissions-by-gas.json";
 import bySector from "../../data/emissions-by-sector.json";
+import sectorContext from "../../data/sector-context.json";
 import emissionsRate from "../../data/emissions-rate.json";
 import co2conc from "../../data/co2-concentration.json";
 import plastic from "../../data/plastic-production.json";
@@ -40,7 +40,6 @@ const countryData = buildCountryData(
 
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
-const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
 
 const SECTOR_SHORT: Record<string, string> = {
   "Electricity and heat": "Electricity",
@@ -62,8 +61,9 @@ const sectorItems = bySector.items.map((item) => ({
   label: item.label,
   short: SECTOR_SHORT[item.label] ?? item.label,
   share: item.share,
+  valueMt: item.valueMtCO2e,
   color: sectorColor(item.label),
-  detail: `${pct(item.share)} · ${fmtInt(item.valueMtCO2e)} Mt CO₂e`,
+  detail: sectorContext.items[item.label as keyof typeof sectorContext.items],
 }));
 
 const cumulativeItems = cumulative.items.map((item) => ({
@@ -74,6 +74,32 @@ const cumulativeItems = cumulative.items.map((item) => ({
   color: colorFor(item.label),
   detail: `${pct(item.share)} of all-time CO₂`,
 }));
+
+const populationLookup = new Map(
+  [...byCountry.items, ...byCountry.euItems, ...byCountry.restItems].map((item) => [
+    item.label,
+    item,
+  ]),
+);
+const namedCumulativePop = cumulative.items
+  .filter((item) => item.label !== "Rest of world")
+  .reduce(
+    (sum, item) => sum + (populationLookup.get(item.label)?.populationShare ?? 0),
+    0,
+  );
+const cumulativeExplorer = cumulativeItems.map((item) => {
+  const source = populationLookup.get(item.label);
+  const isRest = item.label === "Rest of world";
+  const rest =
+    byCountry.items.find((entry) => entry.label === "Rest of world") ?? null;
+  return {
+    ...item,
+    pop: isRest ? 1 - namedCumulativePop : (source?.populationShare ?? 0),
+    perCapita: isRest
+      ? (rest?.perCapitaT ?? null)
+      : (source?.perCapitaT ?? null),
+  };
+});
 
 const fuelItems = byFuel.items.map((item) => ({
   ...item,
@@ -160,45 +186,11 @@ const perCapitaOf = (label: string) =>
           data-title="Sectors"
           data-crumb="Emissions / Sectors"
         >
-          <div class="slide-grid">
-            <div class="stage">
-              <SimpleRing
-                items={sectorItems}
-                centerValue={gt(bySector.worldTotalMtCO2e)}
-                centerLabel={`CO₂-equivalents · ${bySector.referenceYear}`}
-                subtitle="greenhouse gases by economic sector"
-                ariaLabel="Greenhouse gas emissions by sector"
-              />
-            </div>
-            <aside class="panel">
-              <div class="panel-scroll">
-                <div class="panel-kicker">Emissions · {bySector.referenceYear}</div>
-                <h2>What are emissions for?</h2>
-                <p class="panel-lede">
-                  Electricity and heat is the largest end use. Transport,
-                  agriculture, manufacturing and buildings follow. This is the
-                  whole economy, not a single company.
-                </p>
-                <ul class="legend-list">
-                  {sectorItems.map((item) => (
-                    <li>
-                      <span class="swatch" style={`background:${item.color}`} />
-                      <span class="legend-name">{item.label}</span>
-                      <span class="legend-share">{pct(item.share)}</span>
-                      <span class="legend-extra">{fmtInt(bySector.items.find((source) => source.label === item.label)?.valueMtCO2e ?? 0)} Mt</span>
-                    </li>
-                  ))}
-                </ul>
-                <p class="panel-hint">
-                  Shares are of global greenhouse gases in CO₂-equivalents. The
-                  sector split is not additive with the country split: they
-                  answer different questions. Company-level rankings are not in
-                  this dataset yet; they need a separate industry source.
-                </p>
-              </div>
-              <SourceNote short="Our World in Data / Climate Watch (CC-BY 4.0)" />
-            </aside>
-          </div>
+          <SectorRing
+            items={sectorItems}
+            total={bySector.worldTotalMtCO2e}
+            year={bySector.referenceYear}
+          />
         </section>
 
       </div>
@@ -220,7 +212,7 @@ const perCapitaOf = (label: string) =>
             gas={gasItems}
             gasYear={byGas.referenceYear}
             gasTotal={byGas.worldTotalMtCO2e}
-            cumulative={cumulativeItems}
+            cumulativeExplorer={cumulativeExplorer}
             cumulativeYear={cumulative.referenceYear}
             tempSeries={tempSeries.series}
             attribution={attribution}
@@ -324,10 +316,13 @@ const perCapitaOf = (label: string) =>
           >
             <div class="stat-modal">
               <button type="button" class="ct-close" data-stat-close aria-label="Close context">×</button>
-              <div class="panel-kicker" data-stat-kicker></div>
-              <h2 id="stat-title" data-stat-title></h2>
-              <div class="stat-body" data-stat-body></div>
-              <p class="stat-source" data-stat-source></p>
+              <div class="stat-pop-card" data-stat-card></div>
+              <div class="stat-pop-info">
+                <div class="panel-kicker" data-stat-kicker></div>
+                <h2 id="stat-title" data-stat-title></h2>
+                <div class="stat-body" data-stat-body></div>
+                <p class="stat-source" data-stat-source></p>
+              </div>
             </div>
           </div>
         </section>
@@ -417,18 +412,38 @@ const perCapitaOf = (label: string) =>
     const statBody = document.querySelector<HTMLElement>("[data-stat-body]");
     const statSource = document.querySelector<HTMLElement>("[data-stat-source]");
     const statClose = document.querySelector<HTMLElement>("[data-stat-close]");
+    const statCardSlot = document.querySelector<HTMLElement>("[data-stat-card]");
+    let statCardHome: {
+      card: HTMLElement;
+      placeholder: HTMLElement;
+    } | null = null;
     const closeStat = () => {
       if (!statOverlay) return;
+      if (statCardHome) {
+        statCardHome.placeholder.replaceWith(statCardHome.card);
+        statCardHome.card.classList.remove("is-popped");
+        statCardHome = null;
+      }
       statOverlay.hidden = true;
       document.body.classList.remove("stat-open");
     };
-    const openStat = (id: string) => {
+    const openStat = (id: string, card?: HTMLElement) => {
+      if (!statOverlay || !statOverlay.hidden) return;
       const fact = statFacts[id];
-      if (!fact || !statOverlay) return;
+      if (!fact) return;
       if (statKicker) statKicker.textContent = fact.kicker;
       if (statTitle) statTitle.textContent = fact.title;
       if (statBody) statBody.innerHTML = fact.body.map((paragraph) => `<p>${paragraph}</p>`).join("");
       if (statSource) statSource.textContent = fact.source;
+      if (card && statCardSlot && card.parentElement) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "counter-placeholder";
+        placeholder.style.height = `${card.offsetHeight}px`;
+        card.replaceWith(placeholder);
+        statCardSlot.appendChild(card);
+        card.classList.add("is-popped");
+        statCardHome = { card, placeholder };
+      }
       statOverlay.hidden = false;
       document.body.classList.add("stat-open");
       statClose?.focus();
@@ -436,13 +451,13 @@ const perCapitaOf = (label: string) =>
     document.querySelectorAll<HTMLElement>("[data-fact]").forEach((card) => {
       card.addEventListener("click", (event) => {
         if ((event.target as Element).closest("a")) return;
-        if (card.dataset.fact) openStat(card.dataset.fact);
+        if (card.dataset.fact) openStat(card.dataset.fact, card);
       });
       card.addEventListener("keydown", (event) => {
         if ((event.target as Element).closest("a")) return;
         if ((event.key === "Enter" || event.key === " ") && card.dataset.fact) {
           event.preventDefault();
-          openStat(card.dataset.fact);
+          openStat(card.dataset.fact, card);
         }
       });
     });
@@ -474,6 +489,14 @@ const perCapitaOf = (label: string) =>
       Math.max(min, Math.min(max, value));
 
     const setActive = (row: HTMLElement, slide: HTMLElement, push = false) => {
+      const previousSlide = activeSlide;
+      if (
+        previousSlide &&
+        previousSlide.id === "slide-country" &&
+        slide.id !== "slide-country"
+      ) {
+        window.dispatchEvent(new CustomEvent("country:reset"));
+      }
       activeRow = row;
       activeSlide = slide;
       const rowIndex = rows.indexOf(row);

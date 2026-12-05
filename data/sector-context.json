@@ -1,0 +1,106 @@
+{
+  "title": "Sector context",
+  "metric": "Qualitative descriptions of the economic sectors used in the global GHG inventory. No new numbers; shares and totals come from emissions-by-sector.json.",
+  "items": {
+    "Electricity and heat": {
+      "includes": "Power plants and heat generation: electricity for homes, industry, transport and commercial buildings, plus district heat.",
+      "excludes": "Fuel burned directly in cars, homes or factories; those emissions sit in Transport, Buildings or Industry. Electricity is counted where it is generated.",
+      "daily": "Lights, appliances, electric heating/cooling and the electricity embedded in the goods you buy. The sector total is all electricity, not just yours.",
+      "why": "It is the largest single sector and a multiplier: cleaner electricity lowers emissions from buildings, transport and industry at the same time.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII energy systems."
+    },
+    "Transport": {
+      "includes": "Road vehicles, rail, aviation and shipping, including freight trucks and personal cars. Mostly direct combustion of oil products.",
+      "excludes": "Emissions from making vehicles or fuels, which sit in Industry/Electricity. International aviation and shipping may be reported separately in other inventories.",
+      "daily": "Your commute, flights and deliveries; but freight is a large part, so the sector total is not just your drive to school.",
+      "why": "Transport is oil-dominated. Efficiency, mode shift, public transport, EVs and cleaner fuels all matter.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII transport chapter."
+    },
+    "Agriculture": {
+      "includes": "Livestock digestion and manure, rice paddies, synthetic fertilizer, soil management and agricultural burning, measured in CO2-equivalents.",
+      "excludes": "Deforestation and land-use change are usually a separate category. Plants themselves do not emit much CO2; the climate impact is mainly methane and nitrous oxide.",
+      "daily": "Diet, especially beef, dairy and rice, and food waste. Processing and food transport are counted in other sectors.",
+      "why": "Methane and N2O are potent greenhouse gases. Diet, fertilizer efficiency and land management are the main levers.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII AFOLU chapter."
+    },
+    "Manufacturing and construction": {
+      "includes": "Direct emissions from making steel, cement, chemicals, plastics and other materials, plus construction activities and on-site fuel use.",
+      "excludes": "Electricity used by factories is counted under Electricity and heat; mining may appear under Industry or Fugitive emissions.",
+      "daily": "The goods you buy and the buildings you use; this is largely embodied emissions in materials and products.",
+      "why": "Many industrial processes are hard to electrify. Material efficiency, clean heat, recycling and carbon capture are the main options.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII industry chapter."
+    },
+    "Fugitive emissions": {
+      "includes": "Methane leaks and venting from coal, oil and gas extraction, processing and transport.",
+      "excludes": "CO2 from burning the fuel; that is counted in Electricity, Transport, Buildings or Industry.",
+      "daily": "Indirectly through gas use and the products you buy; it is not a direct household choice.",
+      "why": "Methane is a potent short-lived greenhouse gas. Fixing leaks and reducing venting is one of the fastest mitigation options.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII energy systems."
+    },
+    "Buildings": {
+      "includes": "Direct fuel combustion for heating, cooking and hot water in homes and commercial buildings.",
+      "excludes": "Electricity used in buildings is counted under Electricity and heat; building materials sit in Manufacturing and construction.",
+      "daily": "Gas heating, cooking and hot water; insulation, heat pumps and efficient appliances reduce the need.",
+      "why": "Electrification and efficiency can cut direct fossil use in buildings.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII buildings chapter."
+    },
+    "Industry": {
+      "includes": "Direct fuel use in mining, construction and manufacturing activities not classified elsewhere, including some process emissions.",
+      "excludes": "Electricity is counted under Electricity and heat; material production may overlap with Manufacturing and construction depending on the inventory.",
+      "daily": "Indirectly through infrastructure and goods; most people do not choose this fuel directly.",
+      "why": "Industry needs high-temperature heat and process redesign; efficiency and clean fuels are central.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII industry chapter."
+    },
+    "Waste": {
+      "includes": "Landfills, wastewater and waste incineration, mainly methane and nitrous oxide from decomposition.",
+      "excludes": "Plastic production is in Manufacturing; marine plastic pollution is a separate environmental problem, not this emissions category.",
+      "daily": "Food waste and landfill waste; separating organics and reducing waste lowers methane.",
+      "why": "Methane from waste is a short-lived but potent climate forcer; better waste management is a relatively cheap lever.",
+      "source": "Climate Watch/OWID sector inventory; IPCC waste guidance."
+    },
+    "Aviation and shipping": {
+      "includes": "International bunker fuels for aviation and shipping, as classified by the sector inventory.",
+      "excludes": "Domestic road transport and rail are in Transport; aircraft and ship manufacturing are in Industry.",
+      "daily": "Flights and the sea freight behind imported goods.",
+      "why": "These are hard-to-electrify, energy-dense uses; efficiency, sustainable fuels and demand reduction are the main options.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII transport chapter."
+    },
+    "Other fuel combustion": {
+      "includes": "Fuel burned in sectors not classified elsewhere, such as agriculture, fishing and off-road uses.",
+      "excludes": "Road transport, power plants and buildings, which have their own categories.",
+      "daily": "Mostly indirect; it covers activities outside the main household energy categories.",
+      "why": "A small residual category; electrification and efficiency can still reduce it.",
+      "source": "Climate Watch/OWID sector inventory."
+    },
+    "Land-use change and forestry": {
+      "includes": "CO2 from deforestation, forest degradation and land conversion, as classified in this inventory.",
+      "excludes": "Agricultural methane and N2O are in Agriculture. Forest regrowth can remove carbon, but this chart shows the positive emissions accounted here.",
+      "daily": "Food and wood products; protecting forests and reducing conversion are the main levers.",
+      "why": "Forests store carbon. Stopping deforestation is a fast, large-scale mitigation option.",
+      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII AFOLU chapter."
+    }
+  },
+  "notes": [
+    "Sector definitions differ slightly between inventories; this file follows the labels in emissions-by-sector.json.",
+    "Company-level attribution is not part of this sector inventory. Carbon Majors tracks fossil fuel producers, not the whole economy; a company lens would need a separate dataset and mapping.",
+    "The descriptions are qualitative and do not add new numeric claims."
+  ],
+  "sources": [
+    {
+      "id": "owid-sector",
+      "name": "Our World in Data — Greenhouse gas emissions by sector",
+      "publisher": "Our World in Data, based on Climate Watch / CAIT (World Resources Institute)",
+      "url": "https://ourworldindata.org/grapher/ghg-emissions-by-sector",
+      "license": "CC-BY 4.0",
+      "fetchedAt": "2026-07-27"
+    },
+    {
+      "id": "ipcc-wg3",
+      "name": "IPCC AR6 Working Group III — Mitigation of Climate Change",
+      "publisher": "Intergovernmental Panel on Climate Change",
+      "url": "https://www.ipcc.ch/report/ar6/wg3/",
+      "license": "IPCC report, cited with attribution",
+      "fetchedAt": "2026-12-05"
+    }
+  ]
+}

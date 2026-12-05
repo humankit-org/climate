@@ -42,6 +42,11 @@ for (const id of ["country", "sector", "science", "stats"]) {
   console.log("shot", id);
 }
 
+await go("sector");
+await page.locator("[data-sector-root] .sector-row").first().click();
+await page.waitForTimeout(350);
+await page.screenshot({ path: `${out}/sector-detail.png` });
+
 await go("country");
 await page.locator("[data-open-table]").click();
 await page.waitForTimeout(250);
@@ -73,6 +78,11 @@ for (const id of ["temperature", "source", "gas", "cumulative"]) {
   await page.locator(`[data-science-panel="${id}"]`).click({ position: { x: 20, y: 20 } });
   await page.waitForTimeout(450);
   await page.screenshot({ path: `${out}/science-${id}.png` });
+  if (id === "cumulative") {
+    await page.locator("[data-cumulative-explorer] .ce-row").first().click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${out}/science-cumulative-country.png` });
+  }
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);
 }

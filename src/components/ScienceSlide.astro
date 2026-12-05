@@ -1,6 +1,6 @@
 ---
 import WarmingChart from "./WarmingChart.astro";
-import SimpleRing from "./SimpleRing.astro";
+import CumulativeExplorer from "./CumulativeExplorer.astro";
 
 interface FuelItem {
   label: string;
@@ -14,14 +14,7 @@ interface GasItem {
   valueMtCO2e: number;
   color: string;
 }
-interface CumulativeItem {
-  id: string;
-  label: string;
-  short?: string;
-  share: number;
-  color: string;
-  detail: string;
-}
+
 interface Props {
   fuel: FuelItem[];
   fuelYear: number;
@@ -29,7 +22,16 @@ interface Props {
   gas: GasItem[];
   gasYear: number;
   gasTotal: number;
-  cumulative: CumulativeItem[];
+  cumulativeExplorer: {
+    id: string;
+    label: string;
+    short?: string;
+    share: number;
+    pop: number;
+    perCapita: number | null;
+    color: string;
+    detail: string;
+  }[];
   cumulativeYear: number;
   tempSeries: { year: number; anomalyC: number }[];
   attribution: {
@@ -57,7 +59,7 @@ const {
   gas,
   gasYear,
   gasTotal,
-  cumulative,
+  cumulativeExplorer,
   cumulativeYear,
   tempSeries,
   attribution,
@@ -71,25 +73,6 @@ const fmtC = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
 const fuelMax = Math.max(...fuel.map((item) => item.share));
 const gasMax = Math.max(...gas.map((item) => item.share));
 const drivers = attribution.segments;
-const driverMax = Math.max(...drivers.map((item) => Math.abs(item.warmingC)), 1.5);
-const driverShort: Record<string, string> = {
-  co2: "CO₂",
-  ch4: "CH₄",
-  n2o: "N₂O",
-  fgases: "F-gases",
-  "other-warming": "Other",
-  "aerosol-cooling": "Aerosols",
-  "land-use": "Land use",
-};
-const driverColor: Record<string, string> = {
-  co2: "#ef6a5b",
-  ch4: "#ff9d5c",
-  n2o: "#eac54f",
-  fgases: "#d2a8ff",
-  "other-warming": "#b083f0",
-  "aerosol-cooling": "#58a6ff",
-  "land-use": "#56d4bc",
-};
 const net = drivers.reduce((sum, driver) => sum + driver.warmingC, 0);
 ---
 
@@ -203,33 +186,13 @@ const net = drivers.reduce((sum, driver) => sum + driver.warmingC, 0);
               </div>
             ))}
           </div>
-          <div class="driver-list">
-            <div class="driver-head">
-              <span>Warming drivers</span>
-              <span>{attribution.referencePeriod}</span>
-            </div>
-            {drivers.map((driver) => (
-              <div class="driver-crow">
-                <span class="driver-clabel">{driverShort[driver.id] ?? driver.label}</span>
-                <span class="driver-ctrack">
-                  <span
-                    style={`width:${(Math.abs(driver.warmingC) / driverMax) * 100}%;background:${driverColor[driver.id] ?? "#8b949e"}`}
-                  />
-                </span>
-                <span class="driver-cvalue">{fmtC(driver.warmingC)}</span>
-              </div>
-            ))}
-            <div class="driver-net">Net of these drivers ≈ {fmtC(net)} °C</div>
-          </div>
         </div>
         <aside class="sp-info">
-          <h4>Greenhouse gases and warming drivers</h4>
+          <h4>Greenhouse gases</h4>
           <p>
-            CO₂-equivalents use 100-year global warming potentials. The gas
-            shares describe the mixture; the driver bars describe how much each
-            gas has contributed to observed warming. Cooling from aerosols and
-            land-use change is shown separately, because it masks part of the
-            warming.
+            CO₂-equivalents use 100-year global warming potentials. This panel
+            shows the greenhouse-gas mixture only; the warming contribution of
+            each driver is in the Global temperature panel.
           </p>
           <p>
             The gas inventory total differs from the sector inventory because
@@ -259,14 +222,7 @@ const net = drivers.reduce((sum, driver) => sum + driver.warmingC, 0);
         <span class="sp-year">1750–{cumulativeYear}</span>
       </header>
       <div class="sp-chart">
-        <SimpleRing
-          items={cumulative}
-          centerValue={`1750→${cumulativeYear}`}
-          centerLabel="all-time CO₂ incl. land use"
-          subtitle="cumulative historical emissions"
-          ariaLabel="Cumulative historical CO2 emissions by country"
-          labelThreshold={0.04}
-        />
+        <CumulativeExplorer items={cumulativeExplorer} year={cumulativeYear} />
       </div>
       <aside class="sp-info">
         <h4>Cumulative historical emissions</h4>

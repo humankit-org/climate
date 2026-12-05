@@ -21,17 +21,31 @@ The Countries slide uses a thicker nested ring (outer emissions, inner
 population) with a Produced ↔ Consumed toggle. Country names are drawn inside
 the outer band where the arc has room; the center only explains the inner
 ring. Rows carry a ratio bar (emissions share ÷ population share). Selecting a
-country rotates both rings so its arcs face right, shifts/zooms the ring
-modestly, enlarges the panel, and opens a detail panel with a sector/fuel
-vertical-bar carousel. EU and Rest of world split in place; the EU panel lists
-all 27 member states with search, and the all-countries overlay (213 countries)
-has search/sort and rows that select a country. A selected country that is not
-on the visible ring gets a small badge above the chart.
+country rotates both rings so its arcs face right, shifts/zooms the ring 1.24×,
+enlarges the panel to up to 600 px, and opens a detail panel with horizontal
+sector/fuel bars. The hover tooltip lives at the top-right of the chart stage
+and disappears as soon as the pointer leaves an arc. Leaving the Country slide
+dispatches `country:reset`, so the ring returns to the world view. EU and Rest
+of world split in place; the EU panel lists all 27 member states with search,
+and the all-countries overlay (213 countries) has search/sort and rows that
+select a country. A selected country that is not on the visible ring gets a
+small badge above the chart.
+
+The Sectors slide is interactive: click a sector (or a row) to show what it
+includes/excludes, why it matters, what part of daily life it touches, and a
+source. The data-gap note explains why company-level rankings are not shipped.
+Sector copy lives in `data/sector-context.json` (curated, qualitative).
+
 The Climate slide combines a compact temperature chart, CO2-by-source bars,
-greenhouse-gas bars plus warming drivers, and the cumulative ring. There is no
-permanent info panel; clicking a panel expands it with its info/source on the
-right. The Stats slide focuses on "what should I care about?", has clickable
-cards with longer sourced context, and a global per-capita comparison.
+greenhouse-gas bars (only gases) and the cumulative ring. There is no permanent
+info panel; clicking a panel expands it with its info/source on the right.
+The cumulative expanded view is a nested interactive ring (outer cumulative
+share, inner population share) with a country list/detail panel.
+
+The Stats slide focuses on "what should I care about?", has clickable cards with
+longer sourced context, and a global per-capita comparison. Clicking a card
+moves that live card into a two-column overlay with its context on the right;
+closing restores it to the grid.
 
 Ring data and geometry primitives are in `src/lib/ring.ts`,
 `src/lib/country.ts`, and `src/lib/colors.ts`. The spec/rationale is
@@ -59,11 +73,20 @@ Gotchas learned (don't reintroduce):
   visible split gets the badge above the ring.
 - The country panel is a flex column: `.panel-top` must flex so the source
   note sits at the bottom and the panel content scrolls.
-- The detail panel grows to 540 px and the ring shifts/scales with
-  `.is-country`; `.is-detail` also widens group panels.
-- On mobile, the country slide uses fixed grid rows and an internally
-  scrolling panel; the Climate slide stacks its four panels and scrolls; hide
-  the slide arrows to avoid overlaying them.
+- The detail panel grows to 600 px and the ring shifts/zooms (1.24×) with
+  `.is-country`; `.is-detail` also widens group panels. The hover tooltip is
+  outside `.ring-wrap` at the top-right of `.ring-stage`; it must hide as soon
+  as the pointer leaves an arc.
+- Leaving the Country slide dispatches `country:reset`; do not let the rotated
+  /zoomed state leak into another slide.
+- Sector detail copy lives in `data/sector-context.json`; company data is not
+  shipped because no verified sector/company mapping exists yet.
+- Stats cards are physically moved into the overlay and restored through a
+  placeholder on close; the live counter keeps ticking because the DOM node is
+  preserved.
+- On mobile, the country and sector slides use fixed grid rows with an
+  internally scrolling panel; the Climate slide stacks its four panels and
+  scrolls; hide the slide arrows to avoid overlaying them.
 
 UI verification: headless Firefox cannot render in this environment
 (SWGL framebuffer error); use Playwright + Chromium installed to screenshot

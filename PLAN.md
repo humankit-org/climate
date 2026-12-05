@@ -35,18 +35,74 @@ full specification live in SPEC-v2.md.
     not shown as a country.
   - Escape/back returns one level; external selections get a badge.
 - **New minimap** — slim rail, active pill, labels only on hover.
+- **Sectors slide** — interactive ring with a right-hand detail panel:
+  includes/excludes, daily-life notes, why it matters, source. Context lives in
+  `data/sector-context.json`. Company data is explicitly marked as a data gap.
 - **Climate slide** — one combined science slide: temperature line on the
-  left; CO2-by-source and greenhouse-gas bars (with warming drivers) along the
-  bottom; cumulative ring on the right. Clicking a panel expands it with the
-  related info on the right.
+  left; CO2-by-source and greenhouse-gas bars (gases only; drivers are in the
+  temperature detail) along the bottom; cumulative ring on the right. Clicking
+  a panel expands it with the related info on the right. The cumulative
+  expanded view is a nested interactive ring (outer cumulative share, inner
+  population share) with a country list/detail panel.
 - **Stats** — "What should I care about?" 2×2 dashboard, 2-decimal warming,
   clickable cards with sourced context, and a global per-capita comparison.
+  Clicking a card moves the live card into a two-column overlay with its
+  context on the right; closing restores it.
 - **Performance** — country selection ~17–40 ms handler, no frame >50 ms under
   4× CPU throttle (v1 measured 300–433 ms frames / 3–14 fps).
 - **Keyboard** — ring segments focusable, Enter/Space selects, Escape backs
   out; overlays block deck keys; panel scrolling is not hijacked.
 
 ## Current request — 2026-12-05
+
+Work through these in order; tick each one only after screenshot/behaviour
+verification.
+
+### Country slide — follow-up
+
+- [x] Hover tooltip must disappear as soon as the pointer leaves a country
+      segment (not only when leaving the whole SVG). Moved to the top-right so
+      it never covers the segment being inspected.
+- [x] Zoom in further on country selection; allowed to push part of the ring
+      off-screen (1.24×). Reset to the world view when leaving the Country
+      slide — verified by navigating to Sectors and back.
+- [x] Make the detail panel and its text/stats even larger (up to 600 px).
+- [x] Replace the vertical sector/fuel stacked bar with horizontal bars, one
+      per sector or fuel, like the science CO₂-source/gas panels; kept the
+      sector ↔ fuel tabs.
+
+### Sectors slide
+
+- [x] Add a right-hand info panel like the Country slide. Clicking a sector
+      selects it and shows: what it includes, what it does not include, why it
+      matters, what part of daily life it touches, and its source.
+- [x] Clarify the "electricity is the largest sector, so is that my worst
+      daily action?" confusion: global sector totals include industry and
+      power for everything; a household's electricity is only one part.
+- [x] Add sector-specific explanations (transport includes freight + personal
+      driving; agriculture includes livestock, fertilizer and land use; etc.)
+      in `data/sector-context.json`.
+- [x] Investigated company data: Carbon Majors tracks fossil fuel/cement
+      producers, not sector-by-sector companies; Climate TRACE is the more
+      promising asset/owner-level source but needs a large download and
+      mapping. Kept the explicit data-gap note; company data remains a data
+      task, not shipped.
+
+### Science slide
+
+- [x] Remove the warming-driver bars from the greenhouse-gas panel. Drivers
+      now live in the temperature detail only.
+- [x] Cumulative CO₂ expanded view: nested ring with outer cumulative share
+      and inner population share; clickable segments with country context,
+      like the Country slide.
+
+### Stats slide
+
+- [x] Clicking a stat pops up that actual stat card (live value) together with
+      the info panel to its right, over the blurred background. Closing
+      restores the card to the grid.
+
+## Previous request — 2026-12-05
 
 Work through these in order; tick each one only after screenshot/behaviour
 verification.
@@ -69,8 +125,8 @@ verification.
       also select a country.
 - [x] Enlarge the detail panel and its typography when a country/group is
       selected.
-- [x] Replace the two horizontal sector/fuel bars with one larger vertical
-      stacked bar carousel (sector ↔ fuel) with tabs/swipe and a bigger legend.
+- [x] Replace the two horizontal sector/fuel bars with one larger switchable
+      bar chart (now horizontal rows, one per sector/fuel).
 - [x] Add country names inside the outer ring band where the arc has room
       (preferred over flags); make both rings thicker.
 - [x] Add sector labels inside the sector ring where there is room.
@@ -121,7 +177,15 @@ verification.
 
 ### Data / research tasks
 
-- [ ] Company-level dataset for sector panels (Carbon Majors / CDP).
+- [ ] Company-level dataset for sector panels. Findings (2026-12-05):
+      Carbon Majors publishes a 2024 dataset of fossil fuel/cement producers
+      (https://carbonmajors.org/Downloads); it is not a sector inventory, so
+      companies cannot be mapped cleanly to electricity/transport/agriculture
+      without a separate classification. Climate TRACE
+      (https://climatetrace.org/) has asset/owner-level emissions and is the
+      more promising source for a company-by-sector lens, but needs a large
+      data download and a mapping step. Do not ship company names until that
+      source and license are settled.
 - [ ] Source pack for everyday-action facts (OWID food, DEFRA/ICCT, IEA,
       EPA, UNEP).
 - [ ] Lazy-load full country sector/fuel details so every country in the

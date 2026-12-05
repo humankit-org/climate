@@ -26,6 +26,8 @@ opening its file and following the `rawUrl` / `url` to the origin.
   - `warming-attribution.json` — IPCC AR6 SPM.2 per-driver warming (grouped;
     `rawDrivers` preserves the original rows for checking)
   - `warming-current.json` — latest human-induced warming + rate (IGCC/ESSD, WMO)
+  - `sector-context.json` — qualitative sector definitions and daily-life
+    explanations; no new numeric claims (Climate Watch/OWID, IPCC AR6 WGIII)
 
 ## Verifying a number
 

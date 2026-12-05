@@ -122,8 +122,8 @@ const screenReaderRows = data.items
           <strong>share of world population</strong>
         </div>
       </div>
-      <div class="ring-tip" data-ring-tip hidden></div>
     </div>
+    <div class="ring-tip" data-ring-tip hidden></div>
   </div>
 
   <aside class="panel country-panel">
@@ -519,29 +519,22 @@ const screenReaderRows = data.items
       const sorted = [...items]
         .filter((item) => item.share > 0)
         .sort((a, b) => b.share - a.share);
-      const bar = sorted
+      const max = Math.max(...sorted.map((item) => item.share), 0.001);
+      const rows = sorted
         .map(
-          (item) =>
-            `<span style="height:${(item.share * 100).toFixed(2)}%;background:${item.color}" title="${escape(
+          (item) => `<div class="mix-hrow" title="${escape(item.label)}: ${pct(
+            item.share,
+          )}">
+            <span class="mix-hlabel"><i style="background:${item.color}"></i>${escape(
               item.label,
-            )}: ${pct(item.share)}">${
-              item.share >= 0.12 ? `${(item.share * 100).toFixed(0)}%` : ""
-            }</span>`,
-        )
-        .join("");
-      const legend = sorted
-        .map(
-          (item) =>
-            `<span class="mix-vrow"><i style="background:${item.color}"></i><span>${escape(
-              item.label,
-            )}</span><b>${pct(item.share)}</b></span>`,
+            )}</span>
+            <span class="mix-htrack"><span style="width:${(item.share / max) * 100}%;background:${item.color}"></span></span>
+            <span class="mix-hvalue">${pct(item.share)}</span>
+          </div>`,
         )
         .join("");
       return `<div class="mix-slide" data-mix-slide="${kind}">
-        <div class="mix-v">
-          <div class="mix-vbar">${bar}</div>
-          <div class="mix-vlegend">${legend}</div>
-        </div>
+        <div class="mix-hbars">${rows}</div>
       </div>`;
     };
 
@@ -735,6 +728,7 @@ const screenReaderRows = data.items
     };
 
     const render = () => {
+      hideTip();
       const visible = visibleNodes();
       const selectedVisible =
         selected != null && visible.some(({ node }) => node.id === selected?.id);
@@ -805,7 +799,12 @@ const screenReaderRows = data.items
       render();
     };
 
-    const showTip = (event: PointerEvent, path: Element) => {
+    const hideTip = () => {
+      tip.hidden = true;
+      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
+    };
+
+    const showTip = (path: Element) => {
       const id = (path as HTMLElement).dataset.id;
       const entry = id ? findVisible(id) : null;
       if (!entry) return;
@@ -814,13 +813,6 @@ const screenReaderRows = data.items
         valueOf(entry.node),
       )} · ${ratio.toFixed(1)}× global average per person</span>`;
       tip.hidden = false;
-      const stage = (tip.parentElement ?? root).getBoundingClientRect();
-      const x = event.clientX - stage.left;
-      const y = event.clientY - stage.top;
-      tip.style.transform = `translate(${Math.min(x + 16, stage.width - 210)}px, ${Math.max(
-        12,
-        y - 46,
-      )}px)`;
     };
 
     svg.addEventListener("click", (event) => {
@@ -831,19 +823,19 @@ const screenReaderRows = data.items
 
     svg.addEventListener("pointermove", (event) => {
       const path = (event.target as Element).closest(".arc");
-      if (!path) return;
+      if (!path) {
+        hideTip();
+        return;
+      }
       svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
       const id = (path as HTMLElement).dataset.id;
       svg.querySelectorAll(`.arc[data-id="${CSS.escape(id ?? "")}"]`).forEach((el) =>
         el.classList.add("is-hover"),
       );
-      showTip(event, path);
+      showTip(path);
     });
 
-    svg.addEventListener("pointerleave", () => {
-      tip.hidden = true;
-      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
-    });
+    svg.addEventListener("pointerleave", hideTip);
 
     svg.addEventListener("keydown", (event) => {
       const path = (event.target as Element).closest(".arc");
@@ -994,6 +986,14 @@ const screenReaderRows = data.items
         return;
       }
       if (selected || expanded) back();
+    });
+
+    window.addEventListener("country:reset", () => {
+      if (overlay && !overlay.hidden) closeTable();
+      selected = null;
+      expanded = null;
+      groupQuery = "";
+      render();
     });
 
     modeButtons.forEach((button) => {
