@@ -28,6 +28,17 @@ opening its file and following the `rawUrl` / `url` to the origin.
   - `warming-current.json` — latest human-induced warming + rate (IGCC/ESSD, WMO)
   - `sector-context.json` — qualitative sector definitions and daily-life
     explanations; no new numeric claims (Climate Watch/OWID, IPCC AR6 WGIII)
+  - `use-context.json` — end-use splits for fuels and gases (IEA, UNEP, FAO,
+    USGS) and daily-life labels; used by the source/gas popups
+  - `everyday.json` — everyday action footprints, scale comparisons, and the
+    US/EU/world budget method (EPA, DESNZ, OWID, Ember, Apple, Carbon Trust,
+    UNCG)
+  - `beyond-carbon.json` — plastic, freshwater, land/biodiversity, nutrient
+    boundaries, and ocean acidification (OECD, FAO, OWID, WWF/ZSL, IUCN,
+    Richardson et al., GRID-Arendal, NOAA, EEA)
+
+  The three new curated files store `sources` as an object keyed by the source
+  id used by their items, rather than as an array.
 
 ## Verifying a number
 

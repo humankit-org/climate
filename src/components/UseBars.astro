@@ -1,0 +1,83 @@
+---
+interface UseEntry {
+  metric: string;
+  year: number | string;
+  uses: { label: string; share: number; color: string }[];
+  daily: string;
+  source: { publisher: string; year: number } | null;
+  note: string;
+}
+interface BarItem {
+  label: string;
+  short: string;
+  share: number;
+  color: string;
+  use?: UseEntry | null;
+}
+interface Props {
+  items: BarItem[];
+  max: number;
+  hint: string;
+}
+const { items, max, hint } = Astro.props;
+const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+const useTotal = (use: UseEntry) =>
+  use.uses.reduce((sum, item) => sum + item.share, 0) || 1;
+---
+
+<div class="sp-bars sp-use-bars">
+  {items.map((item, index) => {
+    const use = item.use;
+    const open = index === 0 && use != null;
+    return (
+      <div
+        class:list={["sp-bar-row", use != null && "has-use", open && "is-open"]}
+        title={`${item.label}: ${pct(item.share)}`}
+        data-use-row={use != null ? "" : undefined}
+        tabindex={use != null ? "0" : undefined}
+        role={use != null ? "button" : undefined}
+        aria-expanded={use != null ? String(open) : undefined}
+      >
+        <span class="sp-bar-label">{item.short}</span>
+        <span class="sp-bar-track">
+          <span style={`width:${(item.share / max) * 100}%;background:${item.color}`} />
+        </span>
+        <span class="sp-bar-value">{pct(item.share)}</span>
+        {use && (
+          <div class="sp-use-detail" data-use-detail hidden={!open}>
+            {use.uses.length > 0 && (
+              <>
+                <div class="sp-use-track" aria-hidden="true">
+                  {use.uses.map((part) => (
+                    <span
+                      style={`width:${(part.share / useTotal(use)) * 100}%;background:${part.color}`}
+                      title={`${part.label}: ${pct(part.share)}`}
+                    />
+                  ))}
+                </div>
+                <div class="sp-use-legend">
+                  {use.uses.map((part) => (
+                    <span>
+                      <i style={`background:${part.color}`}></i>
+                      {part.label} <b>{pct(part.share)}</b>
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+            <p class="sp-use-daily">
+              <span>In daily life</span>
+              {use.daily}
+            </p>
+            <p class="sp-use-meta">
+              {use.metric} · {use.year}
+              {use.source ? ` · ${use.source.publisher} ${use.source.year}` : ""}
+            </p>
+            {use.note && <p class="sp-use-note">{use.note}</p>}
+          </div>
+        )}
+      </div>
+    );
+  })}
+</div>
+<p class="sp-use-hint">{hint}</p>

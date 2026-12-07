@@ -166,6 +166,48 @@ verification.
 - [x] Verified with screenshots at page, mid-expansion and final states; perf
       check reports ~3 ms sync, 33 ms max frame, no frame over 50 ms.
 
+## Current request — 2026-12-07
+
+Polish pass, done in isolation and screenshot-verified.
+
+### Science popups
+
+- [x] **Global temperature popup** — expanded view is now a full-width chart
+      with four headline numbers (today, rate, distance to 1.5 °C, aerosol
+      cooling), a driver waterfall with end-use notes, and a “without aerosols”
+      counterfactual marker. Clicking a driver shows its likely range and, where
+      available, its source split. Removed the prose panel.
+- [x] **CO₂ by source / greenhouse gases** — the point is now end use, not a
+      second inventory. The panels are titled “Fuels · where they are burned”
+      and “Gases · where they come from”; clicking a bar opens a 100% use split
+      and an “in daily life” line. Data lives in `data/use-context.json`
+      (IEA Coal/Oil/WEO, UNEP methane/N₂O/HFC, FAO deforestation, USGS cement).
+      The expanded panels are content-height cards, not full-screen empty
+      frames. Weak slices are labelled (oil heating inside “other”, gas
+      industry/other derived, HFC shares are 2012 consumption).
+- [x] **Cumulative + dates** — Rest of world sorts last in the cumulative ring
+      and list. All panel years moved into subtitles; no date sits under the
+      close button.
+
+### Data + stats
+
+- [x] **Subnational data verdict** in `SUBNATIONAL.md`. Germany (16), Australia
+      (8) and the UK (4) are licence-clean and should ship first; the US (51)
+      is the flagship but needs a top-12 + Other layout; China (CEADs has no
+      formal licence) and India (stale official data) do not ship today.
+- [x] **Everyday emissions** — new Stats slide with a log-scale list of actions
+      (flight, phone, 100 miles driving, steak, air/sea parcel, shower, laundry,
+      soft drink, lentils), a US/EU/world daily-budget toggle, and a scale check
+      (Falcon 9, 155 mm shell, one day of the war in Ukraine). Data and sources
+      in `data/everyday.json`. Day counts use fossil CO₂ per person; actions are
+      kg CO₂e, so the count is an order-of-magnitude comparison, stated on the
+      slide.
+- [x] **Beyond carbon** — new Stats slide: plastic, freshwater, land &
+      biodiversity, nitrogen & phosphorus, plus ocean acidification as a
+      consequence strip. Drivers and consequences stay in their own units.
+      Data and sources in `data/beyond-carbon.json`.
+- [x] Updated `/about` caveats and source list for the new data files.
+
 ## Previous request — 2026-12-05
 
 Work through these in order; tick each one only after screenshot/behaviour
@@ -257,6 +299,11 @@ verification.
 
 ## Next
 
+- **Subnational drill-downs** (see `SUBNATIONAL.md`): Germany (16 Länder),
+  Australia (8) and the UK (4) first; then the US (51) with a top-12 + Other
+  layout. China waits for written CEADs permission. Reuse the existing group
+  expansion; use subnational shares × the OWID parent total and label the
+  metric clearly.
 - **Actions / Perspective** (phase 2): sourced personal-action comparisons and
   system-vs-individual levers. Do not ship unsourced numbers. Reserve the nav
   item until the data is ready.

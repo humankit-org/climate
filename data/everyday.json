@@ -1,0 +1,194 @@
+{
+  "title": "Everyday emissions",
+  "metric": "kg CO2e per action; day counts use an equal share of a national fossil-CO2 total",
+  "referenceYear": 2024,
+  "sources": {
+    "desnz": {
+      "name": "UK DESNZ greenhouse gas reporting conversion factors 2026",
+      "publisher": "UK Department for Energy Security and Net Zero",
+      "year": 2026,
+      "url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+      "license": "Open Government Licence v3",
+      "fetchedAt": "2026-12-07"
+    },
+    "epa": {
+      "name": "US EPA, Greenhouse gas emissions from a typical passenger vehicle",
+      "publisher": "US Environmental Protection Agency",
+      "year": 2026,
+      "url": "https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle",
+      "license": "Public domain",
+      "fetchedAt": "2026-12-07"
+    },
+    "owid-food": {
+      "name": "Our World in Data, Food choice vs eating local (Poore & Nemecek 2018)",
+      "publisher": "Our World in Data",
+      "year": 2018,
+      "url": "https://ourworldindata.org/food-choice-vs-eating-local",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "ember": {
+      "name": "Ember, Global Electricity Review 2025",
+      "publisher": "Ember",
+      "year": 2025,
+      "url": "https://ember-energy.org/latest-insights/global-electricity-review-2025/major-countries-and-regions/",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "apple": {
+      "name": "Apple, iPhone 16 Pro environmental report",
+      "publisher": "Apple",
+      "year": 2024,
+      "url": "https://www.apple.com/environment/pdf/products/iphone/iPhone_16_Pro_and_iPhone_16_Pro_Max_PER_Sept2024.pdf",
+      "license": "Apple product environmental report; cited",
+      "fetchedAt": "2026-12-07"
+    },
+    "carbon-trust": {
+      "name": "Carbon Trust, carbon footprint of soft drinks packaging",
+      "publisher": "Carbon Trust",
+      "year": 2021,
+      "url": "https://www.carbontrust.com/our-work-and-impact/guides-reports-and-tools/carbon-footprint-of-soft-drinks-packaging",
+      "license": "Carbon Trust; cited",
+      "fetchedAt": "2026-12-07"
+    },
+    "bosch": {
+      "name": "Bosch WAS32462GB EU energy label datasheet",
+      "publisher": "Bosch",
+      "year": 2024,
+      "url": "https://media3.bosch-home.com/Documents/eudatasheet/en-GB/WAS32462GB.pdf",
+      "license": "Manufacturer datasheet; cited",
+      "fetchedAt": "2026-12-07"
+    },
+    "uncg": {
+      "name": "Ukrainian Nature Conservation Group, climate damage caused by war",
+      "publisher": "Ukrainian Nature Conservation Group",
+      "year": 2024,
+      "url": "https://ukrainenaturenetwork.org/wp-content/uploads/2025/02/climate-damage-caused-by-war-24-months-en.pdf",
+      "license": "Report; cited as a rough estimate",
+      "fetchedAt": "2026-12-07"
+    },
+    "spacex": {
+      "name": "SpaceX Falcon 9 vehicle data (propellant mass)",
+      "publisher": "SpaceX",
+      "year": 2026,
+      "url": "https://www.spacex.com/vehicles/falcon-9",
+      "license": "SpaceX; derived estimate",
+      "fetchedAt": "2026-12-07"
+    }
+  },
+  "actions": [
+    {
+      "id": "flight",
+      "label": "Transatlantic return flight",
+      "detail": "economy, London–New York",
+      "valueKg": 1580,
+      "category": "travel",
+      "source": "desnz",
+      "note": "Includes non-CO2 effects and well-to-tank; without them ≈1,050 kg."
+    },
+    {
+      "id": "phone",
+      "label": "New smartphone",
+      "detail": "iPhone 16 Pro, cradle-to-grave",
+      "valueKg": 66,
+      "category": "goods",
+      "source": "apple",
+      "note": "81% is manufacturing; other models range 55–138 kg."
+    },
+    {
+      "id": "drive",
+      "label": "Drive 100 miles",
+      "detail": "US car, 22.2 mpg",
+      "valueKg": 40,
+      "category": "travel",
+      "source": "epa",
+      "note": "EU car at 6 L/100 km ≈ 23 kg. Tailpipe only."
+    },
+    {
+      "id": "beef",
+      "label": "300 g beef steak",
+      "detail": "global median footprint",
+      "valueKg": 18,
+      "category": "food",
+      "source": "owid-food",
+      "note": "1 kg beef ≈ 60 kg. Range across producers is 10–300+ kg."
+    },
+    {
+      "id": "parcel-air",
+      "label": "1 kg parcel from China",
+      "detail": "air freight, 10,000 km",
+      "valueKg": 9,
+      "category": "goods",
+      "source": "desnz",
+      "note": "A 2 kg parcel is ≈18 kg. Mode matters more than distance."
+    },
+    {
+      "id": "parcel-sea",
+      "label": "1 kg parcel from China",
+      "detail": "container ship, 20,000 km",
+      "valueKg": 0.4,
+      "category": "goods",
+      "source": "desnz",
+      "note": "About 23× lower than air per kg-km; last-mile delivery is extra."
+    },
+    {
+      "id": "shower",
+      "label": "10-minute hot shower",
+      "detail": "80 L, electric, US grid",
+      "valueKg": 1.1,
+      "category": "home",
+      "source": "ember",
+      "note": "Gas heating or the EU grid ≈0.6–0.7 kg."
+    },
+    {
+      "id": "laundry",
+      "label": "One 60°C laundry load",
+      "detail": "1.09 kWh, US grid",
+      "valueKg": 0.47,
+      "category": "home",
+      "source": "bosch",
+      "note": "EU grid ≈0.28 kg."
+    },
+    {
+      "id": "soda",
+      "label": "500 ml bottled soft drink",
+      "detail": "generic PET bottle",
+      "valueKg": 0.25,
+      "category": "food",
+      "source": "carbon-trust",
+      "note": "Packaging ≈0.09 kg; the rest is ingredients, transport and chilling. Not a Coca-Cola LCA."
+    },
+    {
+      "id": "lentils",
+      "label": "300 g lentils",
+      "detail": "same portion as the steak",
+      "valueKg": 0.27,
+      "category": "food",
+      "source": "owid-food",
+      "note": "Chicken for the same portion ≈1.8 kg."
+    }
+  ],
+  "scale": [
+    {
+      "id": "launch",
+      "label": "One Falcon 9 launch",
+      "valueKg": 450000,
+      "source": "spacex",
+      "note": "≈450 t CO2, derived from RP-1 propellant; no official disclosure."
+    },
+    {
+      "id": "shell",
+      "label": "One 155 mm artillery shell",
+      "valueKg": 270,
+      "source": "uncg",
+      "note": "≈0.27 t CO2e; steel and explosives dominate, not firing."
+    },
+    {
+      "id": "war-day",
+      "label": "One day of the war in Ukraine",
+      "valueKg": 70000000,
+      "source": "uncg",
+      "note": "≈70 kt CO2e/day, 2022–24 average. Very rough; no comparable public estimate for other conflicts."
+    }
+  ]
+}

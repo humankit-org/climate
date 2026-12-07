@@ -97,6 +97,42 @@ export const WARMING_COLORS: Record<string, string> = {
   "land-use": "#56d4bc",
 };
 
+export const USE_COLORS: Record<string, string> = {
+  "Electricity & heat": "#6cb6ff",
+  Power: "#6cb6ff",
+  Industry: "#57ab5a",
+  Steel: "#c9d1d9",
+  "Road transport": "#ef6a5b",
+  Petrochemicals: "#b083f0",
+  Aviation: "#d2a8ff",
+  Shipping: "#39c5cf",
+  Other: "#59667a",
+  Buildings: "#ff9d5c",
+  Cropland: "#eac54f",
+  Livestock: "#ef6a5b",
+  "Urban & infrastructure": "#9aa7b4",
+  "Fossil fuel extraction": "#b083f0",
+  "Landfills & wastewater": "#f778ba",
+  Rice: "#57ab5a",
+  Agriculture: "#eac54f",
+  "Fossil combustion": "#59667a",
+  "Chemical industry": "#76e3ea",
+  Waste: "#f778ba",
+  "Biomass burning": "#8ddb8c",
+  "Air conditioning": "#6cb6ff",
+  Refrigeration: "#39c5cf",
+  Foams: "#b083f0",
+  Aerosols: "#f778ba",
+  "Fire protection": "#ff9d5c",
+  Coal: "#9aa7b4",
+  Oil: "#e3b341",
+  Gas: "#6cb6ff",
+  Cement: "#c9d1d9",
+  Flaring: "#ff9d5c",
+  "Other industry": "#b083f0",
+  "Land-use change": "#57ab5a",
+};
+
 const FALLBACK = [
   "#6cb6ff",
   "#ef6a5b",
@@ -133,4 +169,8 @@ export function fuelColor(label: string): string {
 
 export function gasColor(label: string): string {
   return GAS_COLORS[label] ?? FALLBACK[hash(label) % FALLBACK.length];
+}
+
+export function useColor(label: string): string {
+  return USE_COLORS[label] ?? FALLBACK[hash(label) % FALLBACK.length];
 }

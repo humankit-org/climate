@@ -24,13 +24,22 @@ interface Props {
   };
   series: { year: number; anomalyC: number }[];
   compact?: boolean;
+  variant?: "default" | "wide" | "tall";
 }
 
-const { data, current, series, compact = false } = Astro.props;
+const { data, current, series, compact = false, variant = "default" } = Astro.props;
+const wide = variant === "wide";
+const tall = variant === "tall";
+const detailed = wide || tall;
 
-const W = compact ? 900 : 780;
-const H = compact ? 500 : 640;
-const PAD = { l: 52, r: 24, t: 26, b: compact ? 46 : 54 };
+const W = wide ? 1500 : tall ? 420 : compact ? 900 : 780;
+const H = wide ? 350 : tall ? 320 : compact ? 500 : 640;
+const PAD = {
+  l: wide ? 58 : tall ? 44 : 52,
+  r: wide ? 28 : tall ? 14 : 24,
+  t: wide ? 30 : tall ? 26 : 30,
+  b: wide ? 40 : tall ? 40 : compact ? 40 : 54,
+};
 const plotW = W - PAD.l - PAD.r;
 const plotH = H - PAD.t - PAD.b;
 const Y_MIN = -0.6;
@@ -53,7 +62,9 @@ const smooth = series.map((point, index) => {
 });
 
 const yTicks = [-0.5, 0, 0.5, 1, 1.5, 2];
-const xTicks = [1850, 1900, 1950, 2000, 2025];
+const xTicks = wide
+  ? [1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025]
+  : [1850, 1900, 1950, 2000, 2025];
 
 const drivers = data.segments;
 const running = () => {
@@ -66,16 +77,19 @@ const running = () => {
 };
 const steps = running();
 const net = steps[steps.length - 1]?.to ?? 1.04;
-const gross = steps.filter((step) => step.warmingC > 0).reduce((sum, step) => sum + step.warmingC, 0);
 
-const WW = 920;
-const WH = 350;
-const WPAD = { l: 126, r: 78, t: 36, b: 32 };
+const WW = wide ? 1500 : tall ? 420 : 920;
+const WH = wide ? 360 : tall ? 352 : 350;
+const WPAD = wide
+  ? { l: 156, r: 86, t: 46, b: 34 }
+  : tall
+    ? { l: 106, r: 42, t: 44, b: 32 }
+    : { l: 126, r: 78, t: 36, b: 32 };
 const WPLOT_W = WW - WPAD.l - WPAD.r;
 const wx = (value: number) => WPAD.l + (Math.max(0, value) / 2) * WPLOT_W;
-const ROW_H = 37;
-const BAR_H = 20;
-const ROWS_TOP = 43;
+const ROW_H = wide ? 40 : tall ? 42 : 37;
+const BAR_H = wide ? 20 : 20;
+const ROWS_TOP = wide ? 44 : tall ? 44 : 43;
 const X_TICKS = [0, 0.5, 1, 1.5, 2];
 const SHORT_DRIVER: Record<string, string> = {
   co2: "CO₂",
@@ -86,6 +100,17 @@ const SHORT_DRIVER: Record<string, string> = {
   "aerosol-cooling": "Aerosols",
   "land-use": "Land use",
 };
+const DRIVER_NOTE: Record<string, string> = {
+  co2: "fossil fuels & land use",
+  ch4: "livestock, leaks, waste",
+  n2o: "fertiliser & industry",
+  fgases: "coolants & foams",
+  "other-warming": "ozone, soot, contrails",
+  "aerosol-cooling": "sulphur from coal & oil",
+  "land-use": "reflectivity & irrigation",
+};
+const aerosol = drivers.find((driver) => driver.id === "aerosol-cooling")?.warmingC ?? 0;
+const withoutAerosols = net - aerosol;
 
 const descriptions = Object.fromEntries(
   drivers.map((driver) => [
@@ -176,9 +201,6 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
             </>
           );
         })}
-        <text x={PAD.l} y={H - 12} font-size="11" fill="var(--text-faint)">
-          Annual global surface temperature anomaly, {series[0].year}–{series[series.length - 1].year} · °C vs 1850–1900
-        </text>
       </svg>
     </div>
 
@@ -213,18 +235,36 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
 
         <line
           x1={wx(net)}
-          y1={WPAD.t - 6}
+          y1={WPAD.t - 8}
           x2={wx(net)}
           y2={WH - WPAD.b}
           stroke="var(--text)"
           stroke-width="1.3"
         />
-        <text x={wx(net) + 5} y={20} font-size="10" fill="var(--text)">
+        <text x={wx(net) + 5} y={tall ? 12 : detailed ? 16 : 20} font-size="10.5" fill="var(--text)">
           net {fmt(net)}
         </text>
         <line
+          x1={wx(withoutAerosols)}
+          y1={WPAD.t - 8}
+          x2={wx(withoutAerosols)}
+          y2={WH - WPAD.b}
+          stroke="var(--text-faint)"
+          stroke-width="1.2"
+          stroke-dasharray="2 4"
+        />
+        <text
+          x={wx(withoutAerosols) + (tall ? -5 : 5)}
+          y={tall ? 36 : detailed ? 32 : 34}
+          text-anchor={tall ? "end" : "start"}
+          font-size="10"
+          fill="var(--text-faint)"
+        >
+          net without aerosols {fmt(withoutAerosols)}
+        </text>
+        <line
           x1={wx(current.humanInducedWarming.valueC)}
-          y1={WPAD.t - 6}
+          y1={WPAD.t - 8}
           x2={wx(current.humanInducedWarming.valueC)}
           y2={WH - WPAD.b}
           stroke="var(--warm)"
@@ -233,8 +273,8 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
         />
         <text
           x={wx(current.humanInducedWarming.valueC) + 5}
-          y={20}
-          font-size="10"
+          y={tall ? 24 : detailed ? 16 : 20}
+          font-size="10.5"
           fill="var(--warm)"
         >
           today ≈{current.humanInducedWarming.valueC.toFixed(1)}
@@ -246,21 +286,27 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
           const x2 = wx(step.to);
           const x = Math.min(x1, x2);
           const width = Math.max(2, Math.abs(x2 - x1));
+          const labelY = detailed ? rowY + 18 : rowY + BAR_H / 2 + 4;
           return (
             <>
               <text
                 x={8}
-                y={rowY + BAR_H / 2 + 4}
-                font-size="11"
+                y={labelY}
+                font-size={detailed ? (tall ? 11.5 : 12.5) : 11}
                 fill={step.warmingC < 0 ? "var(--text-dim)" : "var(--text)"}
               >
                 {SHORT_DRIVER[step.id] ?? step.label}
               </text>
+              {detailed && (
+                <text x={8} y={rowY + 32} font-size="9.5" fill="var(--text-faint)">
+                  {DRIVER_NOTE[step.id] ?? ""}
+                </text>
+              )}
               <rect
                 class="wf-seg"
                 data-driver={step.id}
                 x={x}
-                y={rowY}
+                y={rowY + (detailed ? 10 : 0)}
                 width={width}
                 height={BAR_H}
                 rx="3"
@@ -273,9 +319,9 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
               </rect>
               <text
                 x={WW - 8}
-                y={rowY + BAR_H / 2 + 4}
+                y={labelY}
                 text-anchor="end"
-                font-size="10.5"
+                font-size={detailed ? (tall ? 11 : 12) : 10.5}
                 fill={step.warmingC < 0 ? "var(--text-dim)" : "var(--text)"}
               >
                 {fmt(step.warmingC)}
@@ -283,11 +329,8 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
             </>
           );
         })}
-
-        <text x={8} y={WH - 22} font-size="10" fill="var(--text-faint)">
-          Gross drivers {fmt(gross)} · cooling shown · net {fmt(net)}
-        </text>
       </svg>
+      <p class="wf-note" data-warming-note>Click a bar for its range and sources.</p>
     </div>
   </div>
   <script type="application/json" data-warming-data set:html={JSON.stringify(descriptions)} />
@@ -305,10 +348,11 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
   };
 
   const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
+  const pct = (value: number) => `${Math.round(value * 100)}%`;
 
   document.querySelectorAll<HTMLElement>("[data-warming-root]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-warming-data]");
-    const note = document.querySelector<HTMLElement>("[data-warming-note]");
+    const note = root.querySelector<HTMLElement>("[data-warming-note]");
     if (!dataEl) return;
     const descriptions: Record<string, Description> = JSON.parse(dataEl.textContent || "{}");
 
@@ -325,7 +369,18 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
         item.low != null && item.high != null
           ? `Very likely range ${fmt(item.low)} to ${fmt(item.high)} °C. `
           : "";
-      note.innerHTML = `<b>${item.label}</b> ${fmt(item.value)} °C. ${range}${item.note}`;
+      const detail = (item.detail ?? [])
+        .map((row) =>
+          row.shareOfGas != null
+            ? `${row.label} ${pct(row.shareOfGas)}`
+            : row.warmingC != null
+              ? `${row.label} ${fmt(row.warmingC)} °C`
+              : row.label,
+        )
+        .join(" · ");
+      note.innerHTML = `<b>${item.label}</b> ${fmt(item.value)} °C. <span class="wf-note-range">${range}</span>${
+        detail ? `<span class="wf-note-detail">${detail}</span>` : ""
+      }`;
     };
 
     root.querySelectorAll<HTMLElement>(".wf-seg").forEach((segment) => {

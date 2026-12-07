@@ -14,6 +14,8 @@ import plastic from "../../data/plastic-production.json";
 import tempSeries from "../../data/temperature-series.json";
 import attribution from "../../data/warming-attribution.json";
 import warmingCurrent from "../../data/warming-current.json";
+import everyday from "../../data/everyday.json";
+import beyond from "../../data/beyond-carbon.json";
 
 const files = [
 	byCountry,
@@ -30,12 +32,17 @@ const files = [
 	tempSeries,
 	attribution,
 	warmingCurrent,
+	everyday,
+	beyond,
 ];
 
 // Unique sources by name, with license/url/rawUrl/fetch date.
 const seen = new Map<string, any>();
 for (const f of files) {
-	for (const s of f.sources as any[]) {
+	const rawSources = Array.isArray(f.sources)
+		? f.sources
+		: Object.values((f.sources ?? {}) as Record<string, any>);
+	for (const s of rawSources as any[]) {
 		if (!seen.has(s.name)) seen.set(s.name, s);
 	}
 }
@@ -53,6 +60,10 @@ const caveats = [
   "Uncertainty ranges on warming contributions are per-driver and are not additive.",
   "The temperature series is re-baselined from its native 1961–1990 reference to 1850–1900 by subtracting its own 1850–1900 mean — the standard pre-industrial method.",
   "The plastic counter tracks production (~460 Mt/year, 2019), not waste or pollution; most plastic ever produced has never been recycled.",
+  "Everyday action values are in kg CO2e; the one-day comparison uses fossil CO2 per person from the country data. Food and flights include non-CO2 gases, so the day count is an order-of-magnitude comparison, not a personal audit.",
+  "The everyday budget is an equal share of a national emissions total, not a personal allowance; it includes industry, government and exported production.",
+  "The one-day war and per-shell figures are rough estimates from a single study of the war in Ukraine; they are not measurements and there is no comparable public estimate for other conflicts.",
+  "Beyond-carbon metrics are shown in their own units and are not converted to CO2e. Plastic leakage covers all environments, not just the ocean; freshwater figures are withdrawals, not consumption.",
   "Per-person values are national averages, not individual measurements; they ignore within-country inequality.",
   "Shares are rounded and may not sum to exactly 100%.",
 ];

@@ -1,0 +1,327 @@
+{
+  "title": "Where fuels and gases are used",
+  "metric": "End-use shares of each fuel or gas; these are not shares of global CO2",
+  "referenceYear": 2024,
+  "sources": {
+    "iea-coal": {
+      "name": "IEA, Coal 2025: Analysis and forecast to 2030",
+      "publisher": "International Energy Agency",
+      "year": 2025,
+      "url": "https://www.iea.org/reports/coal-2025",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "iea-oil": {
+      "name": "IEA, Oil 2025: Analysis and forecast to 2030",
+      "publisher": "International Energy Agency",
+      "year": 2025,
+      "url": "https://www.iea.org/reports/oil-2025",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "iea-gas": {
+      "name": "IEA, World Energy Outlook 2023",
+      "publisher": "International Energy Agency",
+      "year": 2023,
+      "url": "https://www.iea.org/reports/world-energy-outlook-2023",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "unep-methane": {
+      "name": "UNEP & Climate and Clean Air Coalition, Global Methane Assessment",
+      "publisher": "United Nations Environment Programme",
+      "year": 2021,
+      "url": "https://wedocs.unep.org/handle/20.500.11822/35913",
+      "license": "UNEP/CCAC; reuse with acknowledgement",
+      "fetchedAt": "2026-12-07"
+    },
+    "unep-n2o": {
+      "name": "UNEP & FAO, Global Nitrous Oxide Assessment",
+      "publisher": "United Nations Environment Programme",
+      "year": 2024,
+      "url": "https://wedocs.unep.org/handle/20.500.11822/46562",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "fetchedAt": "2026-12-07"
+    },
+    "unep-hfc": {
+      "name": "UNEP Ozone Secretariat, Fact Sheet 2: Overview of HFC Market Sectors",
+      "publisher": "United Nations Environment Programme",
+      "year": 2015,
+      "url": "https://ozone.unep.org/sites/default/files/2020-06/FS%202%20Overview%20of%20HFC%20Markets%20final.pdf",
+      "license": "UNEP background material; reuse with acknowledgement",
+      "fetchedAt": "2026-12-07"
+    },
+    "fao-fra": {
+      "name": "FAO, FRA 2020 Remote Sensing Survey",
+      "publisher": "Food and Agriculture Organization",
+      "year": 2022,
+      "url": "https://www.fao.org/forest-resources-assessment/remote-sensing/remote-sensing-survey/en",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "fetchedAt": "2026-12-07"
+    },
+    "usgs-cement": {
+      "name": "USGS, Mineral Commodity Summaries 2025: Cement",
+      "publisher": "United States Geological Survey",
+      "year": 2025,
+      "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-cement.pdf",
+      "license": "Public domain",
+      "fetchedAt": "2026-12-07"
+    },
+    "owid": {
+      "name": "Our World in Data, CO2 and Greenhouse Gas Emissions",
+      "publisher": "Our World in Data",
+      "year": 2024,
+      "url": "https://github.com/owid/co2-data",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    }
+  },
+  "fuel": {
+    "coal": {
+      "metric": "share of coal demand",
+      "year": 2024,
+      "uses": [
+        {
+          "label": "Electricity & heat",
+          "share": 0.675
+        },
+        {
+          "label": "Industry",
+          "share": 0.2
+        },
+        {
+          "label": "Steel",
+          "share": 0.125
+        }
+      ],
+      "daily": "electricity · steel · cement",
+      "source": "iea-coal",
+      "note": "2024 data are preliminary. Industry covers cement, chemicals, paper and other heat."
+    },
+    "oil": {
+      "metric": "share of oil demand",
+      "year": 2024,
+      "uses": [
+        {
+          "label": "Road transport",
+          "share": 0.45
+        },
+        {
+          "label": "Petrochemicals",
+          "share": 0.158
+        },
+        {
+          "label": "Aviation",
+          "share": 0.074
+        },
+        {
+          "label": "Shipping",
+          "share": 0.049
+        },
+        {
+          "label": "Other",
+          "share": 0.269
+        }
+      ],
+      "daily": "driving · flights · shipping · plastic",
+      "source": "iea-oil",
+      "note": "Other includes heating, industry, power and rail. Petrochemical carbon is not burned immediately; it ends up in plastic and fibres."
+    },
+    "gas": {
+      "metric": "share of gas demand",
+      "year": 2023,
+      "uses": [
+        {
+          "label": "Power",
+          "share": 0.39
+        },
+        {
+          "label": "Buildings",
+          "share": 0.21
+        },
+        {
+          "label": "Industry",
+          "share": 0.26
+        },
+        {
+          "label": "Other",
+          "share": 0.14
+        }
+      ],
+      "daily": "heating · cooking · power · fertiliser",
+      "source": "iea-gas",
+      "note": "Power and buildings are IEA headline figures; industry and other are derived by subtraction."
+    },
+    "cement": {
+      "metric": "end use",
+      "year": 2025,
+      "uses": [],
+      "daily": "concrete · roads · buildings",
+      "source": "usgs-cement",
+      "note": "Cement is an input to concrete. No global end-use split is published."
+    },
+    "flaring": {
+      "metric": "source",
+      "year": 2024,
+      "uses": [],
+      "daily": "oil & gas extraction",
+      "source": "owid",
+      "note": "Gas burned off at wells and refineries instead of being captured."
+    },
+    "other-industry": {
+      "metric": "source",
+      "year": 2024,
+      "uses": [],
+      "daily": "chemicals · metals · minerals",
+      "source": "owid",
+      "note": "Process emissions from industry that are not from fuel combustion."
+    },
+    "land-use-change": {
+      "metric": "share of deforested area",
+      "year": "2000–2018",
+      "uses": [
+        {
+          "label": "Cropland",
+          "share": 0.5
+        },
+        {
+          "label": "Livestock",
+          "share": 0.385
+        },
+        {
+          "label": "Urban & infrastructure",
+          "share": 0.06
+        },
+        {
+          "label": "Other",
+          "share": 0.04
+        }
+      ],
+      "daily": "beef · soy · palm oil · timber",
+      "source": "fao-fra",
+      "note": "These are shares of deforested area, not of CO₂. Oil palm is 7% and is included in cropland."
+    }
+  },
+  "gas": {
+    "carbon-dioxide-fossil-fuels-industry": {
+      "metric": "share of fossil CO₂",
+      "year": 2024,
+      "uses": [],
+      "daily": "electricity · driving · heating · cement",
+      "source": "owid",
+      "note": "The fuel mix behind this gas. Land-use CO₂ is shown separately."
+    },
+    "carbon-dioxide-land-use-change": {
+      "metric": "share of deforested area",
+      "year": "2000–2018",
+      "uses": [
+        {
+          "label": "Cropland",
+          "share": 0.5
+        },
+        {
+          "label": "Livestock",
+          "share": 0.385
+        },
+        {
+          "label": "Urban & infrastructure",
+          "share": 0.06
+        },
+        {
+          "label": "Other",
+          "share": 0.04
+        }
+      ],
+      "daily": "beef · soy · palm oil · timber",
+      "source": "fao-fra",
+      "note": "These are shares of deforested area, not of CO₂."
+    },
+    "methane": {
+      "metric": "share of human-caused methane",
+      "year": 2021,
+      "uses": [
+        {
+          "label": "Fossil fuel extraction",
+          "share": 0.35
+        },
+        {
+          "label": "Livestock",
+          "share": 0.32
+        },
+        {
+          "label": "Landfills & wastewater",
+          "share": 0.2
+        },
+        {
+          "label": "Rice",
+          "share": 0.08
+        },
+        {
+          "label": "Other",
+          "share": 0.05
+        }
+      ],
+      "daily": "beef & dairy · gas leaks · landfills",
+      "source": "unep-methane",
+      "note": "Anthropogenic methane only. Uncertainty is large."
+    },
+    "nitrous-oxide": {
+      "metric": "share of human-caused N₂O",
+      "year": 2024,
+      "uses": [
+        {
+          "label": "Agriculture",
+          "share": 0.75
+        },
+        {
+          "label": "Fossil combustion",
+          "share": 0.1
+        },
+        {
+          "label": "Chemical industry",
+          "share": 0.05
+        },
+        {
+          "label": "Waste",
+          "share": 0.04
+        },
+        {
+          "label": "Biomass burning",
+          "share": 0.06
+        }
+      ],
+      "daily": "fertiliser · manure · food",
+      "source": "unep-n2o",
+      "note": "Agriculture covers direct and indirect soil emissions. Non-agricultural slices are approximate."
+    },
+    "fluorinated-gases-residual-estimate": {
+      "metric": "share of HFC use, GWP-weighted",
+      "year": 2012,
+      "uses": [
+        {
+          "label": "Air conditioning",
+          "share": 0.56
+        },
+        {
+          "label": "Refrigeration",
+          "share": 0.3
+        },
+        {
+          "label": "Foams",
+          "share": 0.07
+        },
+        {
+          "label": "Aerosols",
+          "share": 0.04
+        },
+        {
+          "label": "Fire protection",
+          "share": 0.03
+        }
+      ],
+      "daily": "air conditioning · fridges · heat pumps",
+      "source": "unep-hfc",
+      "note": "HFC consumption, not current emissions. The Kigali phase-down is changing the mix."
+    }
+  }
+}

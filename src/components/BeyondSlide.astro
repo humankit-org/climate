@@ -1,0 +1,200 @@
+---
+interface Source {
+  name: string;
+  publisher: string;
+  year: number;
+  url: string;
+  license: string;
+}
+interface Driver {
+  label: string;
+  share: number;
+  color: string;
+}
+interface Boundary {
+  label: string;
+  value: number;
+  boundary: number;
+  unit: string;
+  ratio: string;
+}
+interface Consequence {
+  value: string;
+  label: string;
+}
+interface Metric {
+  id: string;
+  kicker: string;
+  label: string;
+  value: string;
+  unit: string;
+  driverLabel: string;
+  driverYear: string;
+  drivers?: Driver[];
+  boundaries?: Boundary[];
+  consequences: Consequence[];
+  note: string;
+  source: string;
+  source2?: string;
+  source3?: string;
+}
+interface Ocean {
+  label: string;
+  value: string;
+  unit: string;
+  trend: string;
+  acid: string;
+  driver: string;
+  consequence: string;
+  source: string;
+  source2: string;
+}
+interface Props {
+  metrics: Metric[];
+  ocean: Ocean;
+  sources: Record<string, Source>;
+}
+const { metrics, ocean, sources } = Astro.props;
+const pct = (value: number) => `${(value * 100).toFixed(0)}%`;
+const sourceLinks = (metric: Metric | Ocean) => {
+  const keys = [
+    "source" in metric ? metric.source : "",
+    "source2" in metric ? metric.source2 : "",
+    "source3" in metric ? metric.source3 : "",
+  ].filter(Boolean) as string[];
+  return keys
+    .map((key) => sources[key])
+    .filter((source): source is Source => source != null);
+};
+const driverTotal = (drivers: Driver[]) =>
+  drivers.reduce((sum, driver) => sum + driver.share, 0) || 1;
+---
+
+<div class="beyond-root">
+  <header class="beyond-head">
+    <div>
+      <div class="panel-kicker">Stats · other pressures</div>
+      <h2>Beyond carbon</h2>
+      <p class="beyond-lede">
+        Not converted to CO₂. Each pressure is shown in its own unit, with what
+        drives it.
+      </p>
+    </div>
+  </header>
+
+  <div class="beyond-grid">
+    {metrics.map((metric) => (
+      <article class="beyond-card">
+        <header class="beyond-card-head">
+          <div>
+            <div class="panel-kicker">{metric.kicker}</div>
+            <h3>{metric.label}</h3>
+          </div>
+          <div class="beyond-headline">
+            <b>{metric.value}</b>
+            <span>{metric.unit}</span>
+          </div>
+        </header>
+
+        <div class="beyond-drivers">
+          <div class="beyond-driver-head">
+            <span>{metric.driverLabel}</span>
+            <span>{metric.driverYear}</span>
+          </div>
+          {metric.drivers && (
+            <>
+              <div class="beyond-track" aria-hidden="true">
+                {metric.drivers.map((driver) => (
+                  <span
+                    style={`width:${(driver.share / driverTotal(metric.drivers!)) * 100}%;background:${driver.color}`}
+                    title={`${driver.label}: ${pct(driver.share)}`}
+                  />
+                ))}
+              </div>
+              <div class="beyond-legend">
+                {metric.drivers.map((driver) => (
+                  <span>
+                    <i style={`background:${driver.color}`}></i>
+                    {driver.label} <b>{pct(driver.share)}</b>
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          {metric.boundaries && (
+            <div class="beyond-boundaries">
+              {metric.boundaries.map((boundary) => {
+                const safe = (boundary.boundary / boundary.value) * 100;
+                return (
+                  <div class="beyond-boundary">
+                    <div class="beyond-boundary-head">
+                      <span>{boundary.label}</span>
+                      <b>{boundary.value}</b>
+                      <span>{boundary.unit}</span>
+                      <em>safe {boundary.boundary} · {boundary.ratio}</em>
+                    </div>
+                    <div class="beyond-boundary-track">
+                      <span style={`width:${safe}%;background:#57ab5a`} />
+                      <span style={`width:${100 - safe}%;background:#ef6a5b`} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div class="beyond-consequences">
+          {metric.consequences.map((consequence) => (
+            <div>
+              <b>{consequence.value}</b>
+              <span>{consequence.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <p class="beyond-note">{metric.note}</p>
+        <p class="beyond-source">
+          Source:
+          {sourceLinks(metric).map((source, index) => (
+            <>
+              {index > 0 && " · "}
+              <a href={source.url} target="_blank" rel="noopener">
+                {source.publisher} {source.year}
+              </a>
+            </>
+          ))}
+        </p>
+      </article>
+    ))}
+  </div>
+
+  <aside class="beyond-ocean">
+    <div class="beyond-ocean-title">
+      <span class="panel-kicker">Ocean acidification</span>
+      <span>{ocean.label}</span>
+    </div>
+    <div class="beyond-ocean-stat">
+      <b>{ocean.value}</b>
+      <span>{ocean.unit}</span>
+    </div>
+    <div class="beyond-ocean-trend">
+      <span>{ocean.trend}</span>
+      <span>{ocean.acid}</span>
+    </div>
+    <p class="beyond-ocean-copy">
+      {ocean.driver} {ocean.consequence}
+    </p>
+    <p class="beyond-source">
+      Source:
+      {sourceLinks(ocean).map((source, index) => (
+        <>
+          {index > 0 && " · "}
+          <a href={source.url} target="_blank" rel="noopener">
+            {source.publisher} {source.year}
+          </a>
+        </>
+      ))}
+    </p>
+  </aside>
+</div>

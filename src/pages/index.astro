@@ -3,6 +3,8 @@ import Base from "../layouts/Base.astro";
 import CountryRing from "../components/CountryRing.astro";
 import SectorRing from "../components/SectorRing.astro";
 import ScienceSlide from "../components/ScienceSlide.astro";
+import EverydaySlide from "../components/EverydaySlide.astro";
+import BeyondSlide from "../components/BeyondSlide.astro";
 import LiveCounter from "../components/LiveCounter.astro";
 
 import byCountry from "../../data/emissions-by-country.json";
@@ -13,12 +15,15 @@ import byFuel from "../../data/emissions-by-fuel.json";
 import byGas from "../../data/emissions-by-gas.json";
 import bySector from "../../data/emissions-by-sector.json";
 import sectorContext from "../../data/sector-context.json";
+import useData from "../../data/use-context.json";
 import emissionsRate from "../../data/emissions-rate.json";
 import co2conc from "../../data/co2-concentration.json";
 import plastic from "../../data/plastic-production.json";
 import tempSeries from "../../data/temperature-series.json";
 import attribution from "../../data/warming-attribution.json";
 import warmingCurrent from "../../data/warming-current.json";
+import everyday from "../../data/everyday.json";
+import beyond from "../../data/beyond-carbon.json";
 
 import { buildCountryData, slug } from "../lib/country";
 import {
@@ -26,6 +31,7 @@ import {
   sectorColor,
   fuelColor,
   gasColor,
+  useColor,
   SECTOR_COLORS,
   FUEL_COLORS,
 } from "../lib/colors";
@@ -199,7 +205,10 @@ const cumulativeExplorer = [
   ...cumulativeNamed,
   euCumulativeItem,
   restCumulativeItem,
-].sort((a, b) => b.share - a.share);
+].sort(
+  (a, b) =>
+    Number(a.id === "ROW") - Number(b.id === "ROW") || b.share - a.share,
+);
 
 const sectorContributors = Object.fromEntries(
   bySector.items.map((sector) => {
@@ -247,14 +256,76 @@ const sectorItems = sectorBaseItems.map((item) => ({
   },
 }));
 
-const fuelItems = byFuel.items.map((item) => ({
-  ...item,
+type UseSource = {
+  name: string;
+  publisher: string;
+  year: number;
+  url: string;
+  license: string;
+};
+type UseEntry = {
+  metric: string;
+  year: number | string;
+  uses: { label: string; share: number; color: string }[];
+  daily: string;
+  source: UseSource | null;
+  note: string;
+};
+const useSource = (key?: string): UseSource | null => {
+  if (!key) return null;
+  const source = useData.sources[key as keyof typeof useData.sources];
+  return source ? { ...source, year: source.year } : null;
+};
+const useFor = (key: string): UseEntry | null => {
+  const context =
+    useData.fuel[key as keyof typeof useData.fuel] ??
+    useData.gas[key as keyof typeof useData.gas];
+  if (!context) return null;
+  return {
+    metric: context.metric,
+    year: context.year,
+    uses: context.uses.map((use) => ({ ...use, color: useColor(use.label) })),
+    daily: context.daily,
+    source: useSource(context.source),
+    note: context.note,
+  };
+};
+
+const fossilFuelRows = byFuel.items.filter(
+  (item) => item.label !== "Land-use change",
+);
+const fossilFuelTotal = fossilFuelRows.reduce(
+  (sum, item) => sum + item.emissionsMt,
+  0,
+);
+const fossilFuelUses = fossilFuelRows.map((item) => ({
+  label: item.label,
+  share: item.emissionsMt / fossilFuelTotal,
   color: fuelColor(item.label),
 }));
-const gasItems = byGas.items.map((item) => ({
+
+const fuelItems = byFuel.items.map((item) => ({
   ...item,
-  color: gasColor(item.label),
+  short: item.label,
+  color: fuelColor(item.label),
+  use: useFor(slug(item.label)),
 }));
+const gasItems = byGas.items.map((item) => {
+  const base = useFor(slug(item.label));
+  const isFossilCo2 = item.label === "Carbon dioxide — fossil fuels & industry";
+  const use = isFossilCo2 && base
+    ? { ...base, uses: fossilFuelUses }
+    : base;
+  return {
+    ...item,
+    short: item.label
+      .replace("Carbon dioxide — fossil fuels & industry", "CO₂ — fossil")
+      .replace("Carbon dioxide — land-use change", "CO₂ — land use")
+      .replace("Fluorinated gases (residual estimate)", "F-gases"),
+    color: gasColor(item.label),
+    use,
+  };
+});
 
 const tabs = [
   {
@@ -273,7 +344,11 @@ const tabs = [
   {
     id: "stats",
     label: "Stats",
-    slides: [{ id: "stats", label: "Live estimates", crumb: "Stats / Live estimates" }],
+    slides: [
+      { id: "stats", label: "Live estimates", crumb: "Stats / Live estimates" },
+      { id: "everyday", label: "Everyday", crumb: "Stats / Everyday" },
+      { id: "beyond", label: "Beyond carbon", crumb: "Stats / Beyond carbon" },
+    ],
   },
 ];
 const YEAR_NOW = new Date().getUTCFullYear();
@@ -286,11 +361,34 @@ const globalPerCapita =
   (byCountry.worldTotalMt * 1e6) / byCountry.worldPopulation;
 const perCapitaOf = (label: string) =>
   byCountry.items.find((item) => item.label === label)?.perCapitaT ?? null;
+const everydayBudgets = [
+  {
+    id: "us",
+    label: "US",
+    t: perCapitaOf("United States") ?? globalPerCapita,
+    perDay: ((perCapitaOf("United States") ?? globalPerCapita) * 1000) / 365.25,
+    region: "US",
+  },
+  {
+    id: "eu",
+    label: "EU",
+    t: perCapitaOf("European Union") ?? globalPerCapita,
+    perDay: ((perCapitaOf("European Union") ?? globalPerCapita) * 1000) / 365.25,
+    region: "EU",
+  },
+  {
+    id: "world",
+    label: "World",
+    t: globalPerCapita,
+    perDay: (globalPerCapita * 1000) / 365.25,
+    region: "world",
+  },
+];
 ---
 
 <Base
   title="climateboard — what actually drives climate change"
-  description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; sourced, emulated live estimates."
+  description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; everyday actions; beyond-carbon pressures; sourced, emulated live estimates."
 >
   <nav class="minimap" aria-label="Slide navigation" data-minimap>
     {tabs.map((tab) => (
@@ -472,6 +570,35 @@ const perCapitaOf = (label: string) =>
             </div>
           </div>
         </section>
+
+        <section
+          class="slide slide-everyday"
+          id="slide-everyday"
+          data-slide="everyday"
+          data-title="Everyday"
+          data-crumb="Stats / Everyday"
+        >
+          <EverydaySlide
+            actions={everyday.actions}
+            scale={everyday.scale}
+            sources={everyday.sources}
+            budgets={everydayBudgets}
+          />
+        </section>
+
+        <section
+          class="slide slide-beyond"
+          id="slide-beyond"
+          data-slide="beyond"
+          data-title="Beyond carbon"
+          data-crumb="Stats / Beyond carbon"
+        >
+          <BeyondSlide
+            metrics={beyond.metrics}
+            ocean={beyond.ocean}
+            sources={beyond.sources}
+          />
+        </section>
       </div>
     </div>
 
@@ -546,10 +673,10 @@ const perCapitaOf = (label: string) =>
         kicker: "Plastic production · global rate",
         title: "Plastic is a different problem",
         body: [
-          "This counter tracks production (~460 Mt per year in 2019), not waste or pollution. Most plastic ever produced has never been recycled; it fragments into microplastics and persists in ecosystems.",
-          "Plastic is not a major direct climate driver compared with CO₂. Its main harms are ecological and waste-related, so keep the units separate rather than converting everything to carbon.",
+          "About 460 Mt were produced in 2019. Only 9% has been effectively recycled, and 22 Mt leaked into the environment.",
+          "Production and conversion are ~90% of its lifecycle footprint; plastic is ~3.4% of global GHG emissions. Its main harms are ecological and waste-related, so keep the units separate rather than converting everything to carbon.",
         ],
-        source: "Our World in Data / Geyer et al. (CC-BY 4.0).",
+        source: "OECD Global Plastics Outlook (2022); Our World in Data / Geyer et al. (CC-BY 4.0).",
       },
     };
     const statOverlay = document.querySelector<HTMLElement>("[data-stat-overlay]");

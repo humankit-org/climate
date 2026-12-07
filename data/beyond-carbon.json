@@ -1,0 +1,269 @@
+{
+  "title": "Beyond carbon",
+  "metric": "Other pressures, in their own units; not converted to CO2",
+  "referenceYear": "2019–2026",
+  "sources": {
+    "oecd-plastics": {
+      "name": "OECD, Global Plastics Outlook: Economic Drivers, Environmental Impacts and Policy Options",
+      "publisher": "OECD",
+      "year": 2022,
+      "url": "https://doi.org/10.1787/de747aef-en",
+      "license": "OECD terms; reuse with attribution",
+      "fetchedAt": "2026-12-07"
+    },
+    "fao-water": {
+      "name": "FAO, The State of the World's Land and Water Resources for Food and Agriculture 2025",
+      "publisher": "FAO",
+      "year": 2025,
+      "url": "https://doi.org/10.4060/cd7488en",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "un-water": {
+      "name": "UN-Water, Water Facts, January 2025",
+      "publisher": "UN-Water",
+      "year": 2025,
+      "url": "https://www.unwater.org/sites/default/files/2025-01/UN-Water_Water_Facts_one_pager_January_2025.pdf",
+      "license": "UN-Water; cite",
+      "fetchedAt": "2026-12-07"
+    },
+    "owid-land": {
+      "name": "Our World in Data, Global land use for agriculture",
+      "publisher": "Our World in Data",
+      "year": 2026,
+      "url": "https://ourworldindata.org/global-land-for-agriculture",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "wwf-lpr": {
+      "name": "WWF/ZSL, Living Planet Report 2026",
+      "publisher": "WWF and Zoological Society of London",
+      "year": 2026,
+      "url": "https://livingplanet.panda.org/en-US/",
+      "license": "© WWF; non-commercial reuse with attribution",
+      "fetchedAt": "2026-12-07"
+    },
+    "iucn": {
+      "name": "IUCN Red List of Threatened Species, 2026",
+      "publisher": "International Union for Conservation of Nature",
+      "year": 2026,
+      "url": "https://www.iucnredlist.org/",
+      "license": "IUCN Red List terms",
+      "fetchedAt": "2026-12-07"
+    },
+    "richardson": {
+      "name": "Richardson et al., Earth beyond six of nine planetary boundaries, Science Advances",
+      "publisher": "Science Advances",
+      "year": 2023,
+      "url": "https://doi.org/10.1126/sciadv.adh2458",
+      "license": "CC BY-NC 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "grid-arenda": {
+      "name": "GRID-Arendal, Oxygen depletion in the ocean",
+      "publisher": "GRID-Arendal",
+      "year": 2024,
+      "url": "https://www.grida.no/publications/1034",
+      "license": "CC BY-NC-SA 4.0",
+      "fetchedAt": "2026-12-07"
+    },
+    "noaa-oap": {
+      "name": "NOAA Ocean Acidification Program, Turning the Tide",
+      "publisher": "NOAA",
+      "year": 2024,
+      "url": "https://oceanacidification.noaa.gov/webstory/turning-the-tide/",
+      "license": "Public domain",
+      "fetchedAt": "2026-12-07"
+    },
+    "eea-ocean": {
+      "name": "EEA, Ocean acidification indicator",
+      "publisher": "European Environment Agency",
+      "year": 2026,
+      "url": "https://www.eea.europa.eu/en/analysis/indicators/ocean-acidification",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-07"
+    }
+  },
+  "metrics": [
+    {
+      "id": "plastic",
+      "kicker": "Production & waste",
+      "label": "Plastic",
+      "value": "460",
+      "unit": "Mt produced in 2019",
+      "driverLabel": "Where plastic is used",
+      "driverYear": "2019",
+      "drivers": [
+        {
+          "label": "Packaging",
+          "share": 0.31,
+          "color": "#6cb6ff"
+        },
+        {
+          "label": "Construction",
+          "share": 0.16,
+          "color": "#57ab5a"
+        },
+        {
+          "label": "Vehicles",
+          "share": 0.14,
+          "color": "#ef6a5b"
+        },
+        {
+          "label": "Consumer goods",
+          "share": 0.11,
+          "color": "#b083f0"
+        },
+        {
+          "label": "Textiles",
+          "share": 0.09,
+          "color": "#f778ba"
+        },
+        {
+          "label": "Other",
+          "share": 0.19,
+          "color": "#59667a"
+        }
+      ],
+      "consequences": [
+        {
+          "value": "9%",
+          "label": "effectively recycled"
+        },
+        {
+          "value": "22 Mt",
+          "label": "leaked to the environment"
+        },
+        {
+          "value": "3.4%",
+          "label": "of global GHG emissions"
+        }
+      ],
+      "note": "Production and conversion are ~90% of the lifecycle footprint. 22 Mt is leakage to all environments, not just the ocean.",
+      "source": "oecd-plastics"
+    },
+    {
+      "id": "water",
+      "kicker": "Withdrawals",
+      "label": "Freshwater",
+      "value": "72%",
+      "unit": "of withdrawals go to agriculture",
+      "driverLabel": "Where freshwater is used",
+      "driverYear": "2020",
+      "drivers": [
+        {
+          "label": "Agriculture",
+          "share": 0.72,
+          "color": "#eac54f"
+        },
+        {
+          "label": "Industry",
+          "share": 0.16,
+          "color": "#6cb6ff"
+        },
+        {
+          "label": "Municipal",
+          "share": 0.12,
+          "color": "#b083f0"
+        }
+      ],
+      "consequences": [
+        {
+          "value": "2.4B",
+          "label": "people in water-stressed countries"
+        },
+        {
+          "value": "3.6B",
+          "label": "face shortages at least one month a year"
+        }
+      ],
+      "note": "Withdrawals, not consumption. Non-revenue water is ~30% of supply; that includes leaks, metering and theft, not just leaks.",
+      "source": "fao-water",
+      "source2": "un-water"
+    },
+    {
+      "id": "land",
+      "kicker": "Habitat",
+      "label": "Land & biodiversity",
+      "value": "44%",
+      "unit": "of habitable land is farmland",
+      "driverLabel": "Of farmland",
+      "driverYear": "2026",
+      "drivers": [
+        {
+          "label": "Livestock",
+          "share": 0.8,
+          "color": "#ef6a5b"
+        },
+        {
+          "label": "Crops",
+          "share": 0.2,
+          "color": "#eac54f"
+        }
+      ],
+      "consequences": [
+        {
+          "value": "−73%",
+          "label": "Living Planet Index, 1970–2022"
+        },
+        {
+          "value": "50,633",
+          "label": "species threatened"
+        }
+      ],
+      "note": "Livestock supplies 17% of calories and 38% of protein. Land-use change is the main direct driver of biodiversity loss.",
+      "source": "owid-land",
+      "source2": "wwf-lpr",
+      "source3": "iucn"
+    },
+    {
+      "id": "nutrients",
+      "kicker": "Planetary boundary",
+      "label": "Nitrogen & phosphorus",
+      "value": "3.1×",
+      "unit": "the nitrogen boundary",
+      "driverLabel": "Flow vs safe boundary",
+      "driverYear": "2023",
+      "boundaries": [
+        {
+          "label": "Nitrogen",
+          "value": 190,
+          "boundary": 62,
+          "unit": "Tg N/yr",
+          "ratio": "3.1×"
+        },
+        {
+          "label": "Phosphorus",
+          "value": 22.6,
+          "boundary": 11,
+          "unit": "Tg P/yr",
+          "ratio": "2.1×"
+        }
+      ],
+      "consequences": [
+        {
+          "value": "~1,000",
+          "label": "coastal dead zones"
+        },
+        {
+          "value": "N₂O",
+          "label": "a greenhouse gas from fertiliser"
+        }
+      ],
+      "note": "Synthetic fertiliser is the largest new nitrogen source. Only part is taken up by crops; the rest leaches or volatilises.",
+      "source": "richardson",
+      "source2": "grid-arenda"
+    }
+  ],
+  "ocean": {
+    "label": "The same CO₂ also acidifies the ocean",
+    "value": "8.04",
+    "unit": "surface ocean pH, 2024",
+    "trend": "8.11 in 1985",
+    "acid": "+30% H⁺ since 1750",
+    "driver": "The ocean absorbs 25–30% of our CO₂.",
+    "consequence": "Corals, oysters and pteropods build shells more slowly.",
+    "source": "eea-ocean",
+    "source2": "noaa-oap"
+  }
+}

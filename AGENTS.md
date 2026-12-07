@@ -15,7 +15,7 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 site. Vertical tabs and horizontal graphs via nested scroll-snap; a slim
 minimap rail (active pill, labels on hover) and top-right slide arrows.
 **Three tabs:** Emissions (Countries, Sectors), Climate (one combined science
-slide), Stats (emulated counters with context overlays).
+slide), Stats (live estimates, Everyday, Beyond carbon).
 
 The Countries slide uses a thicker nested ring (outer emissions, inner
 population) with a Produced ↔ Consumed toggle, defaulting to **Consumed**.
@@ -53,29 +53,38 @@ explains why company-level rankings are not shipped. Sector copy lives in
 
 The Climate slide combines a taller temperature chart, shorter CO2-by-source
 and greenhouse-gas bar panels, and the cumulative ring. There is no permanent
-info panel; clicking a panel expands it with its info/source on the right.
-The compact cumulative panel shows a vertically stacked country bar chart below
-the ring; the expanded view is a nested interactive ring (outer cumulative
-share, inner population share) with hover, click-to-toggle, and EU/Rest groups.
-The two rings rotate independently so a selected country's cumulative and
-population arcs both face right. Clicking the EU or Rest of world selects it and
-shows a **See members / See countries** button; the same arc-expansion animation
-then opens the member ring. The Rest group is built from the 159 countries with
-cumulative data (top 12 + an Other-countries bundle), keeping the group's real
-world share in the panel.
+info panel; clicking a panel expands it. The temperature popup is full-width:
+four headline numbers, a driver waterfall with end-use notes, and an “without
+aerosols” counterfactual marker. The source and gas popups are content-height
+cards: clicking a bar opens a 100% end-use split and a daily-life line
+(`data/use-context.json`). The compact cumulative panel shows a vertically
+stacked country bar chart below the ring, with Rest of world last; the expanded
+view is a nested interactive ring (outer cumulative share, inner population
+share) with hover, click-to-toggle, and EU/Rest groups. The two rings rotate
+independently so a selected country's cumulative and population arcs both face
+right. Clicking the EU or Rest of world selects it and shows a **See members /
+See countries** button; the same arc-expansion animation then opens the member
+ring. The Rest group is built from the 159 countries with cumulative data
+(top 12 + an Other-countries bundle), keeping the group's real world share in
+the panel.
 
-The Stats slide focuses on "what should I care about?", has clickable cards with
-longer sourced context, and a global per-capita comparison. Clicking a card
-moves that live card into a two-column overlay with its context on the right;
-closing restores it to the grid.
+The Stats tab has three slides. “Live estimates” has clickable cards with
+sourced context and a global per-capita comparison. “Everyday” compares actions
+on a log scale with a US/EU/world daily-budget toggle and a scale check
+(`data/everyday.json`). “Beyond carbon” shows plastic, freshwater, land &
+biodiversity, nitrogen & phosphorus, and an ocean-acidification strip in their
+own units (`data/beyond-carbon.json`). Clicking a live card moves that actual
+card into a two-column overlay with its context on the right; closing restores
+it to the grid.
 
 Ring data and geometry primitives are in `src/lib/ring.ts`,
 `src/lib/country.ts`, and `src/lib/colors.ts`. The spec/rationale is
-`SPEC-v2.md`; roadmap is `PLAN.md`.
+`SPEC-v2.md`; roadmap is `PLAN.md`; the subnational data verdict is
+`SUBNATIONAL.md`.
 
 Data pipeline (`scripts/fetch-data.mjs`) regenerates `data/*.json` from OWID,
-NOAA, HadCRUT5; curated IPCC/IGCC files are hand-maintained. See
-`data/README.md`.
+NOAA, HadCRUT5; curated files (`sector-context`, `use-context`, `everyday`,
+`beyond-carbon`) are hand-maintained with their sources. See `data/README.md`.
 
 Gotchas learned (don't reintroduce):
 - **Do not return to the v1 whole-SVG zoom.** A small wrapper scale
@@ -145,11 +154,26 @@ Gotchas learned (don't reintroduce):
 - Stats cards are physically moved into the overlay and restored through a
   placeholder on close; the live counter keeps ticking because the DOM node is
   preserved.
+- The temperature popup needs separate wide and tall SVG variants. A single
+  full-width viewBox with `max-height` shrinks the chart and collides with the
+  waterfall; do not collapse them back to one instance.
+- The source/gas expanded cards use `align-content: start`; without it the
+  header row stretches to ~176 px and leaves a false gap. Their end-use rows
+  must be scoped to the panel, or opening one panel closes the other panel's
+  default row.
+- The cumulative ring/list sorts Rest of world last unconditionally. Do not
+  sort purely by share again.
+- “Everyday” actions are on a log scale; the budget is an equal share of a
+  national fossil-CO₂ total, not a personal allowance. Action values are kg
+  CO₂e, so the day counts are labelled as an order-of-magnitude comparison.
+- “Beyond carbon” keeps every pressure in its own unit. Do not convert plastic,
+  water, land or nutrients to CO₂e; the different units are the point.
 - On mobile, the country and sector slides use fixed grid rows with an
   internally scrolling panel; the Climate slide stacks its panels with natural
   heights and scrolls (do not keep the desktop `flex:1` grid height on mobile,
   or the cumulative ring/bars overlap the panels); hide the slide arrows to
-  avoid overlaying them.
+  avoid overlaying them. The Everyday/Beyond slides must use `display: block`
+  on mobile, otherwise `align-items: center` clips the top of a tall slide.
 
 UI verification: headless Firefox cannot render in this environment
 (SWGL framebuffer error); use Playwright + Chromium installed to screenshot
