@@ -74,7 +74,11 @@ must not be forced into CO2 where the unit is dishonest (plastic, water, land).
    persistent detail state with a breadcrumb and a back action.
 4. **Every number has a unit, a year, and a source.** Metric differences (CO2 vs
    CO2e, territorial vs consumption) are visible, not buried in `/about`.
+<<<<<<< HEAD
 5. **Top N + other, with the full list one click away.** A ring cannot show 213
+=======
+5. **Top N + other, with the full list one click away.** A ring cannot show 178
+>>>>>>> 4d4160c281d53522369f5619ac9a73dc0d906271
    countries honestly. The ring shows the top 10 + EU + rest; the table shows
    all of them.
 6. **Labels outside the ring.** At most three on-arc labels; the rest are in a
@@ -337,8 +341,12 @@ losing context, drill into groups, and reach every country.
 **Side panel — default (no selection)**
 - Title: "Top 10 emitters".
 - A compact ranked list with a mini bar, share, and ratio.
+<<<<<<< HEAD
 - A "View all 213 countries" button that opens the table (EU un-bundled;
   Rest of world excluded because it is a group, not a country).
+=======
+- A "View all 178 countries" button that opens the table.
+>>>>>>> 4d4160c281d53522369f5619ac9a73dc0d906271
 - A one-sentence "What the rings mean" with a link to the methodology.
 
 **Side panel — country selected**
@@ -962,9 +970,15 @@ Rough total: 2–3 weeks for one developer, with data work as the main unknown.
 A v2 release is ready when:
 
 - [ ] The overview answers "what is the big picture?" in one screen.
+<<<<<<< HEAD
 - [ ] The Countries page can reach all 213 countries via search/table.
 - [ ] EU and Rest of world open a focused member ring; the panel keeps the
       group's real share of the world, and the EU exposes all 27 member arcs.
+=======
+- [ ] The Countries page can reach all 178 countries via search/table.
+- [ ] EU and Rest of world split **in place**; the arc never grows to 100%; the
+      center always states the group's share of the world.
+>>>>>>> 4d4160c281d53522369f5619ac9a73dc0d906271
 - [ ] Selecting a country never scales the SVG, never clips the ring, and never
       moves the chart out of view.
 - [ ] Click-to-panel is < 100 ms on desktop; no frame > 50 ms during a group
@@ -988,9 +1002,15 @@ A v2 release is ready when:
 
 ## 10. Decisions needed before implementation
 
+<<<<<<< HEAD
 1. **Navigation:** resolved — keep the full-screen deck with the nested
    scroll-snap shell, a slim minimap rail, and top-right arrows. The chart
    layer is rewritten so navigation never triggers the v1 zoom freeze.
+=======
+1. **Navigation:** scrollable chapter pages (recommended) or keep a full-screen
+   deck? Recommendation: scrollable pages with a full-screen hero; no nested
+   scroll-snap.
+>>>>>>> 4d4160c281d53522369f5619ac9a73dc0d906271
 2. **Actions scope:** ship in v2 or phase 2? Recommendation: phase 2, because it
    needs new sourced data; reserve the nav item.
 3. **Company-level accountability:** add Carbon Majors as a separate lens now,
