@@ -1,4 +1,6 @@
 ---
+import EmissionsScale from "./EmissionsScale.astro";
+
 interface Source {
   name: string;
   publisher: string;
@@ -11,16 +13,28 @@ interface Action {
   label: string;
   detail: string;
   valueKg: number;
-  category: "travel" | "goods" | "food" | "home";
+  category: string;
   source: string;
   note: string;
 }
 interface Scale {
   id: string;
   label: string;
+  detail: string;
   valueKg: number;
+  category: string;
   source: string;
   note: string;
+}
+interface DerivedItem {
+  id: string;
+  label: string;
+  detail: string;
+  valueKg: number;
+  category: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  note?: string;
 }
 interface Budget {
   id: string;
@@ -32,170 +46,170 @@ interface Budget {
 interface Props {
   actions: Action[];
   scale: Scale[];
+  derived?: DerivedItem[];
   sources: Record<string, Source>;
   budgets: Budget[];
+  embedded?: boolean;
 }
-const { actions, scale, sources, budgets } = Astro.props;
-const LOG_MIN = 0.1;
-const LOG_MAX = 10000;
-const logPos = (value: number) =>
-  ((Math.log10(Math.max(LOG_MIN, value)) - Math.log10(LOG_MIN)) /
-    (Math.log10(LOG_MAX) - Math.log10(LOG_MIN))) *
-  100;
-const categoryColor: Record<Action["category"], string> = {
+const {
+  actions,
+  scale,
+  derived = [],
+  sources,
+  budgets,
+  embedded = false,
+} = Astro.props;
+
+const sourceShort: Record<string, string> = {
+  desnz: "UK DESNZ",
+  epa: "US EPA",
+  "epa-equivalencies": "US EPA",
+  "owid-food": "OWID",
+  "owid-food-data": "OWID",
+  "owid-co2": "OWID",
+  "owid-sector": "OWID / Climate Watch",
+  ember: "Ember",
+  "ember-data": "Ember",
+  apple: "Apple",
+  "carbon-trust": "Carbon Trust",
+  "carbon-trust-streaming": "Carbon Trust",
+  bosch: "Bosch",
+  uncg: "UNCG",
+  spacex: "SpaceX",
+  eia: "US EIA",
+  ipcc: "IPCC",
+  iea: "IEA",
+  equinor: "Equinor",
+  man: "MAN",
+  gcca: "GCCA",
+  worldsteel: "worldsteel",
+  iai: "IAI",
+};
+const sourceLabel = (key: string) => {
+  const source = sources[key];
+  return source
+    ? `${sourceShort[key] ?? source.publisher} ${source.year}`
+    : "";
+};
+const categoryColor: Record<string, string> = {
   travel: "#ef6a5b",
   goods: "#b083f0",
   food: "#eac54f",
   home: "#6cb6ff",
+  people: "#7fd4d0",
+  energy: "#f0a35e",
+  industry: "#9ad1a8",
+  places: "#9fa8da",
+  world: "#f07fb0",
+  large: "#c9d1dc",
 };
-const fmtKg = (value: number) => {
-  if (value >= 1e6) return `${Math.round(value / 1e6).toLocaleString("en-US")} kt`;
-  if (value >= 1000) return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)} t`;
-  if (value >= 1) return `${value < 10 ? value.toFixed(1).replace(".0", "") : Math.round(value).toLocaleString("en-US")} kg`;
-  return `${value.toFixed(2).replace(/0$/, "")} kg`;
-};
-const fmtDays = (value: number, perDay: number) => {
-  const days = value / perDay;
-  if (days < 0.1) return `${(days * 24).toFixed(1)} h`;
-  if (days < 1) return `${days.toFixed(2)} d`;
-  if (days < 10) return `${days.toFixed(1)} d`;
-  return `${Math.round(days).toLocaleString("en-US")} d`;
-};
-const fmtYears = (value: number, perDay: number) => {
-  const years = value / perDay / 365.25;
-  if (years < 1) return `${fmtDays(value, perDay)}`;
-  if (years < 10) return `${years.toFixed(1)} yr`;
-  return `${Math.round(years).toLocaleString("en-US")} yr`;
-};
+const colorFor = (category: string) =>
+  categoryColor[category] ?? categoryColor.large;
+const everydayLegend = [
+  { label: "Travel", color: categoryColor.travel },
+  { label: "Food", color: categoryColor.food },
+  { label: "Home", color: categoryColor.home },
+  { label: "Goods", color: categoryColor.goods },
+  { label: "Energy", color: categoryColor.energy },
+  { label: "Industry", color: categoryColor.industry },
+  { label: "People", color: categoryColor.people },
+  { label: "Places", color: categoryColor.places },
+  { label: "World", color: categoryColor.world },
+  { label: "Conflict & space", color: categoryColor.large },
+];
+const everydayItems = [
+  ...actions.map((action) => ({
+    id: action.id,
+    label: action.label,
+    detail: action.detail,
+    valueKg: action.valueKg,
+    color: colorFor(action.category),
+    sourceLabel: sourceLabel(action.source),
+    sourceUrl: sources[action.source]?.url,
+    note: action.note,
+  })),
+  ...scale.map((item) => ({
+    id: item.id,
+    label: item.label,
+    detail: item.detail,
+    valueKg: item.valueKg,
+    color: colorFor(item.category),
+    sourceLabel: sourceLabel(item.source),
+    sourceUrl: sources[item.source]?.url,
+    note: item.note,
+  })),
+  ...derived.map((item) => ({
+    id: item.id,
+    label: item.label,
+    detail: item.detail,
+    valueKg: item.valueKg,
+    color: colorFor(item.category),
+    sourceLabel: item.sourceLabel,
+    sourceUrl: item.sourceUrl,
+    note: item.note,
+  })),
+].sort((a, b) => a.valueKg - b.valueKg);
+
+const everydayRefs = [
+  { key: "0.01d", label: "0.01 day", mult: 0.01 },
+  { key: "0.1d", label: "0.1 day", mult: 0.1 },
+  { key: "1d", label: "1 day", mult: 1 },
+  { key: "10d", label: "10 days", mult: 10 },
+  { key: "100d", label: "100 days", mult: 100 },
+  { key: "1kd", label: "1,000 days", mult: 1e3 },
+  { key: "10kd", label: "10,000 days", mult: 1e4 },
+  { key: "100kd", label: "100,000 days", mult: 1e5 },
+  { key: "1Md", label: "1M days", mult: 1e6 },
+  { key: "10Md", label: "10M days", mult: 1e7 },
+  { key: "100Md", label: "100M days", mult: 1e8 },
+  { key: "1Bd", label: "1B days", mult: 1e9 },
+  { key: "10Bd", label: "10B days", mult: 1e10 },
+  { key: "100Bd", label: "100B days", mult: 1e11 },
+];
 const initial = budgets[0];
-const sourceLabel = (key: string) => {
-  const source = sources[key];
-  return source ? `${source.publisher} ${source.year}` : "";
-};
-const sortedActions = [...actions].sort((a, b) => b.valueKg - a.valueKg);
 ---
 
-<div class="everyday-root" data-everyday-root>
+<div class:list={["everyday-root", embedded && "is-embedded"]} data-everyday-root>
   <header class="ev-head">
     <div class="ev-title-block">
-      <div class="panel-kicker">Stats · in proportion</div>
       <h2>Everyday emissions</h2>
-      <p class="ev-lede">
-        Compare one action with an equal share of a national emissions total.
-      </p>
-    </div>
-    <div class="ev-budget">
-      <div class="ev-toggle" role="group" aria-label="Comparison region">
-        {budgets.map((budget, index) => (
-          <button
-            type="button"
-            class:list={["ev-region", index === 0 && "is-active"]}
-            data-region={budget.id}
-            aria-pressed={index === 0 ? "true" : "false"}
-          >
-            {budget.label}
-          </button>
-        ))}
-      </div>
-      <p class="ev-budget-number">
-        <b data-budget-number>{initial.perDay.toFixed(1)} kg</b>
-        <span>per person per day</span>
-      </p>
-      <p class="ev-budget-note" data-budget-note>
-        {initial.t.toFixed(2)} t CO₂ per person per year · an equal share of the
-        national total, not a personal allowance.
-      </p>
     </div>
   </header>
 
-  <div class="ev-main">
-    <section class="ev-chart" aria-label="Everyday emissions on a logarithmic scale">
-      <div class="ev-scale-head">
-        <span>One action</span>
-        <span>
-          kg CO₂e · log scale · one day ={" "}
-          <b data-budget-label>{initial.perDay.toFixed(1)} kg</b>
-        </span>
+  <section class="ev-view">
+    <div class="evbar">
+      <div class="evbar-main">
+        <div class="ev-toggle" role="group" aria-label="Comparison region">
+          {budgets.map((budget, index) => (
+            <button
+              type="button"
+              class:list={["ev-region", index === 0 && "is-active"]}
+              data-region={budget.id}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >
+              {budget.label}
+            </button>
+          ))}
+        </div>
+        <div class="evbar-budget">
+          <b data-budget-number>{initial.perDay.toFixed(1)} kg</b>
+          <span>per person per day</span>
+        </div>
       </div>
-      <div class="ev-plot">
-        {sortedActions.map((action) => {
-          const source = sources[action.source];
-          const left = logPos(action.valueKg);
-          return (
-            <div class="ev-row" data-action-value={action.valueKg}>
-              <div class="ev-row-label">
-                <span>{action.label}</span>
-                <small>
-                  {action.detail}
-                  {source && (
-                    <>
-                      {" · "}
-                      <a href={source.url} target="_blank" rel="noopener">
-                        {sourceLabel(action.source)}
-                      </a>
-                    </>
-                  )}
-                </small>
-              </div>
-              <div class="ev-track">
-                <i class="ev-dot" style={`left:${left}%;background:${categoryColor[action.category]}`} />
-                <i
-                  class="ev-budget-tick"
-                  data-budget-tick
-                  style={`left:${logPos(initial.perDay)}%`}
-                />
-              </div>
-              <span class="ev-value">{fmtKg(action.valueKg)}</span>
-              <span class="ev-days" data-days-for={action.valueKg}>
-                {fmtDays(action.valueKg, initial.perDay)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <p class="ev-axis-note">
-        Gridlines are 10×. Dotted line = one day's equal share.
-      </p>
-    </section>
+    </div>
 
-    <aside class="ev-scale">
-      <div class="panel-kicker">Beyond the household</div>
-      <h3>Scale check</h3>
-      {scale.map((item) => {
-        const source = sources[item.source];
-        return (
-          <div class="ev-scale-row" data-scale-value={item.valueKg}>
-            <span class="ev-scale-label">{item.label}</span>
-            <b>{fmtKg(item.valueKg)}</b>
-            <span class="ev-scale-years" data-scale-years>
-              ≈{fmtYears(item.valueKg, initial.perDay)} {initial.region}
-            </span>
-            <small>
-              {item.note}
-              {source && (
-                <>
-                  {" "}
-                  <a href={source.url} target="_blank" rel="noopener">
-                    {sourceLabel(item.source)}
-                  </a>
-                </>
-              )}
-            </small>
-          </div>
-        );
-      })}
-      <p class="ev-scale-note">
-        Estimates, not measurements. A missile strike is far smaller than a
-        space launch; no reliable per-strike figure is published.
-      </p>
-    </aside>
-  </div>
-
-  <p class="ev-foot">
-    Action values in kg CO₂e; budgets in fossil CO₂ per person. Food and flights
-    include non-CO₂ gases, so the day count is a comparison, not an audit.
-    Sources: EPA · UK DESNZ · OWID · Ember · Apple · Carbon Trust · UNCG.
-  </p>
+    <EmissionsScale
+      items={everydayItems}
+      refs={everydayRefs}
+      legend={everydayLegend}
+      initialMax={100}
+      minMax={0.035}
+      maxMax={1e12}
+      baseDay={initial.perDay}
+      axisTitle="Item"
+      axisUnit="= person-days"
+    />
+  </section>
 
   <script type="application/json" data-everyday-budgets set:html={JSON.stringify(budgets)} />
 </div>
@@ -208,25 +222,6 @@ const sortedActions = [...actions].sort((a, b) => b.valueKg - a.valueKg);
     perDay: number;
     region: string;
   };
-  const LOG_MIN = 0.1;
-  const LOG_MAX = 10000;
-  const logPos = (value: number) =>
-    ((Math.log10(Math.max(LOG_MIN, value)) - Math.log10(LOG_MIN)) /
-      (Math.log10(LOG_MAX) - Math.log10(LOG_MIN))) *
-    100;
-  const fmtDays = (value: number, perDay: number) => {
-    const days = value / perDay;
-    if (days < 0.1) return `${(days * 24).toFixed(1)} h`;
-    if (days < 1) return `${days.toFixed(2)} d`;
-    if (days < 10) return `${days.toFixed(1)} d`;
-    return `${Math.round(days).toLocaleString("en-US")} d`;
-  };
-  const fmtYears = (value: number, perDay: number) => {
-    const years = value / perDay / 365.25;
-    if (years < 1) return fmtDays(value, perDay);
-    if (years < 10) return `${years.toFixed(1)} yr`;
-    return `${Math.round(years).toLocaleString("en-US")} yr`;
-  };
 
   document.querySelectorAll<HTMLElement>("[data-everyday-root]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-everyday-budgets]");
@@ -235,12 +230,6 @@ const sortedActions = [...actions].sort((a, b) => b.valueKg - a.valueKg);
     if (!budgets.length) return;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-region]")];
     const number = root.querySelector<HTMLElement>("[data-budget-number]");
-    const note = root.querySelector<HTMLElement>("[data-budget-note]");
-    const label = root.querySelector<HTMLElement>("[data-budget-label]");
-    const days = [...root.querySelectorAll<HTMLElement>("[data-days-for]")];
-    const ticks = [...root.querySelectorAll<HTMLElement>("[data-budget-tick]")];
-    const scaleYears = [...root.querySelectorAll<HTMLElement>("[data-scale-years]")];
-    const scaleRows = [...root.querySelectorAll<HTMLElement>("[data-scale-value]")];
 
     const apply = (budget: Budget) => {
       buttons.forEach((button) => {
@@ -249,25 +238,9 @@ const sortedActions = [...actions].sort((a, b) => b.valueKg - a.valueKg);
         button.setAttribute("aria-pressed", String(active));
       });
       if (number) number.textContent = `${budget.perDay.toFixed(1)} kg`;
-      if (note) {
-        note.textContent = `${budget.t.toFixed(2)} t CO₂ per person per year · an equal share of the national total, not a personal allowance.`;
-      }
-      if (label) label.textContent = `${budget.perDay.toFixed(1)} kg`;
-      const x = `${logPos(budget.perDay)}%`;
-      ticks.forEach((tick) => {
-        tick.style.left = x;
-      });
-      days.forEach((cell) => {
-        const value = Number(cell.dataset.daysFor);
-        if (Number.isFinite(value)) cell.textContent = fmtDays(value, budget.perDay);
-      });
-      scaleRows.forEach((row) => {
-        const value = Number(row.dataset.scaleValue);
-        const cell = row.querySelector<HTMLElement>("[data-scale-years]");
-        if (cell && Number.isFinite(value)) {
-          cell.textContent = `≈${fmtYears(value, budget.perDay)} ${budget.region}`;
-        }
-      });
+      window.dispatchEvent(
+        new CustomEvent("ev-budget", { detail: { perDay: budget.perDay } }),
+      );
     };
 
     buttons.forEach((button) => {
@@ -276,6 +249,7 @@ const sortedActions = [...actions].sort((a, b) => b.valueKg - a.valueKg);
         if (budget) apply(budget);
       });
     });
+
     apply(budgets[0]);
   });
 </script>

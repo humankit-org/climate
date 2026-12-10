@@ -20,6 +20,7 @@ opening its file and following the `rawUrl` / `url` to the origin.
   - `emissions-rate.json` — fossil CO2 per year/second, drives a live counter (OWID)
   - `co2-concentration.json` — Mauna Loa ppm anchor + 10-year trend (NOAA GML)
   - `temperature-series.json` — annual global temperature anomaly, re-baselined (HadCRUT5)
+  - `temperature-reconstruction.json` — PAGES2k proxy median, 1000–1849, re-baselined to 1850–1900
   - `plastic-production.json` — global plastics production rate (OWID / Geyer et al.)
 - **Curated** — hand-maintained, transcribed from the cited source.
   Change only with a source in hand.
@@ -30,12 +31,18 @@ opening its file and following the `rawUrl` / `url` to the origin.
     explanations; no new numeric claims (Climate Watch/OWID, IPCC AR6 WGIII)
   - `use-context.json` — end-use splits for fuels and gases (IEA, UNEP, FAO,
     USGS) and daily-life labels; used by the source/gas popups
-  - `everyday.json` — everyday action footprints, scale comparisons, and the
-    US/EU/world budget method (EPA, DESNZ, OWID, Ember, Apple, Carbon Trust,
-    UNCG)
+  - `everyday.json` — everyday action footprints, material/energy/city/global
+    scale comparisons, and the US/EU/world budget method (EPA, DESNZ, OWID,
+    Ember, Apple, Carbon Trust, UNCG, EIA, IEA, IPCC, Equinor, MAN, GCCA,
+    worldsteel, IAI). Country, sector and fuel “one day of …” rows are derived
+    at build time from the fetched OWID files in `src/pages/index.astro`.
   - `beyond-carbon.json` — plastic, freshwater, land/biodiversity, nutrient
     boundaries, and ocean acidification (OECD, FAO, OWID, WWF/ZSL, IUCN,
-    Richardson et al., GRID-Arendal, NOAA, EEA)
+    Richardson et al., GRID-Arendal, NOAA, EEA). Land/biodiversity and
+    nutrient metrics are retained for a future section but are not rendered.
+  - `water-facts.json` — global freshwater withdrawal rate and sourced
+    everyday water comparisons (FAO AQUASTAT / World Bank, UN-Water, US EPA,
+    J. Dairy Sci., Water Footprint Network, Li et al.)
 
   The three new curated files store `sources` as an object keyed by the source
   id used by their items, rather than as an array.

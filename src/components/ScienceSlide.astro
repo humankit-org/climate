@@ -82,14 +82,6 @@ const {
 const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
 const fuelMax = Math.max(...fuel.map((item) => item.share));
 const gasMax = Math.max(...gas.map((item) => item.share));
-const drivers = attribution.segments;
-const currentC = warmingCurrent.humanInducedWarming.valueC;
-const rateC = warmingCurrent.warmingRate.perDecadeC;
-const toLimit = Math.max(0, 1.5 - currentC);
-const yearsToLimit = Math.round((toLimit / rateC) * 10);
-const aerosolC =
-  drivers.find((driver) => driver.id === "aerosol-cooling")?.warmingC ?? -0.707;
-const minus = (value: number) => value.toFixed(2).replace("-", "−");
 ---
 
 <div class="science-root" data-science-root>
@@ -103,29 +95,7 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
     >
       <header class="sp-head">
         <div>
-          <div class="panel-kicker">
-            Warming <span class="sp-kicker-year">{tempSeries[0].year}–{tempSeries.at(-1)!.year}</span>
-          </div>
           <h3>Global temperature</h3>
-          <p class="sp-sub">Annual anomaly vs 1850–1900</p>
-        </div>
-        <div class="sp-facts">
-          <div>
-            <b>+{currentC.toFixed(2)} °C</b>
-            <span>human-induced today</span>
-          </div>
-          <div>
-            <b>+{rateC.toFixed(2)} °C</b>
-            <span>per decade</span>
-          </div>
-          <div>
-            <b>{toLimit.toFixed(2)} °C</b>
-            <span>to the 1.5 °C limit · ≈{yearsToLimit} yr</span>
-          </div>
-          <div class="is-cool">
-            <b>{minus(aerosolC)} °C</b>
-            <span>aerosol cooling, masking</span>
-          </div>
         </div>
       </header>
       <div class="sp-chart sp-chart-compact">
@@ -137,6 +107,16 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
           current={warmingCurrent}
           series={tempSeries}
           variant="wide"
+          rangeSlider
+        />
+      </div>
+      <div class="sp-chart sp-chart-medium">
+        <WarmingChart
+          data={attribution}
+          current={warmingCurrent}
+          series={tempSeries}
+          variant="medium"
+          rangeSlider
         />
       </div>
       <div class="sp-chart sp-chart-tall">
@@ -145,13 +125,18 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
           current={warmingCurrent}
           series={tempSeries}
           variant="tall"
+          rangeSlider
         />
       </div>
       <footer class="sp-src">
         Source: IPCC AR6 WGI Fig. SPM.2 (CC-BY 4.0) · HadCRUT5 (OGL) · IGCC/ESSD ·
         WMO. The “without aerosols” line adds aerosol cooling back to the net.
       </footer>
-      <button type="button" class="sp-close" data-science-close aria-label="Close chart">×</button>
+      <button type="button" class="sp-close" data-science-close aria-label="Close chart">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
     </section>
 
     <div class="sp-bottom">
@@ -164,9 +149,7 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
       >
         <header class="sp-head">
           <div>
-            <div class="panel-kicker">Fuels · where they are burned</div>
             <h3>CO₂ by source</h3>
-            <p class="sp-sub">{fuelYear} · {gt(fuelTotal)} CO₂</p>
           </div>
         </header>
         <div class="sp-chart">
@@ -180,7 +163,11 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
           Shares are of each fuel, not of global CO₂. Sources: IEA (CC BY 4.0) ·
           UNEP · FAO · USGS · Our World in Data (CC BY 4.0).
         </footer>
-        <button type="button" class="sp-close" data-science-close aria-label="Close chart">×</button>
+        <button type="button" class="sp-close" data-science-close aria-label="Close chart">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
       </section>
 
       <section
@@ -192,9 +179,7 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
       >
         <header class="sp-head">
           <div>
-            <div class="panel-kicker">Gases · where they come from</div>
             <h3>Greenhouse gases</h3>
-            <p class="sp-sub">{gasYear} · {gt(gasTotal)} CO₂e</p>
           </div>
         </header>
         <div class="sp-chart">
@@ -209,7 +194,11 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
           not of global CO₂e. Sources: UNEP · FAO · IEA · Our World in Data
           (CC BY 4.0).
         </footer>
-        <button type="button" class="sp-close" data-science-close aria-label="Close chart">×</button>
+        <button type="button" class="sp-close" data-science-close aria-label="Close chart">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
       </section>
     </div>
 
@@ -222,31 +211,19 @@ const minus = (value: number) => value.toFixed(2).replace("-", "−");
     >
       <header class="sp-head">
         <div>
-          <div class="panel-kicker">History</div>
-          <h3>Cumulative CO₂</h3>
-          <p class="sp-sub">1750–{cumulativeYear}</p>
+          <h3>All-time CO₂</h3>
         </div>
       </header>
       <div class="sp-chart">
         <CumulativeExplorer items={cumulativeExplorer} year={cumulativeYear} />
       </div>
-      <aside class="sp-info">
-        <h4>Cumulative historical emissions</h4>
-        <p>
-          Cumulative emissions are a proxy for historical responsibility, not a
-          verdict. The United States has emitted about a fifth of all CO₂ since
-          1750; China is second. The remaining countries are bundled as Rest of
-          world; coverage before 1950 is weaker.
-        </p>
-        <p class="sp-source">Source: Our World in Data (CC-BY 4.0)</p>
-      </aside>
-      <button type="button" class="sp-close" data-science-close aria-label="Close chart">×</button>
+      <button type="button" class="sp-close" data-science-close aria-label="Close chart">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
     </section>
   </div>
-  <p class="science-foot">
-    Sources: Our World in Data (CC-BY 4.0) · IPCC AR6 (CC-BY 4.0) ·
-    HadCRUT5 (OGL) · IGCC/ESSD · WMO. Click any chart for its source note.
-  </p>
   <div class="science-backdrop" data-science-backdrop hidden></div>
 </div>
 

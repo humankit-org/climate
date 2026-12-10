@@ -195,17 +195,35 @@ Polish pass, done in isolation and screenshot-verified.
       (8) and the UK (4) are licence-clean and should ship first; the US (51)
       is the flagship but needs a top-12 + Other layout; China (CEADs has no
       formal licence) and India (stale official data) do not ship today.
-- [x] **Everyday emissions** — new Stats slide with a log-scale list of actions
-      (flight, phone, 100 miles driving, steak, air/sea parcel, shower, laundry,
-      soft drink, lentils), a US/EU/world daily-budget toggle, and a scale check
-      (Falcon 9, 155 mm shell, one day of the war in Ukraine). Data and sources
-      in `data/everyday.json`. Day counts use fossil CO₂ per person; actions are
-      kg CO₂e, so the count is an order-of-magnitude comparison, stated on the
-      slide.
-- [x] **Beyond carbon** — new Stats slide: plastic, freshwater, land &
-      biodiversity, nitrogen & phosphorus, plus ocean acidification as a
-      consequence strip. Drivers and consequences stay in their own units.
-      Data and sources in `data/beyond-carbon.json`.
+- [x] **Everyday emissions** — part of the single Stats dashboard. A fixed-height
+      linear comparison chart with a zoom slider, internal row scrolling, and
+      person-day reference lines only (no years). Every row exists in the DOM;
+      a rolling window shows all fitting rows plus one too-large lookahead. The
+      maximum animates in log space so bars grow/shrink smoothly; when the
+      lookahead fits, the next row is revealed and the list eases to the new
+      bottom. Wheel-down at the bottom zooms out smoothly. A Fit button appears
+      when the visible bars are much smaller than the scale and refits to the
+      largest visible bar. Fifty-plus comparisons span a passenger-km by train
+      (0.035 kg) through a day of US emissions (13.4 Mt CO₂e), including food,
+      travel, home energy, materials, power plants, cities and countries. Data
+      in `data/everyday.json`; country/sector day items are derived at build
+      time from the fetched OWID files.
+- [x] **Beyond carbon** — now live counters with rich popups: plastic (use
+      chart), freshwater (with sourced everyday comparisons) and ocean
+      acidification (H⁺ index). Drivers and consequences stay in their own
+      units. Data and sources in `data/beyond-carbon.json`,
+      `data/water-facts.json` and the plastic counter file.
+- [ ] **Land & biodiversity and nitrogen & phosphorus** — cut from the Stats
+      page in the 2026-12-08 polish pass. Revisit as a proper section with
+      dedicated space, sourced drivers and non-CO₂ units; do not squeeze them
+      into the live-counter grid.
+- [x] **One Stats slide** — the three Stats slides are now one scrollable
+      dashboard: live counters first, Everyday below. The minimap shows one
+      Stats dot; scrolling up at the top returns to Climate. Deck arrows hide
+      on single-slide tabs.
+- [x] **Readability pass** — larger type across panels, charts and the table;
+      brighter secondary text; larger chart labels; shorter filler copy on the
+      country, sector and stats intros. Verified at 1600 px and 390 px.
 - [x] Updated `/about` caveats and source list for the new data files.
 
 ## Previous request — 2026-12-05
@@ -283,7 +301,8 @@ verification.
 
 ### Data / research tasks
 
-- [ ] Company-level dataset for sector panels. Findings (2026-12-05):
+- [ ] **Emissions by company** — future addition to the sector lens.
+      Company-level dataset for sector panels. Findings (2026-12-05):
       Carbon Majors publishes a 2024 dataset of fossil fuel/cement producers
       (https://carbonmajors.org/Downloads); it is not a sector inventory, so
       companies cannot be mapped cleanly to electricity/transport/agriculture
@@ -294,6 +313,8 @@ verification.
       source and license are settled.
 - [ ] Source pack for everyday-action facts (OWID food, DEFRA/ICCT, IEA,
       EPA, UNEP).
+- [ ] Proper land-use/biodiversity and nitrogen/phosphorus section (deferred
+      from Stats), with sourced drivers, consequences and their own units.
 - [ ] Lazy-load full country sector/fuel details so every country in the
       table can open a detail panel without bloating the initial HTML.
 

@@ -19,6 +19,14 @@
       "license": "Public domain",
       "fetchedAt": "2026-12-07"
     },
+    "epa-equivalencies": {
+      "name": "US EPA, Greenhouse gas equivalencies calculator: calculations and references",
+      "publisher": "US Environmental Protection Agency",
+      "year": 2024,
+      "url": "https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references",
+      "license": "Public domain",
+      "fetchedAt": "2026-12-08"
+    },
     "owid-food": {
       "name": "Our World in Data, Food choice vs eating local (Poore & Nemecek 2018)",
       "publisher": "Our World in Data",
@@ -27,6 +35,14 @@
       "license": "CC BY 4.0",
       "fetchedAt": "2026-12-07"
     },
+    "owid-food-data": {
+      "name": "Our World in Data, Greenhouse gas emissions per kilogram of food product (Poore & Nemecek 2018)",
+      "publisher": "Our World in Data",
+      "year": 2010,
+      "url": "https://ourworldindata.org/grapher/ghg-per-kg-poore",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-08"
+    },
     "ember": {
       "name": "Ember, Global Electricity Review 2025",
       "publisher": "Ember",
@@ -34,6 +50,14 @@
       "url": "https://ember-energy.org/latest-insights/global-electricity-review-2025/major-countries-and-regions/",
       "license": "CC BY 4.0",
       "fetchedAt": "2026-12-07"
+    },
+    "ember-data": {
+      "name": "Ember, Yearly Electricity Data 2025",
+      "publisher": "Ember",
+      "year": 2025,
+      "url": "https://ember-energy.org/data/yearly-electricity-data/",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-08"
     },
     "apple": {
       "name": "Apple, iPhone 16 Pro environmental report",
@@ -50,6 +74,14 @@
       "url": "https://www.carbontrust.com/our-work-and-impact/guides-reports-and-tools/carbon-footprint-of-soft-drinks-packaging",
       "license": "Carbon Trust; cited",
       "fetchedAt": "2026-12-07"
+    },
+    "carbon-trust-streaming": {
+      "name": "Carbon Trust, Carbon impact of video streaming",
+      "publisher": "Carbon Trust",
+      "year": 2021,
+      "url": "https://www.carbontrust.com/resources/carbon-impact-of-video-streaming",
+      "license": "Carbon Trust; cited",
+      "fetchedAt": "2026-12-08"
     },
     "bosch": {
       "name": "Bosch WAS32462GB EU energy label datasheet",
@@ -74,80 +106,133 @@
       "url": "https://www.spacex.com/vehicles/falcon-9",
       "license": "SpaceX; derived estimate",
       "fetchedAt": "2026-12-07"
+    },
+    "eia": {
+      "name": "US EIA, New York Electricity Profile 2024",
+      "publisher": "US Energy Information Administration",
+      "year": 2024,
+      "url": "https://www.eia.gov/electricity/state/newyork",
+      "license": "Public domain",
+      "fetchedAt": "2026-12-08"
+    },
+    "ipcc": {
+      "name": "IPCC AR5 WGIII Annex III, lifecycle emissions of electricity sources",
+      "publisher": "Intergovernmental Panel on Climate Change",
+      "year": 2014,
+      "url": "https://www.ipcc.ch/site/assets/uploads/2018/02/ipcc_wg3_ar5_annex-iii.pdf",
+      "license": "IPCC; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "iea": {
+      "name": "IEA, Energy and AI",
+      "publisher": "International Energy Agency",
+      "year": 2025,
+      "url": "https://www.iea.org/reports/energy-and-ai",
+      "license": "IEA; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "equinor": {
+      "name": "Equinor, Johan Sverdrup field data",
+      "publisher": "Equinor",
+      "year": 2026,
+      "url": "https://www.equinor.com/energy/johan-sverdrup",
+      "license": "Equinor; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "man": {
+      "name": "MAN Energy Solutions, Propulsion trends in container vessels",
+      "publisher": "MAN Energy Solutions",
+      "year": 2023,
+      "url": "https://www.man-es.com/docs/default-source/marine/tools/propulsion-trends-in-container-vessels.pdf",
+      "license": "MAN; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "gcca": {
+      "name": "Global Cement and Concrete Association, Getting the Numbers Right",
+      "publisher": "Global Cement and Concrete Association",
+      "year": 2024,
+      "url": "https://gccassociation.org/gnr/",
+      "license": "GCCA; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "worldsteel": {
+      "name": "World Steel Association, Sustainability Indicators 2025",
+      "publisher": "World Steel Association",
+      "year": 2024,
+      "url": "https://worldsteel.org/sustainable-steel/sustainability-indicators",
+      "license": "worldsteel; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "iai": {
+      "name": "International Aluminium Institute, aluminium carbon footprint data",
+      "publisher": "International Aluminium Institute",
+      "year": 2023,
+      "url": "https://international-aluminium.org/landing/aluminium-carbon-footprint-faqs/",
+      "license": "IAI; cited",
+      "fetchedAt": "2026-12-08"
+    },
+    "owid-co2": {
+      "name": "Our World in Data, CO2 and Greenhouse Gas Emissions dataset",
+      "publisher": "Our World in Data (Global Carbon Project)",
+      "year": 2024,
+      "url": "https://github.com/owid/co2-data",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-08"
+    },
+    "owid-sector": {
+      "name": "Our World in Data, GHG emissions by sector (Climate Watch)",
+      "publisher": "Our World in Data / Climate Watch",
+      "year": 2023,
+      "url": "https://ourworldindata.org/grapher/ghg-emissions-by-sector",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-08"
     }
   },
   "actions": [
     {
-      "id": "flight",
-      "label": "Transatlantic return flight",
-      "detail": "economy, London–New York",
-      "valueKg": 1580,
+      "id": "streaming",
+      "label": "Stream one hour of video",
+      "detail": "Europe · device + network + data centre",
+      "valueKg": 0.055,
+      "category": "home",
+      "source": "carbon-trust-streaming",
+      "note": "Carbon Trust 2021; the IEA global estimate is ≈0.036 kg/h."
+    },
+    {
+      "id": "train-km",
+      "label": "One passenger-km by train",
+      "detail": "UK national rail average",
+      "valueKg": 0.035,
       "category": "travel",
       "source": "desnz",
-      "note": "Includes non-CO2 effects and well-to-tank; without them ≈1,050 kg."
+      "note": "Electric and diesel mix; occupancy-dependent."
     },
     {
-      "id": "phone",
-      "label": "New smartphone",
-      "detail": "iPhone 16 Pro, cradle-to-grave",
-      "valueKg": 66,
-      "category": "goods",
-      "source": "apple",
-      "note": "81% is manufacturing; other models range 55–138 kg."
-    },
-    {
-      "id": "drive",
-      "label": "Drive 100 miles",
-      "detail": "US car, 22.2 mpg",
-      "valueKg": 40,
+      "id": "bus-km",
+      "label": "One passenger-km by bus",
+      "detail": "UK local bus average",
+      "valueKg": 0.1,
       "category": "travel",
-      "source": "epa",
-      "note": "EU car at 6 L/100 km ≈ 23 kg. Tailpipe only."
-    },
-    {
-      "id": "beef",
-      "label": "300 g beef steak",
-      "detail": "global median footprint",
-      "valueKg": 18,
-      "category": "food",
-      "source": "owid-food",
-      "note": "1 kg beef ≈ 60 kg. Range across producers is 10–300+ kg."
-    },
-    {
-      "id": "parcel-air",
-      "label": "1 kg parcel from China",
-      "detail": "air freight, 10,000 km",
-      "valueKg": 9,
-      "category": "goods",
       "source": "desnz",
-      "note": "A 2 kg parcel is ≈18 kg. Mode matters more than distance."
+      "note": "Average occupancy; an empty bus is far higher per passenger."
     },
     {
-      "id": "parcel-sea",
-      "label": "1 kg parcel from China",
-      "detail": "container ship, 20,000 km",
-      "valueKg": 0.4,
-      "category": "goods",
-      "source": "desnz",
-      "note": "About 23× lower than air per kg-km; last-mile delivery is extra."
-    },
-    {
-      "id": "shower",
-      "label": "10-minute hot shower",
-      "detail": "80 L, electric, US grid",
-      "valueKg": 1.1,
+      "id": "grid-kwh-us",
+      "label": "1 kWh of US electricity",
+      "detail": "generation intensity, 2024",
+      "valueKg": 0.384,
       "category": "home",
-      "source": "ember",
-      "note": "Gas heating or the EU grid ≈0.6–0.7 kg."
+      "source": "ember-data",
+      "note": "US grid average, 384 g CO2/kWh; lifecycle estimate."
     },
     {
-      "id": "laundry",
-      "label": "One 60°C laundry load",
-      "detail": "1.09 kWh, US grid",
-      "valueKg": 0.47,
+      "id": "grid-kwh-eu",
+      "label": "1 kWh of EU electricity",
+      "detail": "generation intensity, 2024",
+      "valueKg": 0.213,
       "category": "home",
-      "source": "bosch",
-      "note": "EU grid ≈0.28 kg."
+      "source": "ember-data",
+      "note": "EU grid average, 213 g CO2/kWh; lifecycle estimate."
     },
     {
       "id": "soda",
@@ -166,27 +251,321 @@
       "category": "food",
       "source": "owid-food",
       "note": "Chicken for the same portion ≈1.8 kg."
+    },
+    {
+      "id": "parcel-sea",
+      "label": "1 kg parcel from China",
+      "detail": "container ship, 20,000 km",
+      "valueKg": 0.4,
+      "category": "goods",
+      "source": "desnz",
+      "note": "About 23× lower than air per kg-km; last-mile delivery is extra."
+    },
+    {
+      "id": "laundry",
+      "label": "One 60°C laundry load",
+      "detail": "1.09 kWh, US grid",
+      "valueKg": 0.47,
+      "category": "home",
+      "source": "bosch",
+      "note": "EU grid ≈0.28 kg."
+    },
+    {
+      "id": "shower",
+      "label": "10-minute hot shower",
+      "detail": "80 L, electric, US grid",
+      "valueKg": 1.1,
+      "category": "home",
+      "source": "ember",
+      "note": "Gas heating or the EU grid ≈0.6–0.7 kg."
+    },
+    {
+      "id": "rice",
+      "label": "1 kg rice",
+      "detail": "global average, farm to retail",
+      "valueKg": 4.45,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "Methane from flooded paddies is a large part."
+    },
+    {
+      "id": "parcel-air",
+      "label": "1 kg parcel from China",
+      "detail": "air freight, 10,000 km",
+      "valueKg": 9,
+      "category": "goods",
+      "source": "desnz",
+      "note": "A 2 kg parcel is ≈18 kg. Mode matters more than distance."
+    },
+    {
+      "id": "beef",
+      "label": "300 g beef steak",
+      "detail": "global median footprint",
+      "valueKg": 18,
+      "category": "food",
+      "source": "owid-food",
+      "note": "1 kg beef ≈60 kg. Range across producers is 10–300+ kg."
+    },
+    {
+      "id": "cheese",
+      "label": "1 kg cheese",
+      "detail": "global average, farm to retail",
+      "valueKg": 23.88,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "Dairy methane dominates; beef from dairy herds is a co-product."
+    },
+    {
+      "id": "drive",
+      "label": "Drive 160 km",
+      "detail": "US car · 10.6 L/100 km",
+      "valueKg": 40,
+      "category": "travel",
+      "source": "epa",
+      "note": "EU car at 6 L/100 km ≈23 kg. Tailpipe only."
+    },
+    {
+      "id": "beef-kg",
+      "label": "1 kg beef",
+      "detail": "global median footprint",
+      "valueKg": 60,
+      "category": "food",
+      "source": "owid-food",
+      "note": "Beef herd average; dairy-herd beef is lower. Range is very wide."
+    },
+    {
+      "id": "phone",
+      "label": "New smartphone",
+      "detail": "iPhone 16 Pro, cradle-to-grave",
+      "valueKg": 66,
+      "category": "goods",
+      "source": "apple",
+      "note": "81% is manufacturing; other models range 55–138 kg."
+    },
+    {
+      "id": "flight",
+      "label": "Transatlantic return flight",
+      "detail": "economy, London–New York",
+      "valueKg": 1580,
+      "category": "travel",
+      "source": "desnz",
+      "note": "Includes non-CO2 effects and well-to-tank; without them ≈1,050 kg."
     }
   ],
   "scale": [
     {
-      "id": "launch",
-      "label": "One Falcon 9 launch",
-      "valueKg": 450000,
-      "source": "spacex",
-      "note": "≈450 t CO2, derived from RP-1 propellant; no official disclosure."
-    },
-    {
       "id": "shell",
       "label": "One 155 mm artillery shell",
+      "detail": "155 mm round · estimate",
       "valueKg": 270,
+      "category": "large",
       "source": "uncg",
       "note": "≈0.27 t CO2e; steel and explosives dominate, not firing."
     },
     {
+      "id": "grid-mwh",
+      "label": "1 MWh of US electricity",
+      "detail": "US grid · 2024",
+      "valueKg": 384,
+      "category": "energy",
+      "source": "ember-data",
+      "note": "384 kg CO2 per MWh; the same rate as 1,000 kWh."
+    },
+    {
+      "id": "barrel-oil",
+      "label": "One barrel of oil",
+      "detail": "burned · 159 litres",
+      "valueKg": 430,
+      "category": "energy",
+      "source": "epa-equivalencies",
+      "note": "Combustion only; 159 L = 42 US gal. Extraction, refining and transport are extra."
+    },
+    {
+      "id": "cement",
+      "label": "One tonne of cement",
+      "detail": "one tonne · cradle-to-gate",
+      "valueKg": 600,
+      "category": "industry",
+      "source": "gcca",
+      "note": "Global average ≈0.6 t CO2 per tonne of cement; clinker chemistry is most of it."
+    },
+    {
+      "id": "steel",
+      "label": "One tonne of steel",
+      "detail": "one tonne · world average",
+      "valueKg": 1920,
+      "category": "industry",
+      "source": "worldsteel",
+      "note": "1.92 t CO2 per tonne of crude steel (2024); CO2e is 2.18 t."
+    },
+    {
+      "id": "home-year",
+      "label": "One US home's electricity",
+      "detail": "10,260 kWh · one year",
+      "valueKg": 3940,
+      "category": "home",
+      "source": "eia",
+      "note": "EIA average household × US grid 384 g/kWh."
+    },
+    {
+      "id": "car-year",
+      "label": "Average US car, one year",
+      "detail": "18,500 km · 10.6 L/100 km",
+      "valueKg": 4600,
+      "category": "travel",
+      "source": "epa",
+      "note": "EPA typical passenger vehicle; tailpipe CO2 only."
+    },
+    {
+      "id": "aluminium",
+      "label": "One tonne of aluminium",
+      "detail": "one tonne · primary",
+      "valueKg": 14800,
+      "category": "industry",
+      "source": "iai",
+      "note": "Primary aluminium, global average 14.8 t CO2e/t (2023)."
+    },
+    {
+      "id": "cow-life",
+      "label": "One beef cow's life",
+      "detail": "300 kg carcass · rough",
+      "valueKg": 18000,
+      "category": "food",
+      "source": "owid-food",
+      "note": "60 kg CO2e per kg beef × 300 kg carcass; a rough lifetime estimate."
+    },
+    {
+      "id": "wind-100mw",
+      "label": "One day of a 100 MW wind farm",
+      "detail": "100 MW · lifecycle",
+      "valueKg": 26400,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "IPCC lifecycle median 11 g CO2e/kWh; full output."
+    },
+    {
+      "id": "nuclear-100mw",
+      "label": "One day of a 100 MW nuclear plant",
+      "detail": "100 MW · lifecycle",
+      "valueKg": 28800,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "IPCC lifecycle median 12 g CO2e/kWh; full output."
+    },
+    {
+      "id": "solar-100mw",
+      "label": "One day of a 100 MW solar farm",
+      "detail": "100 MW · lifecycle",
+      "valueKg": 115200,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "IPCC lifecycle median 48 g CO2e/kWh; full output."
+    },
+    {
+      "id": "solar-1gw",
+      "label": "One day of a 1 GW solar farm",
+      "detail": "1 GW · lifecycle",
+      "valueKg": 1152000,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "IPCC lifecycle median 48 g CO2e/kWh; full output."
+    },
+    {
+      "id": "gas-plant-half",
+      "label": "One day of a 1 GW gas plant at half load",
+      "detail": "1 GW · 50% capacity factor",
+      "valueKg": 5880000,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "490 g CO2e/kWh × 12 GWh/day; a more typical load."
+    },
+    {
+      "id": "data-centre-1gw",
+      "label": "One day of a 1 GW data centre campus",
+      "detail": "1 GW continuous",
+      "valueKg": 9216000,
+      "category": "energy",
+      "source": "iea",
+      "note": "1 GW × 24 h × US grid 384 g/kWh; a large AI campus."
+    },
+    {
+      "id": "coal-plant-half",
+      "label": "One day of a 1 GW coal plant at half load",
+      "detail": "1 GW · 50% capacity factor",
+      "valueKg": 9840000,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "820 g CO2e/kWh × 12 GWh/day; a more typical load."
+    },
+    {
+      "id": "shell-1000",
+      "label": "1,000 artillery shells",
+      "detail": "1,000 rounds · rough",
+      "valueKg": 270000,
+      "category": "large",
+      "source": "uncg",
+      "note": "≈270 t CO2e; the same rough per-round estimate."
+    },
+    {
+      "id": "falcon9",
+      "label": "One Falcon 9 launch",
+      "detail": "space launch · estimate",
+      "valueKg": 450000,
+      "category": "large",
+      "source": "spacex",
+      "note": "≈450 t CO2, derived from RP-1 propellant; no official disclosure."
+    },
+    {
+      "id": "oil-platform",
+      "label": "One day on the Johan Sverdrup field",
+      "detail": "755,000 bbl · operational",
+      "valueKg": 505850,
+      "category": "energy",
+      "source": "equinor",
+      "note": "0.67 kg CO2 per barrel, operational only. Burning the oil is separate."
+    },
+    {
+      "id": "container-ship",
+      "label": "One day of a large container ship",
+      "detail": "14,000 TEU · at sea",
+      "valueKg": 503700,
+      "category": "travel",
+      "source": "man",
+      "note": "162 t fuel/day × 3.11 t CO2/t fuel; 22 knots."
+    },
+    {
+      "id": "data-centre-100mw",
+      "label": "One day of a 100 MW data centre",
+      "detail": "100 MW continuous",
+      "valueKg": 921600,
+      "category": "energy",
+      "source": "iea",
+      "note": "100 MW × 24 h × US grid 384 g/kWh; real load varies."
+    },
+    {
+      "id": "gas-plant",
+      "label": "One day of a 1 GW gas plant",
+      "detail": "1 GW · full output",
+      "valueKg": 11760000,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "IPCC lifecycle median 490 g CO2e/kWh; 24 GWh/day."
+    },
+    {
+      "id": "coal-plant",
+      "label": "One day of a 1 GW coal plant",
+      "detail": "1 GW · full output",
+      "valueKg": 19680000,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "IPCC lifecycle median 820 g CO2e/kWh; 24 GWh/day."
+    },
+    {
       "id": "war-day",
       "label": "One day of the war in Ukraine",
+      "detail": "Ukraine, 2022–24 · rough",
       "valueKg": 70000000,
+      "category": "large",
       "source": "uncg",
       "note": "≈70 kt CO2e/day, 2022–24 average. Very rough; no comparable public estimate for other conflicts."
     }

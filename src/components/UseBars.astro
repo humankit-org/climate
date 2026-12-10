@@ -21,6 +21,13 @@ interface Props {
 }
 const { items, max, hint } = Astro.props;
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+const sourceShort: Record<string, string> = {
+  "International Energy Agency": "IEA",
+  "United Nations Environment Programme": "UNEP",
+  "Food and Agriculture Organization": "FAO",
+  "United States Geological Survey": "USGS",
+  "Our World in Data": "OWID",
+};
 const useTotal = (use: UseEntry) =>
   use.uses.reduce((sum, item) => sum + item.share, 0) || 1;
 ---
@@ -28,6 +35,7 @@ const useTotal = (use: UseEntry) =>
 <div class="sp-bars sp-use-bars">
   {items.map((item, index) => {
     const use = item.use;
+    const metric = use && !/demand/i.test(use.metric) ? use.metric : "";
     const open = index === 0 && use != null;
     return (
       <div
@@ -70,8 +78,8 @@ const useTotal = (use: UseEntry) =>
               {use.daily}
             </p>
             <p class="sp-use-meta">
-              {use.metric} · {use.year}
-              {use.source ? ` · ${use.source.publisher} ${use.source.year}` : ""}
+              {metric ? `${metric} · ` : ""}{use.year}
+              {use.source ? ` · ${sourceShort[use.source.publisher] ?? use.source.publisher} ${use.source.year}` : ""}
             </p>
             {use.note && <p class="sp-use-note">{use.note}</p>}
           </div>

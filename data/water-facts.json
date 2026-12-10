@@ -1,0 +1,105 @@
+{
+  "title": "Global freshwater withdrawals and everyday water facts",
+  "metric": "Annual freshwater withdrawals worldwide (agriculture, industry, municipal), with comparison facts in litres",
+  "referenceYear": 2022,
+  "annualWithdrawalsKm3": 3853,
+  "km3PerSecond": 0.0001220942,
+  "litresPerSecond": 122094202,
+  "shareAgriculture": 0.72,
+  "facts": [
+    {
+      "id": "ai",
+      "label": "Training GPT-3",
+      "value": "700,000",
+      "unit": "L",
+      "detail": "on-site freshwater evaporated while training GPT-3 in Microsoft's US data centres",
+      "source": "li-ai"
+    },
+    {
+      "id": "cow",
+      "label": "One dairy cow, drinking",
+      "value": "up to 100",
+      "unit": "L/day",
+      "detail": "high-yielding dairy cows can drink this much; intake rises with milk yield and heat",
+      "source": "jensen-cow"
+    },
+    {
+      "id": "lawn",
+      "label": "Watering 100 m² of lawn",
+      "value": "≈2,500",
+      "unit": "L/week",
+      "detail": "one inch of water a week over 1,000 sq ft is about 623 US gallons",
+      "source": "epa-lawn"
+    },
+    {
+      "id": "beef",
+      "label": "Producing 1 kg of beef",
+      "value": "15,400",
+      "unit": "L",
+      "detail": "global average water footprint, one of the largest among foods; mostly green water used to grow feed",
+      "source": "hoekstra-beef"
+    },
+    {
+      "id": "drinking",
+      "label": "One person, drinking",
+      "value": "2–4",
+      "unit": "L/day",
+      "detail": "basic drinking-water need; total household use is much larger",
+      "source": "un-water"
+    }
+  ],
+  "notes": [
+    "Withdrawals are water removed from rivers, lakes and aquifers, not all of it consumed; return flows can be reused downstream.",
+    "Agriculture accounts for about 72% of global freshwater withdrawals."
+  ],
+  "sources": {
+    "fao-aquastat": {
+      "name": "FAO AQUASTAT via World Bank, Annual freshwater withdrawals, total (ER.H2O.FWTL.K3), 2022",
+      "publisher": "FAO AQUASTAT / World Bank",
+      "year": 2022,
+      "url": "https://data.worldbank.org/indicator/ER.H2O.FWTL.K3",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-08"
+    },
+    "li-ai": {
+      "name": "Li et al., Making AI Less “Thirsty”: Uncovering and Addressing the Secret Water Footprint of AI Models (2023)",
+      "publisher": "arXiv",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2304.03271",
+      "license": "arXiv non-exclusive licence; cite",
+      "fetchedAt": "2026-12-08"
+    },
+    "jensen-cow": {
+      "name": "Jensen et al., Invited review: Freedom from thirst — Do dairy cows and calves have sufficient access to drinking water? Journal of Dairy Science (2021)",
+      "publisher": "Journal of Dairy Science",
+      "year": 2021,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34389150/",
+      "license": "Elsevier; cite",
+      "fetchedAt": "2026-12-08"
+    },
+    "epa-lawn": {
+      "name": "US EPA WaterSense, Watering tips",
+      "publisher": "US Environmental Protection Agency",
+      "year": 2026,
+      "url": "https://www.epa.gov/watersense/watering-tips",
+      "license": "Public domain",
+      "fetchedAt": "2026-12-08"
+    },
+    "hoekstra-beef": {
+      "name": "Mekonnen & Hoekstra, A global assessment of the water footprint of farm animal products, Ecosystems (2012)",
+      "publisher": "Water Footprint Network / Ecosystems",
+      "year": 2012,
+      "url": "https://doi.org/10.1007/s10021-011-9517-8",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-08"
+    },
+    "un-water": {
+      "name": "UN-Water, Water Facts, January 2025",
+      "publisher": "UN-Water",
+      "year": 2025,
+      "url": "https://www.unwater.org/sites/default/files/2025-01/UN-Water_Water_Facts_one_pager_January_2025.pdf",
+      "license": "UN-Water; cite",
+      "fetchedAt": "2026-12-08"
+    }
+  }
+}

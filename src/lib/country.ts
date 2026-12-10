@@ -182,16 +182,56 @@ export function buildCountryData(
     "Rest of EU",
     euConsumption,
   );
+
+  const PROMOTED_REST = 3;
+  const promotedSource = byCountry.restItems.slice(0, PROMOTED_REST);
+  const promotedNodes = promotedSource.map((item) => {
+    const node = member(item);
+    if (node.trade == null) node.trade = node.share;
+    return node;
+  });
+  const promotedShare = promotedSource.reduce(
+    (sum, item) => sum + item.emissionsShare,
+    0,
+  );
+  const promotedPop = promotedSource.reduce(
+    (sum, item) => sum + item.populationShare,
+    0,
+  );
+  const promotedMt = promotedSource.reduce(
+    (sum, item) =>
+      sum + (item.emissionsMt ?? item.emissionsShare * byCountry.worldTotalMt),
+    0,
+  );
+  const promotedTrade = promotedNodes.reduce(
+    (sum, node) => sum + (node.trade ?? 0),
+    0,
+  );
+  const promotedCumulative = promotedSource.every(
+    (item) => item.cumulativeShare != null,
+  )
+    ? promotedSource.reduce(
+        (sum, item) => sum + (item.cumulativeShare ?? 0),
+        0,
+      )
+    : null;
+  const restSource = byCountry.restItems.slice(PROMOTED_REST);
   const restMembers = topWithBundle(
-    byCountry.restItems,
+    restSource,
     11,
     "Other countries",
-    restConsumption,
+    Math.max(0, restConsumption - promotedTrade),
   );
 
-  const items: CountryNode[] = byCountry.items.map((item, index) => {
+  const restItem = byCountry.items.find(
+    (item) => !item.iso && item.label === "Rest of world",
+  );
+  const baseItems = byCountry.items.filter(
+    (item) => !(!item.iso && item.label === "Rest of world"),
+  );
+
+  const items: CountryNode[] = baseItems.map((item) => {
     const isEU = item.iso === "EUU";
-    const isRest = !item.iso && item.label === "Rest of world";
     return {
       id: item.iso ? (item.iso === "EUU" ? "EU" : item.iso) : "ROW",
       label: item.label,
@@ -202,18 +242,10 @@ export function buildCountryData(
       mt: item.emissionsMt ?? 0,
       perCapita: item.perCapitaT,
       cumulative: item.cumulativeShare ?? null,
-      trade: isEU
-        ? euConsumption
-        : isRest
-          ? restConsumption
-          : (consByLabel[item.label] ?? null),
-      group: isEU ? "EU" : isRest ? "ROW" : undefined,
-      memberCount: isEU
-        ? byCountry.euItems.length
-        : isRest
-          ? byCountry.restItems.length
-          : undefined,
-      members: isEU ? euMembers : isRest ? restMembers : undefined,
+      trade: isEU ? euConsumption : (consByLabel[item.label] ?? null),
+      group: isEU ? "EU" : undefined,
+      memberCount: isEU ? byCountry.euItems.length : undefined,
+      members: isEU ? euMembers : undefined,
       allMembers: isEU
         ? byCountry.euItems.map((item) => ({
             ...member(item),
@@ -222,6 +254,40 @@ export function buildCountryData(
         : undefined,
     };
   });
+
+  items.push(...promotedNodes);
+
+  if (restItem) {
+    const restShare = restItem.emissionsShare - promotedShare;
+    const restPop = restItem.populationShare - promotedPop;
+    const restMt =
+      (restItem.emissionsMt ?? restItem.emissionsShare * byCountry.worldTotalMt) -
+      promotedMt;
+    const restTrade = Math.max(0, restConsumption - promotedTrade);
+    const restCumulative =
+      restItem.cumulativeShare != null && promotedCumulative != null
+        ? restItem.cumulativeShare - promotedCumulative
+        : null;
+    items.push({
+      id: "ROW",
+      label: restItem.label,
+      short: SHORT[restItem.label] ?? restItem.label,
+      color: colorFor(restItem.label),
+      share: restShare,
+      pop: restPop,
+      mt: restMt,
+      perCapita:
+        restPop > 0
+          ? (restShare / restPop) *
+            ((byCountry.worldTotalMt * 1e6) / byCountry.worldPopulation)
+          : 0,
+      cumulative: restCumulative,
+      trade: restTrade,
+      group: "ROW",
+      memberCount: restSource.length,
+      members: restMembers,
+    });
+  }
 
   const detailLabels = new Set<string>();
   for (const item of items) {
