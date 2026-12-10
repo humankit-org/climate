@@ -15,7 +15,7 @@ Tone: factual, not activist. Show the numbers, cite them, let them speak.
 site. Vertical tabs and horizontal graphs via nested scroll-snap; a slim
 minimap rail (active pill, labels on hover) and top-right slide arrows.
 **Three tabs:** Emissions (Countries, Sectors), Climate (one combined science
-slide), Stats (live estimates, Everyday, Beyond carbon).
+slide), Stats (live counters with context popups, then Everyday emissions).
 
 The Countries slide uses a thicker nested ring (outer emissions, inner
 population) with a Produced ↔ Consumed toggle, defaulting to **Consumed**.
@@ -68,14 +68,29 @@ ring. The Rest group is built from the 159 countries with cumulative data
 (top 12 + an Other-countries bundle), keeping the group's real world share in
 the panel.
 
-The Stats tab has three slides. “Live estimates” has clickable cards with
-sourced context and a global per-capita comparison. “Everyday” compares actions
-on a log scale with a US/EU/world daily-budget toggle and a scale check
-(`data/everyday.json`). “Beyond carbon” shows plastic, freshwater, land &
-biodiversity, nitrogen & phosphorus, and an ocean-acidification strip in their
-own units (`data/beyond-carbon.json`). Clicking a live card moves that actual
-card into a two-column overlay with its context on the right; closing restores
-it to the grid.
+The Stats tab is one scrollable dashboard. The first screen is five live
+counters — human-induced warming, fossil CO₂ emitted, plastic produced,
+freshwater withdrawn, ocean surface pH — followed by "Everyday emissions".
+Each counter opens a context popup: fossil CO₂ adds the atmospheric CO₂
+anchor, plastic adds the use chart, freshwater adds sourced everyday water
+comparisons, and ocean pH adds the H⁺ index. There is no per-capita strip and
+no "Beyond carbon" section; land/biodiversity and nutrients are deferred to
+`PLAN.md`. "Everyday" is a fixed-height linear comparison chart with a zoom
+slider and internal row scrolling.
+The slider sets the maximum; the list shows every fitting row plus one
+too-large lookahead, and the bars resize continuously as the scale moves. At
+the bottom of that list, further wheel-down raises the maximum smoothly; when
+the lookahead fits, the next row is revealed and the list eases to the new
+bottom. Existing bars shrink as larger entries come into view. The right-hand
+count is person-days, never years. A Fit button appears at the top right when
+the visible bars are much smaller than the scale, and refits the scale to the
+largest visible bar. The default budget is the EU; distance rows use km and
+L/100 km, not miles and mpg. The scale runs from a train passenger-km to a day
+of US emissions. The Stats minimap has one dot; the deck arrows are hidden
+for single-slide tabs. The dashboard scroll chains to the deck at the top, so
+scrolling up from the top returns to the Climate tab. Clicking a live card moves
+that actual card into a two-column overlay with its context on the right;
+closing restores it to the grid.
 
 Ring data and geometry primitives are in `src/lib/ring.ts`,
 `src/lib/country.ts`, and `src/lib/colors.ts`. The spec/rationale is
@@ -144,36 +159,71 @@ Gotchas learned (don't reintroduce):
   data is refreshed.
 - Leaving the Country slide dispatches `country:reset`; do not let the rotated
   /zoomed state leak into another slide.
-- Sector detail copy lives in `data/sector-context.json`; company data is not
-  shipped because no verified sector/company mapping exists yet. The two
-  concentration lists pass the most-concentrated maximum into both
+- Sector detail copy lives in `data/sector-context.json`. **Emissions by
+  company** is a future addition (see `PLAN.md`); no verified sector/company
+  mapping is shipped yet, so the panel no longer carries the old disclaimer.
+  The two concentration lists pass the most-concentrated maximum into both
   `contributorRows` calls; do not re-normalise each list independently.
 - The compact cumulative bar chart is one vertical column (10 rows) and the
   expanded cumulative info boxes (EU group and Rest) share the four-metric
-  `.ce-stats` block.
+  `.ce-stats` block. The expanded popup is content-height and its `.ce-chart`
+  min-height tracks `--ce-zoom`, so zooming reserves real layout space instead
+  of overflowing. The ring uses a cropped `60 60 640 640` viewBox and a
+  `--ce-shift` translate; the fixed tooltip lives outside `.ce-ring` because a
+  transformed ancestor would trap it. Do not restore the old 68vh ring or a
+  fixed-height cumulative overlay.
+- Stats popup chart/fact data is passed through the `data-stat-charts` JSON
+  script and rendered by the overlay script; do not duplicate those numbers in
+  the client code. Plastic, freshwater and ocean popups share the same
+  `statFacts` mechanism.
 - Stats cards are physically moved into the overlay and restored through a
   placeholder on close; the live counter keeps ticking because the DOM node is
   preserved.
-- The temperature popup needs separate wide and tall SVG variants. A single
-  full-width viewBox with `max-height` shrinks the chart and collides with the
-  waterfall; do not collapse them back to one instance.
+- The temperature popup needs separate wide, medium and tall SVG variants. A
+  single full-width viewBox with `max-height` shrinks the chart and collides with
+  the waterfall at 1024 px; do not collapse them back to one instance, and do
+  not reintroduce a two-column `.warming-grid` rule in the 1080 px media query.
 - The source/gas expanded cards use `align-content: start`; without it the
   header row stretches to ~176 px and leaves a false gap. Their end-use rows
   must be scoped to the panel, or opening one panel closes the other panel's
   default row.
 - The cumulative ring/list sorts Rest of world last unconditionally. Do not
   sort purely by share again.
-- “Everyday” actions are on a log scale; the budget is an equal share of a
-  national fossil-CO₂ total, not a personal allowance. Action values are kg
-  CO₂e, so the day counts are labelled as an order-of-magnitude comparison.
-- “Beyond carbon” keeps every pressure in its own unit. Do not convert plastic,
-  water, land or nutrients to CO₂e; the different units are the point.
+- “Everyday” is a linear comparison chart with a zoom slider, not a log axis.
+  Every row exists in the DOM, but a rolling window shows all fitting rows plus
+  exactly one too-large lookahead. The chart maximum animates in log space, so
+  bars grow and shrink smoothly; when the lookahead crosses below the maximum,
+  the next row is revealed and the list eases to the new bottom. At the actual
+  bottom, further wheel-down raises the target maximum continuously. Wheel-up
+  cancels the zoom and releases the list; returning to the bottom re-enables
+  it. The target stops at the largest item, then the wheel passes through to
+  the page. The right-hand count is person-days (the selected region's
+  fossil-CO₂ share per person per day), never years; 10,000 d means 10,000
+  people for one day. The budget is an equal share of a national fossil-CO₂
+  total, not a personal allowance. Action values are kg CO₂e, so day counts are
+  a comparison, not an audit. A Fit button appears at the top right when the
+  visible bars are much smaller than the scale, and refits the scale to the
+  largest visible bar. The top of the scale is a day of US emissions; larger
+  global/country rows were removed as duplicates of other slides. Do not hide
+  the outgoing rows before the upward scroll settles: hide them after the eased
+  scroll reaches the new bottom, or the browser clamps scrollTop and the list
+  jumps. The old Nationwide (US) sector view was removed.
+- The Stats counters keep every pressure in its own unit. Do not convert
+  plastic, freshwater or ocean acidity to CO₂e; the different units are the
+  point. Land/biodiversity and nitrogen/phosphorus were cut from the page and
+  must return as a proper section, not squeezed into the counter grid.
+- Live counter values must not wrap. The fossil counter is ~15 digits with
+  “tons CO₂”; the mobile font is deliberately smaller so it fits a 330 px card.
+  Keep `white-space: nowrap` and check both 1600 px and 390 px after changes.
+- Readability floor: critical labels and values are ≥0.8rem, method/source notes
+  ≥0.72rem, and `--text-faint` is the minimum secondary colour. Do not add new
+  0.5–0.6rem critical copy; the site is meant to be readable at a glance.
 - On mobile, the country and sector slides use fixed grid rows with an
   internally scrolling panel; the Climate slide stacks its panels with natural
   heights and scrolls (do not keep the desktop `flex:1` grid height on mobile,
   or the cumulative ring/bars overlap the panels); hide the slide arrows to
-  avoid overlaying them. The Everyday/Beyond slides must use `display: block`
-  on mobile, otherwise `align-items: center` clips the top of a tall slide.
+  avoid overlaying them. The Stats dashboard is one tall scrolling slide; on
+  mobile let `#slide-stats` scroll and make `.stats-scroll` overflow visible.
 
 UI verification: headless Firefox cannot render in this environment
 (SWGL framebuffer error); use Playwright + Chromium installed to screenshot
@@ -321,9 +371,12 @@ Full-screen slide interface, replacing the card deck:
   segments and side-panel rows are clickable; there is no 9-decimal counter
   on the chart.
 - **Live counters:** the emulated counters live on the Stats slide as a 2×2
-  dashboard (CO2 ppm, human-induced warming, fossil CO2 emitted this year,
-  plastic production). Each shows its anchor, rate, and update date; no
-  corner odometer on the country slide.
+  grid plus a full-width ocean card (human-induced warming, fossil CO2 emitted,
+  plastic production, freshwater withdrawn, ocean surface pH). Each shows its
+  anchor, rate and source; no corner odometer on the country slide. The
+  atmospheric CO2 anchor lives inside the fossil-CO2 popup, not as its own
+  card. Temperature and pH change too slowly to see every second; their notes
+  carry the rate and the extra precision.
 - **Disclaimer page:** separate page with accuracy caveats and the full
   source list. Citations stay visible on each graph.
 

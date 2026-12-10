@@ -39,8 +39,8 @@ interface Props {
 const { items, total, year } = Astro.props;
 const CX = 380;
 const CY = 380;
-const OUTER_R = 316;
-const OUTER_INNER = 240;
+const OUTER_R = 330;
+const OUTER_INNER = 215;
 const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
@@ -109,13 +109,7 @@ const labels = arcs
 
   <aside class="panel sector-panel">
     <div class="panel-scroll" data-sector-panel>
-      <div class="panel-kicker">Emissions · {year}</div>
-      <h2>What are emissions for?</h2>
-      <p class="panel-lede">
-        Electricity and heat is the largest end use. Transport, agriculture,
-        manufacturing and buildings follow. This is the whole economy, not a
-        single company.
-      </p>
+      <h2>Global Emissions by sector</h2>
       <div class="sector-list">
         {items.map((item) => (
           <button type="button" class="sector-row" data-sector-select={item.id}>
@@ -176,8 +170,8 @@ const labels = arcs
 
   const CX = 380;
   const CY = 380;
-  const OUTER_R = 316;
-  const OUTER_INNER = 240;
+  const OUTER_R = 330;
+  const OUTER_INNER = 215;
   const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
   const START = -Math.PI / 2;
   const TAU = Math.PI * 2;
@@ -275,9 +269,7 @@ const labels = arcs
     };
 
     const defaultHTML = () => `
-      <div class="panel-kicker">Emissions · ${data.year}</div>
-      <h2>What are emissions for?</h2>
-      <p class="panel-lede">Electricity and heat is the largest end use. Transport, agriculture, manufacturing and buildings follow. This is the whole economy, not a single company.</p>
+      <h2>Global Emissions by sector</h2>
       <div class="sector-list">${data.items
         .map(
           (item) => `<button type="button" class="sector-row" data-sector-select="${item.id}"><span class="swatch" style="background:${item.color}"></span><span class="legend-name">${escape(
@@ -285,8 +277,7 @@ const labels = arcs
           )}</span><span class="legend-share">${pct(item.share)}</span></button>`,
         )
         .join("")}</div>
-      <p class="panel-hint">Global sector size is not a personal footprint: electricity and industry include power and materials for the whole economy. Individual choices act mainly through transport, buildings, food and goods.</p>
-      <p class="panel-hint">Click a sector to see what it includes, what it does not include, and where it touches daily life.</p>
+      <p class="panel-hint">Global sectors include industry and power for the whole economy. Personal choices act mainly through transport, buildings, food and goods.</p>
     `;
 
     const detailHTML = (item: Item) => {
@@ -315,12 +306,11 @@ const labels = arcs
       <h4 class="sector-list-head">Largest contributors to this sector</h4>
       ${contributorRows(item.contributors.topShare, "share")}
       <h4 class="sector-list-head">Most concentrated in this sector</h4>
-      <p class="sector-list-sub">Sector share of the country's emissions ÷ the sector's share of global emissions. 1× = world average; 2× = twice as concentrated. Both concentration lists use the same scale.</p>
+      <p class="sector-list-sub">Sector share ÷ global sector share. 1× = world average. Both lists share one scale.</p>
       ${contributorRows(item.contributors.topRelative, "relative", relativeMax)}
       <h4 class="sector-list-head">Least concentrated in this sector</h4>
-      <p class="sector-list-sub">Countries with at least 5 Mt CO₂e in this sector. Low values mean the sector is a small part of their emissions.</p>
+      <p class="sector-list-sub">Countries with at least 5 Mt CO₂e in this sector.</p>
       ${contributorRows(item.contributors.bottomRelative, "relative", relativeMax)}
-      <p class="sector-gap"><b>Top companies:</b> not in this sector dataset. Carbon Majors tracks fossil fuel and cement producers, not the whole economy; a company lens needs a separate dataset and mapping.</p>
       <p class="sector-source">${escape(item.detail.source)}</p>
     `;
     };

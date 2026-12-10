@@ -77,7 +77,7 @@ const compactBars = [...items].sort(
       See components →
     </button>
     <div class="ring-wrap ce-ring">
-      <svg viewBox="0 0 760 760" role="group" aria-label="Cumulative CO2 by country, with population share on the inner ring">
+      <svg viewBox="60 60 640 640" role="group" aria-label="Cumulative CO2 by country, with population share on the inner ring">
         <g class="ring ring-inner" aria-hidden="true">
           {arcsInner.map((arc) => (
             <path class="arc inner" d={arc.path} fill={arc.color} data-id={arc.id} data-ring="inner" />
@@ -113,8 +113,8 @@ const compactBars = [...items].sort(
           <strong data-ce-inner>share of population</strong>
         </div>
       </div>
-      <div class="ce-tip" data-ce-tip hidden></div>
     </div>
+    <div class="ce-tip" data-ce-tip hidden></div>
     <div class="ce-compact-bars">
       <p class="ce-bars-title">Share of all-time CO₂</p>
       {compactBars.map((item) => (
@@ -393,7 +393,7 @@ const compactBars = [...items].sort(
       const ns = "http://www.w3.org/2000/svg";
       const layer = document.createElementNS(ns, "svg");
       layer.setAttribute("class", "ring-morph");
-      layer.setAttribute("viewBox", "0 0 760 760");
+      layer.setAttribute("viewBox", "60 60 640 640");
       layer.setAttribute("aria-hidden", "true");
       const outerPath = document.createElementNS(ns, "path");
       const innerPath = document.createElementNS(ns, "path");
@@ -448,8 +448,7 @@ const compactBars = [...items].sort(
 
     const defaultHTML = () => `
       <div class="panel-kicker">History · 1750–${data.year}</div>
-      <h4>Cumulative CO₂</h4>
-      <p class="ce-lede">Outer ring: share of all-time CO₂ since 1750. Inner ring: share of population. Click a country for context; click the EU to see its member states.</p>
+      <h4>All-time CO₂</h4>
       <div class="ce-list">
         ${data.items
           .map(
@@ -462,7 +461,6 @@ const compactBars = [...items].sort(
           )
           .join("")}
       </div>
-      <p class="ce-note">Cumulative emissions are a proxy for historical responsibility, not a verdict. Coverage before 1950 is weaker.</p>
       <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
     `;
 
@@ -481,8 +479,8 @@ const compactBars = [...items].sort(
       </div>
       <p class="ce-lede">${
         group.group === "EU"
-          ? "The ring is focused on this group; the list below has every member."
-          : "The ring is focused on this group; the list below shows its largest members plus a remainder bundle."
+          ? "All members are listed."
+          : "Largest members plus a remainder bundle."
       }</p>
       <div class="ce-list">${(group.members ?? [])
         .map(
@@ -505,17 +503,18 @@ const compactBars = [...items].sort(
       return `
         <div class="panel-kicker">${isRest ? "Group" : "Country"} · cumulative CO₂</div>
         <h4>${escape(item.label)}</h4>
+        <button type="button" class="ce-back ce-back-inline" data-ce-back>← Back</button>
         <div class="ce-stats">
           <div><b>${pct(item.share)}</b><span>of all-time CO₂</span></div>
           <div><b>${pct(item.pop)}</b><span>of world population</span></div>
           <div><b>${ratio.toFixed(1)}×</b><span>its population share</span></div>
           <div><b>${item.perCapita != null ? `${item.perCapita.toFixed(1)} t` : "—"}</b><span>current territorial CO₂ per person</span></div>
         </div>
-        <p class="ce-note">${
+        ${
           isRest
-            ? "Rest of world bundles the remaining countries, including international aviation and shipping."
-            : `${escape(item.detail)}. The per-person figure is current territorial CO₂, not a cumulative per-person figure.`
-        }</p>
+            ? '<p class="ce-note">Rest of world bundles the remaining countries, including international aviation and shipping.</p>'
+            : ""
+        }
         <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
       `;
     };
@@ -526,13 +525,15 @@ const compactBars = [...items].sort(
         : expanded
           ? groupHTML(expanded)
           : defaultHTML();
-      if (back) back.hidden = expanded == null;
+      if (back) back.hidden = selected != null || expanded == null;
       body.scrollTop = 0;
     };
 
     const render = () => {
       const zoom = expanded ? 1.2 : selected ? zoomForShare(selected.share) : 1;
+      const shift = selected || expanded ? -Math.min(28, (zoom - 1) * 55) : 0;
       root.style.setProperty("--ce-zoom", zoom.toFixed(3));
+      root.style.setProperty("--ce-shift", `${shift.toFixed(1)}%`);
       root.classList.toggle("has-selection", selected != null);
       root.classList.toggle("is-group", expanded != null);
       renderRing();
@@ -616,6 +617,22 @@ const compactBars = [...items].sort(
         : `${pct(item.share)} of world`;
       tip.innerHTML = `<b>${escape(item.label)}</b><span>${scope}</span>`;
       tip.hidden = false;
+
+      // Fixed positioning outside the scaled ring, clamped to the viewport.
+      const gap = 16;
+      const margin = 12;
+      const width = tip.offsetWidth;
+      const height = tip.offsetHeight;
+      let left = event.clientX + gap;
+      let top = event.clientY + gap;
+      if (left + width > window.innerWidth - margin) {
+        left = event.clientX - width - gap;
+      }
+      if (top + height > window.innerHeight - margin) {
+        top = event.clientY - height - gap;
+      }
+      tip.style.left = `${Math.max(margin, left)}px`;
+      tip.style.top = `${Math.max(margin, top)}px`;
     });
     svg.addEventListener("pointerleave", () => {
       if (tip) tip.hidden = true;

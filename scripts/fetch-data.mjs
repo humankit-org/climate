@@ -607,6 +607,50 @@ console.log('Fetching HadCRUT5 temperature series…');
   });
 }
 
+/* ------------- 4b. PAGES2k pre-instrumental temperature reconstruction */
+
+const PAGES2K_URL = 'https://www.ncei.noaa.gov/pub/data/paleo/pages2k/neukom2019temp/recons/Full_ensemble_median_and_95pct_range.txt';
+const pages2kSource = {
+  name: 'PAGES2k global Common Era mean surface temperature reconstructions (Neukom et al. 2019), full-ensemble median',
+  publisher: 'PAGES2k Consortium / NOAA NCEI Paleoclimatology',
+  url: 'https://pastglobalchanges.org/science/wg/2k-network/Phase_2_Databases/Global_Temp/GSTM_V1.0.0_2019',
+  rawUrl: PAGES2K_URL,
+  license: 'CC-BY 4.0',
+  doi: '10.1038/s41586-019-1401-2',
+  fetchedAt: FETCHED_AT,
+};
+
+console.log('Fetching PAGES2k temperature reconstruction…');
+{
+  const rows = [];
+  for await (const line of linesOf(PAGES2K_URL)) {
+    if (line.startsWith('#') || !line.trim()) continue;
+    // Columns: Year CE, instrumental target, ensemble median, 2.5th, 97.5th, ...
+    const f = line.split('\t');
+    const year = Number(f[0]);
+    const value = Number(f[2]);
+    if (Number.isFinite(year) && Number.isFinite(value)) rows.push({ year, value });
+  }
+  // Match the HadCRUT5 baseline: subtract the reconstruction's own 1850–1900
+  // mean so the proxy and instrumental segments share one reference period.
+  const base = rows.filter((r) => r.year >= 1850 && r.year <= 1900);
+  const baseMean = base.reduce((s, r) => s + r.value, 0) / base.length;
+  await writeData('temperature-reconstruction.json', {
+    title: 'Global mean temperature reconstruction, 1000–1849',
+    metric: 'Annual global mean surface temperature anomaly, °C relative to 1850–1900, from the PAGES2k 2019 multi-method median reconstruction',
+    unit: '°C',
+    baseline: '1850–1900',
+    notes: [
+      `Native baseline is 1961–1990; re-baselined to 1850–1900 by subtracting the reconstruction median mean over 1850–1900 (${baseMean.toFixed(3)} °C).`,
+      'Proxy reconstruction ends in 2000; only 1000–1849 is used, before the instrumental HadCRUT5 series begins. Reconstruction uncertainty is larger than the instrumental record.',
+    ],
+    series: rows
+      .filter((r) => r.year >= 1000 && r.year <= 1849)
+      .map((r) => ({ year: r.year, anomalyC: Math.round((r.value - baseMean) * 1000) / 1000 })),
+    sources: [pages2kSource],
+  });
+}
+
 /* ------------------------------------ 5. Global plastic production (OWID) */
 
 const PLASTIC_URL = 'https://ourworldindata.org/grapher/global-plastics-production.csv';

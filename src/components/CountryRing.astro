@@ -64,7 +64,8 @@ const screenReaderRows = data.items
 <div class="country-root" data-country-root>
   <div class="ring-stage">
     <p class="ring-axis-label" data-axis-label>
-      Outer ring · % of global consumption-based CO₂
+      <span data-axis-label-title>Outer ring</span>
+      <strong data-axis-label-detail>% of global consumption-based CO₂</strong>
     </p>
     <button type="button" class="group-open" data-group-open hidden>
       See components →
@@ -143,18 +144,12 @@ const screenReaderRows = data.items
         </button>
       </div>
       <div class="panel-scroll" data-panel-content>
-        <div class="panel-kicker">
-          World · consumption-based CO₂ · {data.consumptionYear}
-        </div>
-        <h2>Who emits?</h2>
-        <p class="panel-lede">
-          The largest countries, plus the EU as one group and the rest of the
-          world. Click any segment to inspect it.
-        </p>
+        <h2>Global Emissions by Country</h2>
+        <p class="panel-lede">Click any segment to inspect it.</p>
         <div class="seg-head">
           <span>Country</span>
           <span>Share</span>
-          <span title="Consumption share divided by population share">× avg</span>
+          <span title="Selected-lens share divided by population share">× avg</span>
         </div>
         <div class="seg-list" data-seg-list>
           {data.items.map((node) => (
@@ -183,13 +178,13 @@ const screenReaderRows = data.items
         <button type="button" class="all-countries" data-open-table>
           Find any of {data.table.length} countries →
         </button>
-        <p class="panel-hint">
-          The EU and Rest of world open a focused member ring; the panel keeps their
-          world share visible. The bar beside each country is its consumption-based
-          emissions share divided by its population share.
-        </p>
       </div>
     </div>
+    <p class="panel-consumption-note" data-consumption-note>
+      Consumption-based emissions count what a country consumes, wherever it is
+      produced; production-based emissions count what is released on its
+      territory.
+    </p>
     <SourceNote short="Our World in Data (CC-BY 4.0)" />
   </aside>
 
@@ -227,7 +222,7 @@ const screenReaderRows = data.items
             <th class="ct-mt"><button type="button" class="ct-sort" data-sort="mt">Mt CO₂</button></th>
             <th class="ct-pop"><button type="button" class="ct-sort" data-sort="pop">Pop. share</button></th>
             <th><button type="button" class="ct-sort" data-sort="perCapita">Per person</button></th>
-            <th><button type="button" class="ct-sort" data-sort="ratio" title="Selected-lens share divided by population share">Ratio</button></th>
+            <th class="ct-ratio"><button type="button" class="ct-sort" data-sort="ratio" title="Selected-lens share divided by population share">Ratio</button></th>
             <th class="ct-cum"><button type="button" class="ct-sort" data-sort="cumulative">Cumulative</button></th>
           </tr>
         </thead>
@@ -322,11 +317,15 @@ const screenReaderRows = data.items
     if (!dataEl) return;
     const data: Data = JSON.parse(dataEl.textContent || "{}");
     const svg = root.querySelector<SVGSVGElement>(".country-svg");
-    const axisLabel = root.querySelector<HTMLElement>("[data-axis-label]");
+    const axisTitle = root.querySelector<HTMLElement>("[data-axis-label-title]");
+    const axisDetail = root.querySelector<HTMLElement>("[data-axis-label-detail]");
     const innerLabel = root.querySelector<HTMLElement>(".rc-inner strong");
     const selectionBadge = root.querySelector<HTMLElement>("[data-ring-selection]");
     const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
     const panel = root.querySelector<HTMLElement>("[data-panel-content]");
+    const consumptionNote = root.querySelector<HTMLElement>(
+      "[data-consumption-note]",
+    );
     const ringStage = root.querySelector<HTMLElement>(".ring-stage");
     const ringWrap = root.querySelector<HTMLElement>(".ring-wrap");
     const openButton = root.querySelector<HTMLButtonElement>("[data-group-open]");
@@ -472,14 +471,13 @@ const screenReaderRows = data.items
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
 
-      if (axisLabel) {
-        axisLabel.textContent = expanded
-          ? `Outer ring · % of ${expanded.label} emissions · ${pct(
-              valueOf(expanded),
-            )} of world`
+      if (axisTitle) axisTitle.textContent = "Outer ring";
+      if (axisDetail) {
+        axisDetail.textContent = expanded
+          ? `% of ${expanded.label} emissions · ${pct(valueOf(expanded))} of world`
           : mode === "consumed"
-            ? "Outer ring · % of global consumption-based CO₂"
-            : "Outer ring · % of global fossil CO₂ emissions";
+            ? "% of global consumption-based CO₂"
+            : "% of global fossil CO₂ emissions";
       }
       if (innerLabel) {
         innerLabel.textContent = expanded
@@ -742,9 +740,6 @@ const screenReaderRows = data.items
         </div>
         <div class="panel-kicker">Group · ${count} ${noun}</div>
         <h2>${escape(group.label)}</h2>
-        <p class="panel-lede"><b>${pct(share)}</b> of world ${
-          mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
-        }. The ring is focused on this group; this percentage is its world share. Use the list to find any member.</p>
         <div class="stat-grid group-stats">
           <div class="stat"><b>${pct(share)}</b><span>of world ${
             mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
@@ -777,7 +772,7 @@ const screenReaderRows = data.items
           ${expanded ? `<span>${escape(expanded.label)}</span><span class="crumb-sep">/</span>` : ""}
           <span class="crumb-current">${escape(node.label)}</span>
         </div>
-        <div class="panel-kicker">Country detail</div>
+        <div class="panel-kicker">${node.group ? "Group detail" : "Country detail"}</div>
         <h2>${escape(node.label)}</h2>
         <div class="stat-grid">
           <div class="stat"><b>${pct(share)}</b><span>${
@@ -814,19 +809,11 @@ const screenReaderRows = data.items
         })
         .join("");
       return `
-        <div class="panel-kicker">${
-          mode === "consumed"
-            ? `World · consumption-based CO₂ · ${data.consumptionYear}`
-            : `World · ${gt(data.worldTotalMt)} fossil CO₂ · ${data.year}`
-        }</div>
-        <h2>Who emits?</h2>
-        <p class="panel-lede">The largest countries, plus the EU as one group and the rest of the world. Click any segment to inspect it.</p>
+        <h2>Global Emissions by Country</h2>
+        <p class="panel-lede">Click any segment to inspect it.</p>
         <div class="seg-head"><span>Country</span><span>Share</span><span title="Emissions share divided by population share">× avg</span></div>
         <div class="seg-list">${rows}</div>
         <button type="button" class="all-countries" data-open-table>Find any of ${data.table.length} countries →</button>
-        <p class="panel-hint">The EU and Rest of world open a focused member ring; the panel keeps their world share visible. The bar beside each country is its ${
-          mode === "consumed" ? "consumption-based emissions" : "emissions"
-        } share divided by its population share.</p>
       `;
     };
 
@@ -865,6 +852,9 @@ const screenReaderRows = data.items
     };
 
     const renderPanel = () => {
+      if (consumptionNote) {
+        consumptionNote.hidden = selected != null || expanded != null;
+      }
       if (selected) panel.innerHTML = detailHTML(selected);
       else if (expanded) panel.innerHTML = groupHTML(expanded);
       else panel.innerHTML = defaultHTML();
@@ -1090,7 +1080,7 @@ const screenReaderRows = data.items
             <td class="ct-mt">${fmtInt(row.mt)}</td>
             <td class="ct-pop">${pct(row.pop)}</td>
             <td>${row.perCapita.toFixed(1)} t</td>
-            <td>${tableRatio(row).toFixed(1)}×</td>
+            <td class="ct-ratio">${tableRatio(row).toFixed(1)}×</td>
             <td class="ct-cum">${row.cumulative != null ? pct(row.cumulative) : "—"}</td>
           </tr>`,
         )

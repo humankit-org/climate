@@ -1,0 +1,674 @@
+---
+interface Item {
+  id: string;
+  label: string;
+  detail: string;
+  valueKg: number;
+  color: string;
+  sourceLabel?: string;
+  sourceUrl?: string;
+  note?: string;
+}
+interface Ref {
+  key: string;
+  label: string;
+  mult: number;
+}
+interface LegendItem {
+  label: string;
+  color: string;
+}
+interface Props {
+  items: Item[];
+  refs: Ref[];
+  legend?: LegendItem[];
+  initialMax: number;
+  minMax: number;
+  maxMax: number;
+  baseDay: number;
+  axisTitle: string;
+  axisUnit: string;
+}
+const {
+  items,
+  refs,
+  legend = [],
+  initialMax,
+  minMax,
+  maxMax,
+  baseDay,
+  axisTitle,
+  axisUnit,
+} = Astro.props;
+
+const fmtMass = (value: number) => {
+  const trim = (n: number, digits: number) =>
+    digits === 0
+      ? Math.round(n).toLocaleString("en-US")
+      : n.toFixed(digits).replace(/\.?0+$/, "");
+  if (value >= 1e12) return `${trim(value / 1e12, 2)} Gt`;
+  if (value >= 1e9) return `${trim(value / 1e9, value >= 1e10 ? 0 : 1)} Mt`;
+  if (value >= 1e6) return `${trim(value / 1e6, value >= 1e7 ? 0 : 1)} kt`;
+  if (value >= 1e3) return `${trim(value / 1e3, value >= 1e4 ? 0 : 1)} t`;
+  if (value >= 10) return `${Math.round(value).toLocaleString("en-US")} kg`;
+  if (value >= 1) return `${trim(value, 1)} kg`;
+  return `${trim(value, 2)} kg`;
+};
+const fmtDays = (value: number, perDay: number) => {
+  const days = value / perDay;
+  if (days < 0.01) return `${days.toFixed(4)} d`;
+  if (days < 1) return `${days.toFixed(2)} d`;
+  if (days < 1e5) return `${Math.round(days).toLocaleString("en-US")} d`;
+  if (days < 1e6) return `${(days / 1e3).toFixed(1)}k d`;
+  if (days < 1e9) return `${(days / 1e6).toFixed(days < 1e7 ? 1 : 0)}M d`;
+  if (days < 1e12) return `${(days / 1e9).toFixed(days < 1e10 ? 1 : 0)}B d`;
+  return `${(days / 1e12).toFixed(1)}T d`;
+};
+const fullDays = (value: number, perDay: number) => {
+  const days = value / perDay;
+  if (days < 0.01) return `${days.toFixed(4)} days`;
+  if (days < 1) return `${days.toFixed(2)} days`;
+  return `${Math.round(days).toLocaleString("en-US")} days`;
+};
+const initialWindowEnd = (() => {
+  let last = -1;
+  for (let index = 0; index < items.length; index += 1) {
+    if (items[index].valueKg <= initialMax) last = index;
+    else break;
+  }
+  return Math.min(items.length - 1, last + 1);
+})();
+const refPos = (ref: Ref) => ((baseDay * ref.mult) / initialMax) * 100;
+const visibleRefs = refs
+  .map((ref) => ({ ...ref, pos: refPos(ref) }))
+  .filter((ref) => ref.pos >= 0.8 && ref.pos <= 100)
+  .filter((ref, index, list) => index === 0 || ref.pos - list[index - 1].pos >= 7);
+const sliderValue =
+  (Math.log(initialMax / minMax) / Math.log(maxMax / minMax)) * 100;
+---
+
+<div
+  class="evx-chart"
+  data-evx-chart
+  aria-label={`${axisTitle} comparison chart in person-days`}
+>
+  <div class="evx-axis">
+    <div class="evx-axis-track">
+      {visibleRefs.map((ref) => (
+        <span
+          class:list={[
+            "evx-axis-label",
+            ref.key === "1d" && "is-day",
+            ref.pos < 8 && "is-left",
+            ref.pos > 92 && "is-right",
+          ]}
+          style={`left:${ref.pos}%`}
+        >
+          <b>{ref.label}</b>
+          <small>{fmtMass(baseDay * ref.mult)}</small>
+        </span>
+      ))}
+    </div>
+    <div class="evx-axis-side">
+      <span class="evx-axis-unit">{axisUnit}</span>
+      <button
+        type="button"
+        class="evx-fit-current"
+        data-evx-fit-current
+        title="Fit the scale to the visible bars"
+        hidden
+      >
+        Fit
+      </button>
+    </div>
+  </div>
+
+  {legend.length > 0 && (
+    <div class="evx-legend" aria-label="Bar colour legend">
+      {legend.map((entry) => (
+        <span>
+          <i style={`background:${entry.color}`}></i>
+          {entry.label}
+        </span>
+      ))}
+    </div>
+  )}
+
+  <div class="evx-rows" data-evx-rows>
+    {items.map((item, index) => {
+      const width = Math.min(100, (item.valueKg / initialMax) * 100);
+      return (
+        <div
+          class:list={["evx-row", item.valueKg > initialMax && "is-over"]}
+          data-value={item.valueKg}
+          hidden={index > initialWindowEnd}
+        >
+          <div class="evx-label">
+            <span>
+              <i style={`background:${item.color}`}></i>
+              {item.label}
+            </span>
+            <small
+              title={[
+                item.label,
+                item.detail,
+                item.note,
+                item.sourceLabel ? `Source: ${item.sourceLabel}` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            >
+              {item.detail}
+              {item.sourceUrl && item.sourceLabel && (
+                <>
+                  {" · "}
+                  <a href={item.sourceUrl} target="_blank" rel="noopener">
+                    {item.sourceLabel}
+                  </a>
+                </>
+              )}
+            </small>
+          </div>
+          <div class="evx-track">
+            <span
+              class="evx-bar"
+              style={`width:${width}%;background:${item.color}`}
+            />
+            {refs.map((ref, refIndex) => (
+              <i
+                class:list={["evx-ref", ref.key === "1d" && "is-day"]}
+                data-ref={ref.key}
+                data-ref-index={refIndex}
+                style={`left:var(--evx-ref-${refIndex}, ${refPos(ref)}%)`}
+                hidden={refPos(ref) < 0.8 || refPos(ref) > 100}
+              />
+            ))}
+          </div>
+          <span
+            class="evx-days"
+            data-evx-days
+            title={fullDays(item.valueKg, baseDay)}
+          >
+            {fmtDays(item.valueKg, baseDay)}
+          </span>
+          <span class="evx-value">{fmtMass(item.valueKg)}</span>
+        </div>
+      );
+    })}
+  </div>
+
+  <div class="evx-zoom">
+    <label for="zoom-everyday">Scale</label>
+    <input
+      id="zoom-everyday"
+      type="range"
+      min="0"
+      max="100"
+      step="0.01"
+      value={sliderValue.toFixed(1)}
+      data-evx-zoom
+    />
+    <output data-evx-zoom-value>Max {fmtMass(initialMax)}</output>
+  </div>
+
+  <script
+    type="application/json"
+    data-evx-config
+    set:html={JSON.stringify({
+      refs,
+      baseDay,
+      minMax,
+      maxMax,
+    })}
+  />
+</div>
+
+<script>
+  type Ref = { key: string; label: string; mult: number };
+  type Config = {
+    refs: Ref[];
+    baseDay: number;
+    minMax: number;
+    maxMax: number;
+  };
+  const fmtMass = (value: number) => {
+    const trim = (n: number, digits: number) =>
+      digits === 0
+        ? Math.round(n).toLocaleString("en-US")
+        : n.toFixed(digits).replace(/\.?0+$/, "");
+    if (value >= 1e12) return `${trim(value / 1e12, 2)} Gt`;
+    if (value >= 1e9) return `${trim(value / 1e9, value >= 1e10 ? 0 : 1)} Mt`;
+    if (value >= 1e6) return `${trim(value / 1e6, value >= 1e7 ? 0 : 1)} kt`;
+    if (value >= 1e3) return `${trim(value / 1e3, value >= 1e4 ? 0 : 1)} t`;
+    if (value >= 10) return `${Math.round(value).toLocaleString("en-US")} kg`;
+    if (value >= 1) return `${trim(value, 1)} kg`;
+    return `${trim(value, 2)} kg`;
+  };
+  const fmtDays = (value: number, perDay: number) => {
+    const days = value / perDay;
+    if (days < 0.01) return `${days.toFixed(4)} d`;
+    if (days < 1) return `${days.toFixed(2)} d`;
+    if (days < 1e5) return `${Math.round(days).toLocaleString("en-US")} d`;
+    if (days < 1e6) return `${(days / 1e3).toFixed(1)}k d`;
+    if (days < 1e9) return `${(days / 1e6).toFixed(days < 1e7 ? 1 : 0)}M d`;
+    if (days < 1e12) return `${(days / 1e9).toFixed(days < 1e10 ? 1 : 0)}B d`;
+    return `${(days / 1e12).toFixed(1)}T d`;
+  };
+  const fullDays = (value: number, perDay: number) => {
+    const days = value / perDay;
+    if (days < 0.01) return `${days.toFixed(4)} days`;
+    if (days < 1) return `${days.toFixed(2)} days`;
+    return `${Math.round(days).toLocaleString("en-US")} days`;
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-evx-chart]").forEach((root) => {
+    const configEl = root.querySelector<HTMLScriptElement>("[data-evx-config]");
+    if (!configEl) return;
+    const config: Config = JSON.parse(configEl.textContent || "{}");
+    const rows = [...root.querySelectorAll<HTMLElement>(".evx-row")];
+    const rowsEl = root.querySelector<HTMLElement>("[data-evx-rows]");
+    const axis = root.querySelector<HTMLElement>(".evx-axis-track");
+    const slider = root.querySelector<HTMLInputElement>("[data-evx-zoom]");
+    const output = root.querySelector<HTMLOutputElement>("[data-evx-zoom-value]");
+    const fitCurrent =
+      root.querySelector<HTMLButtonElement>("[data-evx-fit-current]");
+    if (!axis || !slider || !output) return;
+
+    let baseDay = config.baseDay;
+    const maxForSlider = (t: number) =>
+      config.minMax * Math.pow(config.maxMax / config.minMax, t / 100);
+    const sliderForMax = (value: number) =>
+      (Math.log(value / config.minMax) /
+        Math.log(config.maxMax / config.minMax)) *
+      100;
+    const maxItem = rows.reduce(
+      (largest, row) => Math.max(largest, Number(row.dataset.value) || 0),
+      0,
+    );
+    let max = maxForSlider(Number(slider.value));
+    let targetMax = max;
+    let windowEnd = -1;
+    let followBottom = false;
+    let animation = 0;
+    let scrollTarget = 0;
+    let scrollAnimation = 0;
+    let autoScrolling = false;
+    let lastRefSig = "";
+    let pendingWindowEnd = -1;
+    let lastScrollTime = 0;
+    let hideTimer = 0;
+
+    const atBottom = () =>
+      rowsEl != null &&
+      rowsEl.scrollTop + rowsEl.clientHeight >= rowsEl.scrollHeight - 2;
+
+    const updateScrollMask = () => {
+      if (!rowsEl) return;
+      const scrollable = rowsEl.scrollHeight > rowsEl.clientHeight + 2;
+      rowsEl.classList.toggle("is-scrollable", scrollable);
+      rowsEl.classList.toggle("at-top", scrollable && rowsEl.scrollTop <= 2);
+      rowsEl.classList.toggle(
+        "at-bottom",
+        scrollable &&
+          rowsEl.scrollTop + rowsEl.clientHeight >= rowsEl.scrollHeight - 2,
+      );
+    };
+
+    const visibleLargest = () => {
+      if (!rowsEl) return 0;
+      const view = rowsEl.getBoundingClientRect();
+      let largest = 0;
+      rows.forEach((row) => {
+        if (row.hidden) return;
+        const rect = row.getBoundingClientRect();
+        if (rect.bottom > view.top && rect.top < view.bottom) {
+          largest = Math.max(largest, Number(row.dataset.value));
+        }
+      });
+      return largest;
+    };
+
+    const updateFitButton = () => {
+      if (!fitCurrent) return;
+      const largest = visibleLargest();
+      const show =
+        largest > 0 && max > largest * 1.05 && largest / max < 0.55;
+      fitCurrent.hidden = !show;
+    };
+
+    const onRowsScroll = () => {
+      updateScrollMask();
+      if (autoScrolling) return;
+      applyPendingWindow();
+      followBottom = atBottom();
+      updateFitButton();
+    };
+
+    rowsEl?.addEventListener("scroll", onRowsScroll, { passive: true });
+
+    const renderAxis = () => {
+      const visible = config.refs
+        .map((ref) => ({ ...ref, pos: ((baseDay * ref.mult) / max) * 100 }))
+        .filter((ref) => ref.pos >= 0.8 && ref.pos <= 100)
+        .filter(
+          (ref, index, list) =>
+            index === 0 || ref.pos - list[index - 1].pos >= 7,
+        );
+      axis.innerHTML = visible
+        .map((ref) => {
+          const side =
+            ref.pos < 8 ? " is-left" : ref.pos > 92 ? " is-right" : "";
+          const day = ref.key === "1d" ? " is-day" : "";
+          return `<span class="evx-axis-label${side}${day}" style="left:${ref.pos}%"><b>${ref.label}</b><small>${fmtMass(baseDay * ref.mult)}</small></span>`;
+        })
+        .join("");
+    };
+
+    const syncSlider = () => {
+      const value = Math.max(0, Math.min(100, sliderForMax(max)));
+      if (Math.abs(Number(slider.value) - value) >= 0.005) {
+        slider.value = String(value);
+      }
+    };
+
+    const rowContentBottom = (row: HTMLElement) => {
+      if (!rowsEl) return 0;
+      return (
+        row.getBoundingClientRect().bottom -
+        rowsEl.getBoundingClientRect().top +
+        rowsEl.scrollTop
+      );
+    };
+
+    const targetForWindowEnd = (index: number) => {
+      if (!rowsEl) return 0;
+      const row = rows[index];
+      if (!row) return 0;
+      return Math.max(
+        0,
+        Math.min(
+          rowsEl.scrollHeight - rowsEl.clientHeight,
+          rowContentBottom(row) - rowsEl.clientHeight + 10,
+        ),
+      );
+    };
+
+    const setWindowEnd = (end: number) => {
+      windowEnd = end;
+      rows.forEach((row, index) => {
+        row.hidden = index > windowEnd;
+      });
+      updateScrollMask();
+    };
+
+    const applyPendingWindow = () => {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+      }
+      if (pendingWindowEnd < 0) return;
+      setWindowEnd(pendingWindowEnd);
+      pendingWindowEnd = -1;
+    };
+
+    const scheduleApplyPending = () => {
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        hideTimer = 0;
+        applyPendingWindow();
+        followBottom = true;
+        updateScrollMask();
+        updateFitButton();
+      }, 120);
+    };
+
+    const stepScroll = (now: number) => {
+      if (!rowsEl) {
+        scrollAnimation = 0;
+        return;
+      }
+      autoScrolling = true;
+      if (!lastScrollTime) lastScrollTime = now;
+      const dt = Math.min(64, Math.max(0, now - lastScrollTime));
+      lastScrollTime = now;
+      const current = rowsEl.scrollTop;
+      const delta = scrollTarget - current;
+      if (Math.abs(delta) < 2) {
+        rowsEl.scrollTop = scrollTarget;
+        autoScrolling = false;
+        scrollAnimation = 0;
+        lastScrollTime = 0;
+        if (pendingWindowEnd >= 0) scheduleApplyPending();
+        followBottom = true;
+        updateScrollMask();
+        updateFitButton();
+        return;
+      }
+      const factor = 1 - Math.exp(-dt / 60);
+      rowsEl.scrollTop = current + delta * factor;
+      scrollAnimation = requestAnimationFrame(stepScroll);
+    };
+
+    const setScrollTarget = (target: number) => {
+      if (!rowsEl) return;
+      scrollTarget = Math.max(
+        0,
+        Math.min(rowsEl.scrollHeight - rowsEl.clientHeight, target),
+      );
+      if (!scrollAnimation) {
+        lastScrollTime = 0;
+        scrollAnimation = requestAnimationFrame(stepScroll);
+      }
+    };
+
+    const updateWindow = () => {
+      let lastFitting = -1;
+      for (let index = 0; index < rows.length; index += 1) {
+        if (Number(rows[index].dataset.value) <= max) lastFitting = index;
+        else break;
+      }
+      const nextEnd = Math.min(rows.length - 1, lastFitting + 1);
+
+      if (pendingWindowEnd >= 0 && nextEnd > windowEnd) {
+        pendingWindowEnd = -1;
+      }
+
+      if (nextEnd > windowEnd) {
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = 0;
+        }
+        pendingWindowEnd = -1;
+        setWindowEnd(nextEnd);
+        if (followBottom) setScrollTarget(targetForWindowEnd(windowEnd));
+        updateFitButton();
+        return;
+      }
+
+      if (nextEnd === windowEnd) {
+        if (pendingWindowEnd >= 0) {
+          if (hideTimer) {
+            clearTimeout(hideTimer);
+            hideTimer = 0;
+          }
+          pendingWindowEnd = -1;
+          if (followBottom) setScrollTarget(targetForWindowEnd(windowEnd));
+        }
+        return;
+      }
+
+      if (followBottom) {
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = 0;
+        }
+        pendingWindowEnd = nextEnd;
+        setScrollTarget(targetForWindowEnd(nextEnd));
+        return;
+      }
+
+      pendingWindowEnd = -1;
+      setWindowEnd(nextEnd);
+      updateFitButton();
+    };
+
+    const renderScale = () => {
+      const refPositions = config.refs.map(
+        (ref) => ((baseDay * ref.mult) / max) * 100,
+      );
+      refPositions.forEach((pos, index) => {
+        root.style.setProperty(`--evx-ref-${index}`, `${pos}%`);
+      });
+      const refSig = refPositions
+        .map((pos) => (pos >= 0.8 && pos <= 100 ? "1" : "0"))
+        .join("");
+      if (refSig !== lastRefSig) {
+        rows.forEach((row) => {
+          row.querySelectorAll<HTMLElement>(".evx-ref").forEach((line) => {
+            const index = Number(line.dataset.refIndex);
+            const pos = refPositions[index];
+            line.hidden = Number.isFinite(pos)
+              ? pos < 0.8 || pos > 100
+              : true;
+          });
+        });
+        lastRefSig = refSig;
+      }
+      rows.forEach((row) => {
+        const value = Number(row.dataset.value);
+        const over = value > max;
+        row.classList.toggle("is-over", over);
+        const bar = row.querySelector<HTMLElement>(".evx-bar");
+        if (bar) bar.style.width = `${Math.min(100, (value / max) * 100)}%`;
+      });
+      renderAxis();
+      output.textContent = `Max ${fmtMass(max)}`;
+      updateWindow();
+    };
+
+    const renderBudget = () => {
+      rows.forEach((row) => {
+        const value = Number(row.dataset.value);
+        const days = row.querySelector<HTMLElement>("[data-evx-days]");
+        if (days) {
+          days.textContent = fmtDays(value, baseDay);
+          days.title = fullDays(value, baseDay);
+        }
+      });
+      renderScale();
+    };
+
+    const animateTo = (target: number) => {
+      if (animation) cancelAnimationFrame(animation);
+      animation = 0;
+      targetMax = Math.min(config.maxMax, Math.max(config.minMax, target));
+      const start = max;
+      if (Math.abs(Math.log(targetMax / start)) < 1e-6) {
+        max = targetMax;
+        syncSlider();
+        renderScale();
+        updateFitButton();
+        return;
+      }
+      const distance = Math.abs(Math.log(targetMax / start));
+      const duration = Math.min(650, Math.max(220, distance * 160));
+      const started = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - started) / duration));
+        const eased = 1 - Math.pow(1 - t, 3);
+        max = start * Math.pow(targetMax / start, eased);
+        syncSlider();
+        renderScale();
+        if (t < 1) {
+          animation = requestAnimationFrame(tick);
+        } else {
+          animation = 0;
+          max = targetMax;
+          syncSlider();
+          renderScale();
+          updateFitButton();
+        }
+      };
+      animation = requestAnimationFrame(tick);
+    };
+
+    const scrollToInitialBottom = () => {
+      if (!rowsEl) return;
+      pendingWindowEnd = -1;
+      updateWindow();
+      rowsEl.scrollTop = rowsEl.scrollHeight - rowsEl.clientHeight;
+      followBottom = true;
+      updateScrollMask();
+      updateFitButton();
+    };
+
+    rowsEl?.addEventListener(
+      "wheel",
+      (event) => {
+        if (!rowsEl) return;
+        if (event.deltaY < 0) {
+          if (animation) cancelAnimationFrame(animation);
+          animation = 0;
+          targetMax = max;
+          followBottom = false;
+          if (scrollAnimation) {
+            cancelAnimationFrame(scrollAnimation);
+            scrollAnimation = 0;
+            autoScrolling = false;
+            lastScrollTime = 0;
+          }
+          applyPendingWindow();
+          return;
+        }
+        if (event.deltaY <= 0) return;
+        if (!atBottom() && !followBottom) return;
+        if (targetMax >= maxItem * 0.999) return;
+        event.preventDefault();
+        followBottom = true;
+        const exponent = Math.max(0.06, Math.min(1.6, event.deltaY * 0.0035));
+        targetMax = Math.min(maxItem, targetMax * Math.exp(exponent));
+        animateTo(targetMax);
+      },
+      { passive: false },
+    );
+
+    slider.addEventListener("input", () => {
+      if (animation) cancelAnimationFrame(animation);
+      animation = 0;
+      followBottom = atBottom() || followBottom;
+      targetMax = maxForSlider(Number(slider.value));
+      max = targetMax;
+      renderScale();
+      updateScrollMask();
+      updateFitButton();
+    });
+
+    fitCurrent?.addEventListener("click", () => {
+      const largest = visibleLargest();
+      if (!largest) return;
+      followBottom = false;
+      if (animation) cancelAnimationFrame(animation);
+      animation = 0;
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+      }
+      if (scrollAnimation) {
+        cancelAnimationFrame(scrollAnimation);
+        scrollAnimation = 0;
+        autoScrolling = false;
+      }
+      animateTo(Math.min(config.maxMax, largest * 1.05));
+    });
+
+    addEventListener("ev-budget", (event) => {
+      const detail = (event as CustomEvent<{ perDay: number }>).detail;
+      if (!detail || !Number.isFinite(detail.perDay)) return;
+      baseDay = detail.perDay;
+      renderBudget();
+    });
+
+    renderBudget();
+    requestAnimationFrame(scrollToInitialBottom);
+  });
+</script>

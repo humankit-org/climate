@@ -53,9 +53,24 @@ interface Props {
   metrics: Metric[];
   ocean: Ocean;
   sources: Record<string, Source>;
+  embedded?: boolean;
 }
-const { metrics, ocean, sources } = Astro.props;
+const { metrics, ocean, sources, embedded = false } = Astro.props;
 const pct = (value: number) => `${(value * 100).toFixed(0)}%`;
+const sourceShort: Record<string, string> = {
+  "oecd-plastics": "OECD",
+  "fao-water": "FAO",
+  "un-water": "UN-Water",
+  "owid-land": "OWID",
+  "wwf-lpr": "WWF/ZSL",
+  iucn: "IUCN",
+  richardson: "Science Advances",
+  "grid-arenda": "GRID-Arendal",
+  "noaa-oap": "NOAA",
+  "eea-ocean": "EEA",
+};
+const sourceName = (key: string, source: Source) =>
+  `${sourceShort[key] ?? source.publisher} ${source.year}`;
 const sourceLinks = (metric: Metric | Ocean) => {
   const keys = [
     "source" in metric ? metric.source : "",
@@ -63,17 +78,19 @@ const sourceLinks = (metric: Metric | Ocean) => {
     "source3" in metric ? metric.source3 : "",
   ].filter(Boolean) as string[];
   return keys
-    .map((key) => sources[key])
-    .filter((source): source is Source => source != null);
+    .map((key) => ({ key, source: sources[key] }))
+    .filter(
+      (item): item is { key: string; source: Source } => item.source != null,
+    );
 };
 const driverTotal = (drivers: Driver[]) =>
   drivers.reduce((sum, driver) => sum + driver.share, 0) || 1;
 ---
 
-<div class="beyond-root">
+<div class:list={["beyond-root", embedded && "is-embedded"]}>
   <header class="beyond-head">
     <div>
-      <div class="panel-kicker">Stats · other pressures</div>
+      <div class="panel-kicker">{embedded ? "Other pressures" : "Stats · other pressures"}</div>
       <h2>Beyond carbon</h2>
       <p class="beyond-lede">
         Not converted to CO₂. Each pressure is shown in its own unit, with what
@@ -156,11 +173,11 @@ const driverTotal = (drivers: Driver[]) =>
         <p class="beyond-note">{metric.note}</p>
         <p class="beyond-source">
           Source:
-          {sourceLinks(metric).map((source, index) => (
+          {sourceLinks(metric).map(({ key, source }, index) => (
             <>
               {index > 0 && " · "}
               <a href={source.url} target="_blank" rel="noopener">
-                {source.publisher} {source.year}
+                {sourceName(key, source)}
               </a>
             </>
           ))}
@@ -187,11 +204,11 @@ const driverTotal = (drivers: Driver[]) =>
     </p>
     <p class="beyond-source">
       Source:
-      {sourceLinks(ocean).map((source, index) => (
+      {sourceLinks(ocean).map(({ key, source }, index) => (
         <>
           {index > 0 && " · "}
           <a href={source.url} target="_blank" rel="noopener">
-            {source.publisher} {source.year}
+            {sourceName(key, source)}
           </a>
         </>
       ))}

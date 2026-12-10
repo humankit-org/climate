@@ -24,21 +24,33 @@ interface Props {
   };
   series: { year: number; anomalyC: number }[];
   compact?: boolean;
-  variant?: "default" | "wide" | "tall";
+  variant?: "default" | "wide" | "medium" | "tall";
+  rangeSlider?: boolean;
 }
 
-const { data, current, series, compact = false, variant = "default" } = Astro.props;
+const {
+  data,
+  current,
+  series,
+  compact = false,
+  variant = "default",
+  rangeSlider = false,
+} = Astro.props;
 const wide = variant === "wide";
+const medium = variant === "medium";
 const tall = variant === "tall";
-const detailed = wide || tall;
+const detailed = wide || medium || tall;
+const START_YEAR = 1850;
+const END_YEAR = 2026;
+const visibleSeries = series.filter((point) => point.year >= START_YEAR);
 
-const W = wide ? 1500 : tall ? 420 : compact ? 900 : 780;
-const H = wide ? 350 : tall ? 320 : compact ? 500 : 640;
+const W = wide ? 1500 : medium ? 1200 : tall ? 420 : compact ? 900 : 780;
+const H = wide ? 350 : medium ? 300 : tall ? 320 : compact ? 500 : 640;
 const PAD = {
-  l: wide ? 58 : tall ? 44 : 52,
-  r: wide ? 28 : tall ? 14 : 24,
-  t: wide ? 30 : tall ? 26 : 30,
-  b: wide ? 40 : tall ? 40 : compact ? 40 : 54,
+  l: wide ? 58 : medium ? 52 : tall ? 44 : 52,
+  r: wide ? 28 : medium ? 24 : tall ? 14 : 24,
+  t: wide ? 30 : medium ? 28 : tall ? 26 : 30,
+  b: wide ? 40 : medium ? 38 : tall ? 40 : compact ? 40 : 54,
 };
 const plotW = W - PAD.l - PAD.r;
 const plotH = H - PAD.t - PAD.b;
@@ -46,15 +58,15 @@ const Y_MIN = -0.6;
 const Y_MAX = 2.0;
 const y = (value: number) => PAD.t + ((Y_MAX - value) / (Y_MAX - Y_MIN)) * plotH;
 const xYear = (year: number) =>
-  PAD.l + ((year - series[0].year) / (series[series.length - 1].year - series[0].year)) * plotW;
+  PAD.l + ((year - START_YEAR) / (END_YEAR - START_YEAR)) * plotW;
 
 const points = (values: { year: number; anomalyC: number }[]) =>
   values.map((point) => `${xYear(point.year).toFixed(1)},${y(point.anomalyC).toFixed(1)}`).join(" ");
 
-const smooth = series.map((point, index) => {
+const smooth = visibleSeries.map((point, index) => {
   const from = Math.max(0, index - 4);
-  const to = Math.min(series.length, index + 5);
-  const window = series.slice(from, to);
+  const to = Math.min(visibleSeries.length, index + 5);
+  const window = visibleSeries.slice(from, to);
   return {
     year: point.year,
     anomalyC: window.reduce((sum, item) => sum + item.anomalyC, 0) / window.length,
@@ -78,18 +90,20 @@ const running = () => {
 const steps = running();
 const net = steps[steps.length - 1]?.to ?? 1.04;
 
-const WW = wide ? 1500 : tall ? 420 : 920;
-const WH = wide ? 360 : tall ? 352 : 350;
+const WW = wide ? 1500 : medium ? 1200 : tall ? 420 : 920;
+const WH = wide ? 360 : medium ? 330 : tall ? 352 : 350;
 const WPAD = wide
   ? { l: 156, r: 86, t: 46, b: 34 }
-  : tall
-    ? { l: 106, r: 42, t: 44, b: 32 }
-    : { l: 126, r: 78, t: 36, b: 32 };
+  : medium
+    ? { l: 140, r: 76, t: 42, b: 32 }
+    : tall
+      ? { l: 106, r: 42, t: 44, b: 32 }
+      : { l: 126, r: 78, t: 36, b: 32 };
 const WPLOT_W = WW - WPAD.l - WPAD.r;
 const wx = (value: number) => WPAD.l + (Math.max(0, value) / 2) * WPLOT_W;
-const ROW_H = wide ? 40 : tall ? 42 : 37;
-const BAR_H = wide ? 20 : 20;
-const ROWS_TOP = wide ? 44 : tall ? 44 : 43;
+const ROW_H = wide ? 40 : medium ? 36 : tall ? 42 : 37;
+const BAR_H = wide ? 20 : medium ? 18 : 20;
+const ROWS_TOP = wide ? 44 : medium ? 44 : tall ? 44 : 43;
 const X_TICKS = [0, 0.5, 1, 1.5, 2];
 const SHORT_DRIVER: Record<string, string> = {
   co2: "CO₂",
@@ -131,10 +145,15 @@ const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
 const pct = (value: number) => `${Math.round(value * 100)}%`;
 ---
 
-<div class="warming-root" data-warming-root>
+<div class:list={["warming-root", rangeSlider && "has-range"]} data-warming-root>
   <div class="warming-grid">
     <div class="temp-line">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Global temperature anomaly 1850 to ${series[series.length - 1].year}, with Paris limits and the current human-induced warming marker`}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Global temperature anomaly 1850 to ${visibleSeries[visibleSeries.length - 1].year}, with Paris limits and the current human-induced warming marker`}
+        data-temp-svg
+      >
         {[1.5, 2].map((limit) => (
           <>
             <line
@@ -146,7 +165,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
               stroke-dasharray="6 6"
               stroke-width="1.4"
             />
-            <text x={PAD.l + 6} y={y(limit) - 8} fill="var(--paris)" font-size="11">
+            <text x={PAD.l + 6} y={y(limit) - 8} fill="var(--paris)" font-size="15">
               Paris limit {limit} °C
             </text>
           </>
@@ -155,7 +174,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
         {yTicks.map((tick) => (
           <>
             <line x1={PAD.l - 5} y1={y(tick)} x2={PAD.l} y2={y(tick)} stroke="var(--border)" />
-            <text x={PAD.l - 10} y={y(tick) + 4} text-anchor="end" font-size="11" fill="var(--text-dim)">
+            <text x={PAD.l - 10} y={y(tick) + 4} text-anchor="end" font-size="15" fill="var(--text-dim)">
               {tick.toFixed(1)}
             </text>
             <line
@@ -169,8 +188,22 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
             />
           </>
         ))}
-        <polyline points={points(series)} fill="none" stroke="#6f7f96" stroke-width="1.2" opacity="0.45" />
-        <polyline points={points(smooth)} fill="none" stroke="#e9edf3" stroke-width="2.6" stroke-linejoin="round" />
+        <polyline
+          points={points(visibleSeries)}
+          fill="none"
+          stroke="#6f7f96"
+          stroke-width="1.2"
+          opacity="0.45"
+          data-temp-raw
+        />
+        <polyline
+          points={points(smooth)}
+          fill="none"
+          stroke="#e9edf3"
+          stroke-width="2.6"
+          stroke-linejoin="round"
+          data-temp-smooth
+        />
         <line
           x1={PAD.l}
           y1={y(current.humanInducedWarming.valueC)}
@@ -182,32 +215,33 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
         />
         <text
           x={W - PAD.r}
-          y={y(current.humanInducedWarming.valueC) - 8}
+          y={y(current.humanInducedWarming.valueC) + 24}
           text-anchor="end"
           fill="var(--warm)"
-          font-size="11"
+          font-size="15"
         >
-          ≈{current.humanInducedWarming.valueC.toFixed(1)} °C human-induced · {current.humanInducedWarming.period}
+          ≈{current.humanInducedWarming.valueC.toFixed(1)} °C human-induced
         </text>
-        {xTicks.map((tick) => {
-          const index = series.findIndex((point) => point.year === tick);
-          const xx = index >= 0 ? xYear(tick) : PAD.l;
-          return (
-            <>
-              <line x1={xx} y1={H - PAD.b} x2={xx} y2={H - PAD.b + 6} stroke="var(--border)" />
-              <text x={xx} y={H - PAD.b + 22} text-anchor="middle" font-size="11" fill="var(--text-dim)">
-                {tick}
-              </text>
-            </>
-          );
-        })}
+        <g data-temp-xticks>
+          {xTicks.map((tick) => {
+            const index = visibleSeries.findIndex((point) => point.year === tick);
+            const xx = index >= 0 ? xYear(tick) : PAD.l;
+            return (
+              <>
+                <line x1={xx} y1={H - PAD.b} x2={xx} y2={H - PAD.b + 6} stroke="var(--border)" />
+                <text x={xx} y={H - PAD.b + 22} text-anchor="middle" font-size="15" fill="var(--text-dim)">
+                  {tick}
+                </text>
+              </>
+            );
+          })}
+        </g>
       </svg>
     </div>
 
     <div class="temp-waterfall">
       <div class="waterfall-head">
         <span>Warming drivers</span>
-        <span>{data.referencePeriod}</span>
       </div>
       <svg viewBox={`0 0 ${WW} ${WH}`} role="img" aria-label="Attribution waterfall of warming drivers and cooling effects">
         {X_TICKS.map((tick) => (
@@ -225,7 +259,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
               x={wx(tick)}
               y={WH - 10}
               text-anchor="middle"
-              font-size="10"
+              font-size="14"
               fill="var(--text-dim)"
             >
               {tick.toFixed(1)}
@@ -241,7 +275,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
           stroke="var(--text)"
           stroke-width="1.3"
         />
-        <text x={wx(net) + 5} y={tall ? 12 : detailed ? 16 : 20} font-size="10.5" fill="var(--text)">
+        <text x={wx(net) + 5} y={tall ? 12 : detailed ? 16 : 20} font-size="14" fill="var(--text)">
           net {fmt(net)}
         </text>
         <line
@@ -257,7 +291,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
           x={wx(withoutAerosols) + (tall ? -5 : 5)}
           y={tall ? 36 : detailed ? 32 : 34}
           text-anchor={tall ? "end" : "start"}
-          font-size="10"
+          font-size="14"
           fill="var(--text-faint)"
         >
           net without aerosols {fmt(withoutAerosols)}
@@ -274,7 +308,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
         <text
           x={wx(current.humanInducedWarming.valueC) + 5}
           y={tall ? 24 : detailed ? 16 : 20}
-          font-size="10.5"
+          font-size="14"
           fill="var(--warm)"
         >
           today ≈{current.humanInducedWarming.valueC.toFixed(1)}
@@ -292,13 +326,13 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
               <text
                 x={8}
                 y={labelY}
-                font-size={detailed ? (tall ? 11.5 : 12.5) : 11}
+                font-size="15"
                 fill={step.warmingC < 0 ? "var(--text-dim)" : "var(--text)"}
               >
                 {SHORT_DRIVER[step.id] ?? step.label}
               </text>
               {detailed && (
-                <text x={8} y={rowY + 32} font-size="9.5" fill="var(--text-faint)">
+                <text x={8} y={rowY + 32} font-size="12.5" fill="var(--text-faint)">
                   {DRIVER_NOTE[step.id] ?? ""}
                 </text>
               )}
@@ -321,7 +355,7 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
                 x={WW - 8}
                 y={labelY}
                 text-anchor="end"
-                font-size={detailed ? (tall ? 11 : 12) : 10.5}
+                font-size={detailed ? (tall ? 14 : 14.5) : 14}
                 fill={step.warmingC < 0 ? "var(--text-dim)" : "var(--text)"}
               >
                 {fmt(step.warmingC)}
@@ -330,10 +364,46 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
           );
         })}
       </svg>
-      <p class="wf-note" data-warming-note>Click a bar for its range and sources.</p>
+      <p class="wf-note" data-warming-note>
+        <b>Why {fmt(net)} °C, not today’s +{current.humanInducedWarming.valueC.toFixed(1)} °C?</b>
+        These bars cover 2010–2019 and add up to the net. Emissions have continued
+        since, and aerosols still mask some warming. Click a driver for its range
+        and source.
+      </p>
     </div>
   </div>
+  {rangeSlider && (
+    <div class="temp-range">
+      <span>Range</span>
+      <input
+        type="range"
+        min="1000"
+        max="1850"
+        step="5"
+        value="1850"
+        aria-label="Chart start year"
+        data-temp-range
+      />
+      <output data-temp-range-label>1850–2026</output>
+    </div>
+  )}
   <script type="application/json" data-warming-data set:html={JSON.stringify(descriptions)} />
+  {rangeSlider && (
+    <script
+      type="application/json"
+      data-temp-series
+      set:html={JSON.stringify({
+        points: series.map((point) => [point.year, point.anomalyC]),
+        width: W,
+        height: H,
+        pad: PAD,
+        yMin: Y_MIN,
+        yMax: Y_MAX,
+        startYear: START_YEAR,
+        endYear: END_YEAR,
+      })}
+    />
+  )}
 </div>
 
 <script>
@@ -346,6 +416,17 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
     detail: { label: string; warmingC?: number; shareOfGas?: number; low?: number; high?: number }[];
     source: { name: string; url?: string } | null;
   };
+  type SeriesDatum = [number, number];
+  type SeriesConfig = {
+    points: SeriesDatum[];
+    width: number;
+    height: number;
+    pad: { l: number; r: number; t: number; b: number };
+    yMin: number;
+    yMax: number;
+    startYear: number;
+    endYear: number;
+  };
 
   const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
   const pct = (value: number) => `${Math.round(value * 100)}%`;
@@ -355,14 +436,27 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
     const note = root.querySelector<HTMLElement>("[data-warming-note]");
     if (!dataEl) return;
     const descriptions: Record<string, Description> = JSON.parse(dataEl.textContent || "{}");
+    const defaultNote = note?.innerHTML ?? "";
+    let activeDriver: string | null = null;
 
-    const activate = (id: string) => {
-      document.querySelectorAll("[data-driver]").forEach((el) => {
-        el.classList.toggle("is-active", (el as HTMLElement).dataset.driver === id);
+    const highlight = (id: string | null) => {
+      root.querySelectorAll<HTMLElement>("[data-driver]").forEach((el) => {
+        el.classList.toggle("is-active", el.dataset.driver === id);
       });
-      document.querySelectorAll<HTMLElement>("[data-driver-row]").forEach((row) => {
+      root.querySelectorAll<HTMLElement>("[data-driver-row]").forEach((row) => {
         row.classList.toggle("is-active", row.dataset.driverRow === id);
       });
+    };
+
+    const activate = (id: string) => {
+      if (activeDriver === id) {
+        activeDriver = null;
+        highlight(null);
+        if (note) note.innerHTML = defaultNote;
+        return;
+      }
+      activeDriver = id;
+      highlight(id);
       const item = descriptions[id];
       if (!note || !item) return;
       const range =
@@ -393,8 +487,91 @@ const pct = (value: number) => `${Math.round(value * 100)}%`;
       });
     });
 
-    document.querySelectorAll<HTMLElement>("[data-driver-row]").forEach((row) => {
+    root.querySelectorAll<HTMLElement>("[data-driver-row]").forEach((row) => {
       row.addEventListener("click", () => activate(row.dataset.driverRow || ""));
     });
+
+    const rangeInput = root.querySelector<HTMLInputElement>("[data-temp-range]");
+    const seriesEl = root.querySelector<HTMLScriptElement>("[data-temp-series]");
+    const rawLine = root.querySelector<SVGPolylineElement>("[data-temp-raw]");
+    const smoothLine = root.querySelector<SVGPolylineElement>("[data-temp-smooth]");
+    const tickGroup = root.querySelector<SVGGElement>("[data-temp-xticks]");
+    const rangeLabel = root.querySelector<HTMLOutputElement>("[data-temp-range-label]");
+    const lineSvg = root.querySelector<SVGSVGElement>("[data-temp-svg]");
+    if (
+      !rangeInput ||
+      !seriesEl ||
+      !rawLine ||
+      !smoothLine ||
+      !tickGroup ||
+      !rangeLabel ||
+      !lineSvg
+    )
+      return;
+
+    const config: SeriesConfig = JSON.parse(seriesEl.textContent || "{}");
+    const plotW = config.width - config.pad.l - config.pad.r;
+    const plotH = config.height - config.pad.t - config.pad.b;
+    const yAt = (value: number) =>
+      config.pad.t + ((config.yMax - value) / (config.yMax - config.yMin)) * plotH;
+    const xAt = (year: number, start: number) =>
+      config.pad.l + ((year - start) / (config.endYear - start)) * plotW;
+    const pathFor = (rows: SeriesDatum[], start: number) =>
+      rows
+        .map(([year, value]) => `${xAt(year, start).toFixed(1)},${yAt(value).toFixed(1)}`)
+        .join(" ");
+    const smoothRows = (rows: SeriesDatum[]): SeriesDatum[] =>
+      rows.map(([year], index) => {
+        const from = Math.max(0, index - 4);
+        const to = Math.min(rows.length, index + 5);
+        const window = rows.slice(from, to);
+        const mean = window.reduce((sum, row) => sum + row[1], 0) / window.length;
+        return [year, mean];
+      });
+
+    const drawTicks = (start: number) => {
+      const span = config.endYear - start;
+      const step = span > 800 ? 200 : span > 400 ? 100 : span > 200 ? 50 : 25;
+      const years = [start];
+      for (let year = Math.ceil((start + 1) / step) * step; year < 2025; year += step) {
+        years.push(year);
+      }
+      if (span > 600 && years[years.length - 1] > 1975) years.pop();
+      if (years[years.length - 1] !== 2025) years.push(2025);
+      const ns = "http://www.w3.org/2000/svg";
+      const nodes: SVGElement[] = [];
+      years.forEach((year) => {
+        const xx = xAt(year, start);
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", String(xx));
+        line.setAttribute("y1", String(config.height - config.pad.b));
+        line.setAttribute("x2", String(xx));
+        line.setAttribute("y2", String(config.height - config.pad.b + 6));
+        line.setAttribute("stroke", "var(--border)");
+        const text = document.createElementNS(ns, "text");
+        text.setAttribute("x", String(xx));
+        text.setAttribute("y", String(config.height - config.pad.b + 22));
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "15");
+        text.setAttribute("fill", "var(--text-dim)");
+        text.textContent = String(year);
+        nodes.push(line, text);
+      });
+      tickGroup.replaceChildren(...nodes);
+    };
+
+    const renderRange = (start: number) => {
+      const rows = config.points.filter(([year]) => year >= start);
+      rawLine.setAttribute("points", pathFor(rows, start));
+      smoothLine.setAttribute("points", pathFor(smoothRows(rows), start));
+      drawTicks(start);
+      rangeLabel.textContent = `${start}–${config.endYear}`;
+      lineSvg.setAttribute(
+        "aria-label",
+        `Global temperature anomaly ${start} to ${config.endYear}, with Paris limits and the current human-induced warming marker`,
+      );
+    };
+
+    rangeInput.addEventListener("input", () => renderRange(Number(rangeInput.value)));
   });
 </script>
