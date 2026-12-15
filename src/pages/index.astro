@@ -30,21 +30,21 @@ import waterFacts from "../../data/water-facts.json";
 import { buildCountryData, slug } from "../lib/country";
 import { sourceAnchor } from "../lib/sources";
 import {
-  colorFor,
-  sectorColor,
-  fuelColor,
-  gasColor,
-  useColor,
-  SECTOR_COLORS,
-  FUEL_COLORS,
+	colorFor,
+	sectorColor,
+	fuelColor,
+	gasColor,
+	useColor,
+	SECTOR_COLORS,
+	FUEL_COLORS,
 } from "../lib/colors";
 
 const countryData = buildCountryData(
-  byCountry,
-  consumption,
-  breakdowns,
-  SECTOR_COLORS,
-  FUEL_COLORS,
+	byCountry,
+	consumption,
+	breakdowns,
+	SECTOR_COLORS,
+	FUEL_COLORS,
 );
 
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -52,358 +52,360 @@ const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 
 // Full timeline for the popup range slider: PAGES2k proxy 1000–1849, then
 // the HadCRUT5 instrumental series from 1850.
-const tempTimeline = [...temperatureReconstruction.series, ...tempSeries.series];
+const tempTimeline = [
+	...temperatureReconstruction.series,
+	...tempSeries.series,
+];
 
 const SECTOR_SHORT: Record<string, string> = {
-  "Electricity and heat": "Electricity",
-  "Manufacturing and construction": "Manufacturing",
-  "Fugitive emissions": "Fugitive",
-  "Aviation and shipping": "Aviation",
-  "Other fuel combustion": "Other fuel",
-  "Land-use change and forestry": "Land use",
+	"Electricity and heat": "Electricity",
+	"Manufacturing and construction": "Manufacturing",
+	"Fugitive emissions": "Fugitive",
+	"Aviation and shipping": "Aviation",
+	"Other fuel combustion": "Other fuel",
+	"Land-use change and forestry": "Land use",
 };
 const COUNTRY_SHORT: Record<string, string> = {
-  "United States": "US",
-  "United Kingdom": "UK",
-  "European Union": "EU",
-  "Rest of world": "Rest",
+	"United States": "US",
+	"United Kingdom": "UK",
+	"European Union": "EU",
+	"Rest of world": "Rest",
 };
 
 const sectorBaseItems = bySector.items.map((item) => ({
-  id: slug(item.label),
-  label: item.label,
-  short: SECTOR_SHORT[item.label] ?? item.label,
-  share: item.share,
-  valueMt: item.valueMtCO2e,
-  color: sectorColor(item.label),
-  detail: sectorContext.items[item.label as keyof typeof sectorContext.items],
+	id: slug(item.label),
+	label: item.label,
+	short: SECTOR_SHORT[item.label] ?? item.label,
+	share: item.share,
+	valueMt: item.valueMtCO2e,
+	color: sectorColor(item.label),
+	detail: sectorContext.items[item.label as keyof typeof sectorContext.items],
 }));
 
 const populationLookup = new Map(
-  [...byCountry.items, ...byCountry.euItems, ...byCountry.restItems].map((item) => [
-    item.label,
-    item,
-  ]),
+	[...byCountry.items, ...byCountry.euItems, ...byCountry.restItems].map(
+		(item) => [item.label, item],
+	),
 );
 
 const euCumulativeMembers = byCountry.euItems.map((item) => ({
-  id: slug(item.label),
-  label: item.label,
-  short: COUNTRY_SHORT[item.label] ?? item.label,
-  share: item.cumulativeShare ?? 0,
-  pop: item.populationShare,
-  perCapita: item.perCapitaT,
-  color: colorFor(item.label),
-  detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
+	id: slug(item.label),
+	label: item.label,
+	short: COUNTRY_SHORT[item.label] ?? item.label,
+	share: item.cumulativeShare ?? 0,
+	pop: item.populationShare,
+	perCapita: item.perCapitaT,
+	color: colorFor(item.label),
+	detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
 }));
 const euCumulativeShare = euCumulativeMembers.reduce(
-  (sum, item) => sum + item.share,
-  0,
+	(sum, item) => sum + item.share,
+	0,
 );
 const euCumulativePop = euCumulativeMembers.reduce(
-  (sum, item) => sum + item.pop,
-  0,
+	(sum, item) => sum + item.pop,
+	0,
 );
 const euPerCapita =
-  byCountry.items.find((item) => item.label === "European Union")?.perCapitaT ??
-  null;
+	byCountry.items.find((item) => item.label === "European Union")?.perCapitaT ??
+	null;
 
 const cumulativeNamed = cumulative.items
-  .filter((item) => item.label !== "Rest of world" && item.label !== "Germany")
-  .map((item) => {
-    const source = populationLookup.get(item.label);
-    return {
-      id: slug(item.label),
-      label: item.label,
-      short: COUNTRY_SHORT[item.label] ?? item.label,
-      share: item.share,
-      pop: source?.populationShare ?? 0,
-      perCapita: source?.perCapitaT ?? null,
-      color: colorFor(item.label),
-      detail: `${pct(item.share)} of all-time CO₂`,
-    };
-  });
+	.filter((item) => item.label !== "Rest of world" && item.label !== "Germany")
+	.map((item) => {
+		const source = populationLookup.get(item.label);
+		return {
+			id: slug(item.label),
+			label: item.label,
+			short: COUNTRY_SHORT[item.label] ?? item.label,
+			share: item.share,
+			pop: source?.populationShare ?? 0,
+			perCapita: source?.perCapitaT ?? null,
+			color: colorFor(item.label),
+			detail: `${pct(item.share)} of all-time CO₂`,
+		};
+	});
 const euCumulativeItem = {
-  id: "EU",
-  label: "European Union",
-  short: "EU",
-  share: euCumulativeShare,
-  pop: euCumulativePop,
-  perCapita: euPerCapita,
-  color: colorFor("European Union"),
-  detail: `${pct(euCumulativeShare)} of all-time CO₂`,
-  group: "EU" as const,
-  members: euCumulativeMembers,
+	id: "EU",
+	label: "European Union",
+	short: "EU",
+	share: euCumulativeShare,
+	pop: euCumulativePop,
+	perCapita: euPerCapita,
+	color: colorFor("European Union"),
+	detail: `${pct(euCumulativeShare)} of all-time CO₂`,
+	group: "EU" as const,
+	members: euCumulativeMembers,
 };
 const cumulativeNamedShare = cumulativeNamed.reduce(
-  (sum, item) => sum + item.share,
-  euCumulativeShare,
+	(sum, item) => sum + item.share,
+	euCumulativeShare,
 );
 const cumulativeNamedPop = cumulativeNamed.reduce(
-  (sum, item) => sum + item.pop,
-  euCumulativePop,
+	(sum, item) => sum + item.pop,
+	euCumulativePop,
 );
 const restCumulativeShare = 1 - cumulativeNamedShare;
 const restCumulativePop = 1 - cumulativeNamedPop;
 const restPerCapita =
-  byCountry.items.find((item) => item.label === "Rest of world")?.perCapitaT ??
-  null;
+	byCountry.items.find((item) => item.label === "Rest of world")?.perCapitaT ??
+	null;
 
-const cumulativeNamedLabels = new Set(cumulativeNamed.map((item) => item.label));
+const cumulativeNamedLabels = new Set(
+	cumulativeNamed.map((item) => item.label),
+);
 const euLabels = new Set(byCountry.euItems.map((item) => item.label));
 const restCumulativeSource = [
-  ...byCountry.items,
-  ...byCountry.euItems,
-  ...byCountry.restItems,
+	...byCountry.items,
+	...byCountry.euItems,
+	...byCountry.restItems,
 ]
-  .filter(
-    (item) =>
-      item.label !== "European Union" && item.label !== "Rest of world",
-  )
-  .filter(
-    (item) =>
-      !euLabels.has(item.label) &&
-      !cumulativeNamedLabels.has(item.label) &&
-      item.cumulativeShare != null,
-  );
+	.filter(
+		(item) => item.label !== "European Union" && item.label !== "Rest of world",
+	)
+	.filter(
+		(item) =>
+			!euLabels.has(item.label) &&
+			!cumulativeNamedLabels.has(item.label) &&
+			item.cumulativeShare != null,
+	);
 const cumulativeRestMembers = restCumulativeSource
-  .map((item) => ({
-    id: slug(item.label),
-    label: item.label,
-    short: COUNTRY_SHORT[item.label] ?? item.label,
-    share: item.cumulativeShare ?? 0,
-    pop: item.populationShare,
-    perCapita: item.perCapitaT,
-    color: colorFor(item.label),
-    detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
-  }))
-  .sort((a, b) => b.share - a.share);
+	.map((item) => ({
+		id: slug(item.label),
+		label: item.label,
+		short: COUNTRY_SHORT[item.label] ?? item.label,
+		share: item.cumulativeShare ?? 0,
+		pop: item.populationShare,
+		perCapita: item.perCapitaT,
+		color: colorFor(item.label),
+		detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
+	}))
+	.sort((a, b) => b.share - a.share);
 const restTop = cumulativeRestMembers.slice(0, 12);
 const restTopShare = restTop.reduce((sum, item) => sum + item.share, 0);
 const restTopPop = restTop.reduce((sum, item) => sum + item.pop, 0);
 const restBundleShare = Math.max(0, restCumulativeShare - restTopShare);
 const restBundlePop = Math.max(0, restCumulativePop - restTopPop);
 const restCumulativeItem = {
-  id: "ROW",
-  label: "Rest of world",
-  short: "Rest",
-  share: restCumulativeShare,
-  pop: restCumulativePop,
-  perCapita: restPerCapita,
-  color: colorFor("Rest of world"),
-  detail: `${pct(restCumulativeShare)} of all-time CO₂`,
-  group: "ROW" as const,
-  memberCount: cumulativeRestMembers.length,
-  members: [
-    ...restTop,
-    {
-      id: slug("Other countries"),
-      label: "Other countries",
-      short: "Other",
-      share: restBundleShare,
-      pop: restBundlePop,
-      perCapita: restPerCapita,
-      color: colorFor("Other countries"),
-      detail: `${pct(restBundleShare)} of all-time CO₂`,
-    },
-  ],
+	id: "ROW",
+	label: "Rest of world",
+	short: "Rest",
+	share: restCumulativeShare,
+	pop: restCumulativePop,
+	perCapita: restPerCapita,
+	color: colorFor("Rest of world"),
+	detail: `${pct(restCumulativeShare)} of all-time CO₂`,
+	group: "ROW" as const,
+	memberCount: cumulativeRestMembers.length,
+	members: [
+		...restTop,
+		{
+			id: slug("Other countries"),
+			label: "Other countries",
+			short: "Other",
+			share: restBundleShare,
+			pop: restBundlePop,
+			perCapita: restPerCapita,
+			color: colorFor("Other countries"),
+			detail: `${pct(restBundleShare)} of all-time CO₂`,
+		},
+	],
 };
 const cumulativeExplorer = [
-  ...cumulativeNamed,
-  euCumulativeItem,
-  restCumulativeItem,
+	...cumulativeNamed,
+	euCumulativeItem,
+	restCumulativeItem,
 ].sort(
-  (a, b) =>
-    Number(a.id === "ROW") - Number(b.id === "ROW") || b.share - a.share,
+	(a, b) =>
+		Number(a.id === "ROW") - Number(b.id === "ROW") || b.share - a.share,
 );
 
 const sectorContributors = Object.fromEntries(
-  bySector.items.map((sector) => {
-    const rows = Object.entries(breakdowns.items)
-      .filter(
-        ([name]) => name !== "European Union" && name !== "Rest of world",
-      )
-      .map(([name, entry]) => {
-        const mix = entry.sectorMix?.find((item) => item.label === sector.label);
-        const total = entry.totalMtCO2e;
-        if (!mix || !total || sector.share <= 0) return null;
-        const valueMt = mix.share * total;
-        const share = valueMt / sector.valueMtCO2e;
-        return {
-          label: name,
-          share,
-          valueMt,
-          mix: mix.share,
-          relative: mix.share / sector.share,
-          color: colorFor(name),
-        };
-      })
-      .filter((row): row is NonNullable<typeof row> => row != null);
-    const significant = rows.filter((row) => row.valueMt >= 5);
-    return [
-      sector.label,
-      {
-        topShare: [...rows].sort((a, b) => b.share - a.share).slice(0, 6),
-        topRelative: [...significant]
-          .sort((a, b) => b.relative - a.relative)
-          .slice(0, 6),
-        bottomRelative: [...significant]
-          .sort((a, b) => a.relative - b.relative)
-          .slice(0, 6),
-      },
-    ];
-  }),
+	bySector.items.map((sector) => {
+		const rows = Object.entries(breakdowns.items)
+			.filter(([name]) => name !== "European Union" && name !== "Rest of world")
+			.map(([name, entry]) => {
+				const mix = entry.sectorMix?.find(
+					(item) => item.label === sector.label,
+				);
+				const total = entry.totalMtCO2e;
+				if (!mix || !total || sector.share <= 0) return null;
+				const valueMt = mix.share * total;
+				const share = valueMt / sector.valueMtCO2e;
+				return {
+					label: name,
+					share,
+					valueMt,
+					mix: mix.share,
+					relative: mix.share / sector.share,
+					color: colorFor(name),
+				};
+			})
+			.filter((row): row is NonNullable<typeof row> => row != null);
+		const significant = rows.filter((row) => row.valueMt >= 5);
+		return [
+			sector.label,
+			{
+				topShare: [...rows].sort((a, b) => b.share - a.share).slice(0, 6),
+				topRelative: [...significant]
+					.sort((a, b) => b.relative - a.relative)
+					.slice(0, 6),
+				bottomRelative: [...significant]
+					.sort((a, b) => a.relative - b.relative)
+					.slice(0, 6),
+			},
+		];
+	}),
 );
 const sectorItems = sectorBaseItems.map((item) => ({
-  ...item,
-  contributors: sectorContributors[item.label] ?? {
-    topShare: [],
-    topRelative: [],
-    bottomRelative: [],
-  },
+	...item,
+	contributors: sectorContributors[item.label] ?? {
+		topShare: [],
+		topRelative: [],
+		bottomRelative: [],
+	},
 }));
 
 type UseSource = {
-  name: string;
-  publisher: string;
-  year: number;
-  url: string;
-  license: string;
+	name: string;
+	publisher: string;
+	year: number;
+	url: string;
+	license: string;
 };
 type UseEntry = {
-  metric: string;
-  year: number | string;
-  uses: { label: string; share: number; color: string }[];
-  daily: string;
-  dailyLife?: {
-    label: string;
-    tier: "primary" | "secondary" | "tertiary";
-  }[];
-  source: UseSource | null;
-  note: string;
+	metric: string;
+	year: number | string;
+	uses: { label: string; share: number; color: string }[];
+	daily: string;
+	dailyLife?: {
+		label: string;
+		tier: "primary" | "secondary" | "tertiary";
+	}[];
+	source: UseSource | null;
+	note: string;
 };
 const useSource = (key?: string): UseSource | null => {
-  if (!key) return null;
-  const source = useData.sources[key as keyof typeof useData.sources];
-  return source ? { ...source, year: source.year } : null;
+	if (!key) return null;
+	const source = useData.sources[key as keyof typeof useData.sources];
+	return source ? { ...source, year: source.year } : null;
 };
 const useFor = (key: string): UseEntry | null => {
-  const context =
-    useData.fuel[key as keyof typeof useData.fuel] ??
-    useData.gas[key as keyof typeof useData.gas];
-  if (!context) return null;
-  return {
-    metric: context.metric,
-    year: context.year,
-    uses: context.uses.map((use) => ({ ...use, color: useColor(use.label) })),
-    daily: context.daily,
-    dailyLife: context.dailyLife,
-    source: useSource(context.source),
-    note: context.note,
-  };
+	const context =
+		useData.fuel[key as keyof typeof useData.fuel] ??
+		useData.gas[key as keyof typeof useData.gas];
+	if (!context) return null;
+	return {
+		metric: context.metric,
+		year: context.year,
+		uses: context.uses.map((use) => ({ ...use, color: useColor(use.label) })),
+		daily: context.daily,
+		dailyLife: context.dailyLife,
+		source: useSource(context.source),
+		note: context.note,
+	};
 };
 
 const fossilFuelRows = byFuel.items.filter(
-  (item) => item.label !== "Land-use change",
+	(item) => item.label !== "Land-use change",
 );
 const fossilFuelTotal = fossilFuelRows.reduce(
-  (sum, item) => sum + item.emissionsMt,
-  0,
+	(sum, item) => sum + item.emissionsMt,
+	0,
 );
 const fossilFuelUses = fossilFuelRows.map((item) => ({
-  label: item.label,
-  share: item.emissionsMt / fossilFuelTotal,
-  color: fuelColor(item.label),
+	label: item.label,
+	share: item.emissionsMt / fossilFuelTotal,
+	color: fuelColor(item.label),
 }));
 
 const fuelItems = byFuel.items.map((item) => ({
-  ...item,
-  short: item.label,
-  color: fuelColor(item.label),
-  use: useFor(slug(item.label)),
+	...item,
+	short: item.label,
+	color: fuelColor(item.label),
+	use: useFor(slug(item.label)),
 }));
 const gasItems = byGas.items.map((item) => {
-  const base = useFor(slug(item.label));
-  const isFossilCo2 = item.label === "Carbon dioxide — fossil fuels & industry";
-  const use = isFossilCo2 && base
-    ? { ...base, uses: fossilFuelUses }
-    : base;
-  return {
-    ...item,
-    short: item.label
-      .replace("Carbon dioxide — fossil fuels & industry", "CO₂ — fossil")
-      .replace("Carbon dioxide — land-use change", "CO₂ — land use")
-      .replace("Fluorinated gases (residual estimate)", "F-gases"),
-    color: gasColor(item.label),
-    use,
-  };
+	const base = useFor(slug(item.label));
+	const isFossilCo2 = item.label === "Carbon dioxide — fossil fuels & industry";
+	const use = isFossilCo2 && base ? { ...base, uses: fossilFuelUses } : base;
+	return {
+		...item,
+		short: item.label
+			.replace("Carbon dioxide — fossil fuels & industry", "CO₂ — fossil")
+			.replace("Carbon dioxide — land-use change", "CO₂ — land use")
+			.replace("Fluorinated gases (residual estimate)", "F-gases"),
+		color: gasColor(item.label),
+		use,
+	};
 });
 
 const tabs = [
-  {
-    id: "emissions",
-    label: "Emissions",
-    slides: [
-      { id: "country", label: "Countries", crumb: "Emissions / Countries" },
-      { id: "sector", label: "Sectors", crumb: "Emissions / Sectors" },
-    ],
-  },
-  {
-    id: "climate",
-    label: "Climate",
-    slides: [{ id: "science", label: "Science", crumb: "Climate / Science" }],
-  },
-  {
-    id: "stats",
-    label: "Stats",
-    slides: [{ id: "stats", label: "Dashboard", crumb: "Stats / Dashboard" }],
-  },
+	{
+		id: "emissions",
+		label: "Emissions",
+		slides: [
+			{ id: "country", label: "Countries", crumb: "Emissions / Countries" },
+			{ id: "sector", label: "Sectors", crumb: "Emissions / Sectors" },
+		],
+	},
+	{
+		id: "climate",
+		label: "Climate",
+		slides: [{ id: "science", label: "Science", crumb: "Climate / Science" }],
+	},
+	{
+		id: "stats",
+		label: "Stats",
+		slides: [{ id: "stats", label: "Dashboard", crumb: "Stats / Dashboard" }],
+	},
 ];
 const YEAR_NOW = new Date().getUTCFullYear();
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 const emitted = {
-  iso: `${YEAR_NOW}-01-01T00:00:00Z`,
-  rate: emissionsRate.tonnesPerSecond,
+	iso: `${YEAR_NOW}-01-01T00:00:00Z`,
+	rate: emissionsRate.tonnesPerSecond,
 };
 const OCEAN_BASELINE_PH = 8.15;
 const OCEAN_ANCHOR_YEAR = 2024;
 const oceanAnchor = Number(beyond.ocean.value) - OCEAN_BASELINE_PH;
-const oceanRate =
-  oceanAnchor / (OCEAN_ANCHOR_YEAR - 1850) / SECONDS_PER_YEAR;
+const oceanRate = oceanAnchor / (OCEAN_ANCHOR_YEAR - 1850) / SECONDS_PER_YEAR;
 const plasticMetric = beyond.metrics.find((metric) => metric.id === "plastic");
 const waterMetric = beyond.metrics.find((metric) => metric.id === "water");
-const waterSource = (key: string) => waterFacts.sources[key as keyof typeof waterFacts.sources];
+const waterSource = (key: string) =>
+	waterFacts.sources[key as keyof typeof waterFacts.sources];
 const globalPerCapita =
-  (byCountry.worldTotalMt * 1e6) / byCountry.worldPopulation;
+	(byCountry.worldTotalMt * 1e6) / byCountry.worldPopulation;
 const perCapitaOf = (label: string) =>
-  byCountry.items.find((item) => item.label === label)?.perCapitaT ?? null;
+	byCountry.items.find((item) => item.label === label)?.perCapitaT ?? null;
 const everydayBudgets = [
-  {
-    id: "eu",
-    label: "EU",
-    t: perCapitaOf("European Union") ?? globalPerCapita,
-    perDay: ((perCapitaOf("European Union") ?? globalPerCapita) * 1000) / 365.25,
-    region: "EU",
-  },
-  {
-    id: "us",
-    label: "US",
-    t: perCapitaOf("United States") ?? globalPerCapita,
-    perDay: ((perCapitaOf("United States") ?? globalPerCapita) * 1000) / 365.25,
-    region: "US",
-  },
-  {
-    id: "world",
-    label: "World",
-    t: globalPerCapita,
-    perDay: (globalPerCapita * 1000) / 365.25,
-    region: "world",
-  },
+	{
+		id: "eu",
+		label: "EU",
+		t: perCapitaOf("European Union") ?? globalPerCapita,
+		perDay:
+			((perCapitaOf("European Union") ?? globalPerCapita) * 1000) / 365.25,
+		region: "EU",
+	},
+	{
+		id: "us",
+		label: "US",
+		t: perCapitaOf("United States") ?? globalPerCapita,
+		perDay: ((perCapitaOf("United States") ?? globalPerCapita) * 1000) / 365.25,
+		region: "US",
+	},
+	{
+		id: "world",
+		label: "World",
+		t: globalPerCapita,
+		perDay: (globalPerCapita * 1000) / 365.25,
+		region: "world",
+	},
 ];
 
 const dayFromMt = (mt: number) => (mt * 1e9) / 365.25;
 const countryOf = (label: string) =>
-  byCountry.items.find((item) => item.label === label);
+	byCountry.items.find((item) => item.label === label);
 const owidCo2Anchor = sourceAnchor(byCountry.sources[0].name);
 const owidSectorAnchor = sourceAnchor(bySector.sources[0].name);
 const breakdownSectorAnchor = sourceAnchor(breakdowns.sources[1].name);
@@ -411,830 +413,906 @@ const eiaNyAnchor = sourceAnchor(everyday.sources.eia.name);
 const emberDataAnchor = sourceAnchor(everyday.sources["ember-data"].name);
 const ieaAnchor = sourceAnchor(everyday.sources.iea.name);
 const sectorSourceNames = [
-  bySector.sources[0].name,
-  sectorContext.sources.find((source) => /IPCC/i.test(source.name))?.name,
+	bySector.sources[0].name,
+	sectorContext.sources.find((source) => /IPCC/i.test(source.name))?.name,
 ].filter((name): name is string => Boolean(name));
 const chartSources = {
-  drivers: warmingDrivers.sources[0].name,
-  current: warmingCurrent.sources[0].name,
-  wmo: warmingCurrent.sources[1].name,
-  attribution: attribution.sources[0].name,
-  methane: attribution.sources[1].name,
-  temperature: tempSeries.sources[0].name,
-  reconstruction: temperatureReconstruction.sources[0].name,
-  fuel: byFuel.sources[0].name,
-  gas: byGas.sources[0].name,
+	drivers: warmingDrivers.sources[0].name,
+	current: warmingCurrent.sources[0].name,
+	wmo: warmingCurrent.sources[1].name,
+	attribution: attribution.sources[0].name,
+	methane: attribution.sources[1].name,
+	temperature: tempSeries.sources[0].name,
+	reconstruction: temperatureReconstruction.sources[0].name,
+	fuel: byFuel.sources[0].name,
+	gas: byGas.sources[0].name,
 };
 const sourceLinkList = (names: string[]) => {
-  const seenAnchors = new Set<string>();
-  return names
-    .filter(Boolean)
-    .map((name) => ({ name, anchor: sourceAnchor(name) }))
-    .filter((item) => {
-      if (seenAnchors.has(item.anchor)) return false;
-      seenAnchors.add(item.anchor);
-      return true;
-    });
+	const seenAnchors = new Set<string>();
+	return names
+		.filter(Boolean)
+		.map((name) => ({ name, anchor: sourceAnchor(name) }))
+		.filter((item) => {
+			if (seenAnchors.has(item.anchor)) return false;
+			seenAnchors.add(item.anchor);
+			return true;
+		});
 };
 const statSources = {
-  warming: sourceLinkList([warmingCurrent.sources[0].name, attribution.sources[0].name]),
-  emitted: sourceLinkList([
-    emissionsRate.sources[0].name,
-    attribution.sources[0].name,
-    co2conc.sources[0].name,
-  ]),
-  plastic: sourceLinkList([
-    beyond.sources["oecd-plastics"].name,
-    plastic.sources[0].name,
-  ]),
-  water: sourceLinkList(
-    Object.values(waterFacts.sources).map((source) => source.name),
-  ),
-  ocean: sourceLinkList([
-    beyond.sources["eea-ocean"].name,
-    beyond.sources["noaa-oap"].name,
-  ]),
+	warming: sourceLinkList([
+		warmingCurrent.sources[0].name,
+		attribution.sources[0].name,
+	]),
+	emitted: sourceLinkList([
+		emissionsRate.sources[0].name,
+		attribution.sources[0].name,
+		co2conc.sources[0].name,
+	]),
+	plastic: sourceLinkList([
+		beyond.sources["oecd-plastics"].name,
+		plastic.sources[0].name,
+	]),
+	water: sourceLinkList(
+		Object.values(waterFacts.sources).map((source) => source.name),
+	),
+	ocean: sourceLinkList([
+		beyond.sources["eea-ocean"].name,
+		beyond.sources["noaa-oap"].name,
+	]),
 };
 const personPlace: Record<string, string> = {
-  "European Union": "the EU",
-  "United States": "the US",
+	"European Union": "the EU",
+	"United States": "the US",
 };
 const placePossessive: Record<string, string> = {
-  "United States": "US",
-  "United Kingdom": "UK",
-  "European Union": "EU",
-  Denmark: "Denmark's",
-  Germany: "Germany's",
-  India: "India's",
+	"United States": "US",
+	"United Kingdom": "UK",
+	"European Union": "EU",
+	Denmark: "Denmark's",
+	Germany: "Germany's",
+	India: "India's",
 };
 const derivedEveryday = [
-  ...["India", "European Union", "United States"].map((label) => ({
-    id: `person-day-${slug(label)}`,
-    label: `One day of an average person in ${personPlace[label] ?? label}`,
-    detail: `fossil CO₂ per person, ${byCountry.referenceYear}`,
-    valueKg: ((countryOf(label)?.perCapitaT ?? 0) * 1000) / 365.25,
-    category: "people",
-    sourceAnchor: owidCo2Anchor,
-  })),
-  {
-    id: "ny-electricity-day",
-    label: "One day of New York State's electricity",
-    detail: "electricity CO₂, 2024",
-    valueKg: (31_513 * 1e6) / 365.25,
-    category: "places",
-    sourceAnchor: eiaNyAnchor,
-  },
-  {
-    id: "denmark-electricity-day",
-    label: "One day of Denmark's electricity",
-    detail: "38.77 TWh/year × 132 g/kWh, 2024",
-    valueKg: (38.77e9 * 0.13177) / 365.25,
-    category: "places",
-    sourceAnchor: emberDataAnchor,
-  },
-  ...["Denmark", "United Kingdom", "Germany"].map((label) => {
-    const item = breakdowns.items[label];
-    return {
-      id: `country-day-${slug(label)}`,
-      label: `One day of ${placePossessive[label] ?? label} emissions`,
-      detail: `total GHG, ${item.sectorYear}`,
-      valueKg: dayFromMt(item.totalMtCO2e ?? 0),
-      category: "places",
-      sourceAnchor: breakdownSectorAnchor,
-    };
-  }),
-  ...["European Union", "India", "United States"].map((label) => ({
-    id: `country-day-${slug(label)}`,
-    label: `One day of ${placePossessive[label] ?? label} emissions`,
-    detail: `fossil CO₂, ${byCountry.referenceYear}`,
-    valueKg: dayFromMt(countryOf(label)?.emissionsMt ?? 0),
-    category: "places",
-    sourceAnchor: owidCo2Anchor,
-  })),
-  ...["Aviation and shipping"].map((label) => {
-    const item = bySector.items.find((entry) => entry.label === label);
-    return {
-      id: `sector-day-${slug(label)}`,
-      label: `One day of global ${label.toLowerCase()}`,
-      detail: `global GHG, ${bySector.referenceYear}`,
-      valueKg: dayFromMt(item?.valueMtCO2e ?? 0),
-      category: "world",
-      sourceAnchor: owidSectorAnchor,
-    };
-  }),
-  {
-    id: "data-centres-day",
-    label: "One day of all data centres",
-    detail: "415 TWh/year × global grid",
-    valueKg: (415e9 * 0.473) / 365.25,
-    category: "world",
-    sourceAnchor: ieaAnchor,
-  },
+	...["India", "European Union", "United States"].map((label) => ({
+		id: `person-day-${slug(label)}`,
+		label: `One day of an average person in ${personPlace[label] ?? label}`,
+		detail: `fossil CO₂ per person, ${byCountry.referenceYear}`,
+		valueKg: ((countryOf(label)?.perCapitaT ?? 0) * 1000) / 365.25,
+		category: "people",
+		sourceAnchor: owidCo2Anchor,
+	})),
+	{
+		id: "ny-electricity-day",
+		label: "One day of New York State's electricity",
+		detail: "electricity CO₂, 2024",
+		valueKg: (31_513 * 1e6) / 365.25,
+		category: "places",
+		sourceAnchor: eiaNyAnchor,
+	},
+	{
+		id: "denmark-electricity-day",
+		label: "One day of Denmark's electricity",
+		detail: "38.77 TWh/year × 132 g/kWh, 2024",
+		valueKg: (38.77e9 * 0.13177) / 365.25,
+		category: "places",
+		sourceAnchor: emberDataAnchor,
+	},
+	...["Denmark", "United Kingdom", "Germany"].map((label) => {
+		const item = breakdowns.items[label];
+		return {
+			id: `country-day-${slug(label)}`,
+			label: `One day of ${placePossessive[label] ?? label} emissions`,
+			detail: `total GHG, ${item.sectorYear}`,
+			valueKg: dayFromMt(item.totalMtCO2e ?? 0),
+			category: "places",
+			sourceAnchor: breakdownSectorAnchor,
+		};
+	}),
+	...["European Union", "India", "United States"].map((label) => ({
+		id: `country-day-${slug(label)}`,
+		label: `One day of ${placePossessive[label] ?? label} emissions`,
+		detail: `fossil CO₂, ${byCountry.referenceYear}`,
+		valueKg: dayFromMt(countryOf(label)?.emissionsMt ?? 0),
+		category: "places",
+		sourceAnchor: owidCo2Anchor,
+	})),
+	...["Aviation and shipping"].map((label) => {
+		const item = bySector.items.find((entry) => entry.label === label);
+		return {
+			id: `sector-day-${slug(label)}`,
+			label: `One day of global ${label.toLowerCase()}`,
+			detail: `global GHG, ${bySector.referenceYear}`,
+			valueKg: dayFromMt(item?.valueMtCO2e ?? 0),
+			category: "world",
+			sourceAnchor: owidSectorAnchor,
+		};
+	}),
+	{
+		id: "data-centres-day",
+		label: "One day of all data centres",
+		detail: "415 TWh/year × global grid",
+		valueKg: (415e9 * 0.473) / 365.25,
+		category: "world",
+		sourceAnchor: ieaAnchor,
+	},
 ];
 ---
 
 <Base
-  title="climateboard — what actually drives climate change"
-  description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; everyday actions; beyond-carbon pressures; sourced, emulated live estimates."
+	title="climateboard — what actually drives climate change"
+	description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; everyday actions; beyond-carbon pressures; sourced, emulated live estimates."
 >
-  <nav class="minimap" aria-label="Slide navigation" data-minimap>
-    {tabs.map((tab) => (
-      <div class="mm-group" data-tab={tab.id}>
-        <span class="mm-label">{tab.label}</span>
-        <span class="mm-dots">
-          {tab.slides.map((slide) => (
-            <button
-              type="button"
-              class="mm-dot"
-              data-target={slide.id}
-              aria-label={`${tab.label}: ${slide.label}`}
-              title={`${tab.label} · ${slide.label}`}
-            />
-          ))}
-        </span>
-      </div>
-    ))}
-    <span class="mm-rule" aria-hidden="true"></span>
-  </nav>
+	<nav class="minimap" aria-label="Slide navigation" data-minimap>
+		{tabs.map((tab) => (
+			<div class="mm-group" data-tab={tab.id}>
+				<span class="mm-label">{tab.label}</span>
+				<span class="mm-dots">
+					{tab.slides.map((slide) => (
+						<button
+							type="button"
+							class="mm-dot"
+							data-target={slide.id}
+							aria-label={`${tab.label}: ${slide.label}`}
+							title={`${tab.label} · ${slide.label}`}
+						/>
+					))}
+				</span>
+			</div>
+		))}
+		<span class="mm-rule" aria-hidden="true"></span>
+	</nav>
 
-  <div class="deck" id="deck">
-    <div class="tab-row" data-tab-row="emissions">
-      <div class="slides-h">
-        <section
-          class="slide slide-country"
-          id="slide-country"
-          data-slide="country"
-          data-title="Countries"
-          data-crumb="Emissions / Countries"
-        >
-          <CountryRing data={countryData} sourceName={byCountry.sources[0].name} />
-        </section>
+	<div class="deck" id="deck">
+		<div class="tab-row" data-tab-row="emissions">
+			<div class="slides-h">
+				<section
+					class="slide slide-country"
+					id="slide-country"
+					data-slide="country"
+					data-title="Countries"
+					data-crumb="Emissions / Countries"
+				>
+					<CountryRing
+						data={countryData}
+						sourceName={byCountry.sources[0].name}
+					/>
+				</section>
 
-        <section
-          class="slide"
-          id="slide-sector"
-          data-slide="sector"
-          data-title="Sectors"
-          data-crumb="Emissions / Sectors"
-        >
-          <SectorRing
-            items={sectorItems}
-            total={bySector.worldTotalMtCO2e}
-            year={bySector.referenceYear}
-            sourceNames={sectorSourceNames}
-          />
-        </section>
+				<section
+					class="slide"
+					id="slide-sector"
+					data-slide="sector"
+					data-title="Sectors"
+					data-crumb="Emissions / Sectors"
+				>
+					<SectorRing
+						items={sectorItems}
+						total={bySector.worldTotalMtCO2e}
+						year={bySector.referenceYear}
+						sourceNames={sectorSourceNames}
+					/>
+				</section>
+			</div>
+		</div>
 
-      </div>
-    </div>
+		<div class="tab-row" data-tab-row="climate">
+			<div class="slides-h">
+				<section
+					class="slide slide-science"
+					id="slide-science"
+					data-slide="science"
+					data-title="Science"
+					data-crumb="Climate / Science"
+				>
+					<ScienceSlide
+						fuel={fuelItems}
+						fuelYear={byFuel.referenceYear}
+						fuelTotal={byFuel.worldTotalMt}
+						gas={gasItems}
+						gasYear={byGas.referenceYear}
+						gasTotal={byGas.worldTotalMtCO2e}
+						cumulativeExplorer={cumulativeExplorer}
+						cumulativeYear={cumulative.referenceYear}
+						cumulativeSourceName={cumulative.sources[0].name}
+						chartSources={chartSources}
+						tempSeries={tempTimeline}
+						attribution={attribution}
+						warmingDrivers={warmingDrivers.series}
+						warmingCurrent={warmingCurrent}
+					/>
+				</section>
+			</div>
+		</div>
 
-    <div class="tab-row" data-tab-row="climate">
-      <div class="slides-h">
-        <section
-          class="slide slide-science"
-          id="slide-science"
-          data-slide="science"
-          data-title="Science"
-          data-crumb="Climate / Science"
-        >
-          <ScienceSlide
-            fuel={fuelItems}
-            fuelYear={byFuel.referenceYear}
-            fuelTotal={byFuel.worldTotalMt}
-            gas={gasItems}
-            gasYear={byGas.referenceYear}
-            gasTotal={byGas.worldTotalMtCO2e}
-            cumulativeExplorer={cumulativeExplorer}
-            cumulativeYear={cumulative.referenceYear}
-            cumulativeSourceName={cumulative.sources[0].name}
-            chartSources={chartSources}
-            tempSeries={tempTimeline}
-            attribution={attribution}
-            warmingDrivers={warmingDrivers.series}
-            warmingCurrent={warmingCurrent}
-          />
-        </section>
-      </div>
-    </div>
+		<div class="tab-row" data-tab-row="stats">
+			<div class="slides-h">
+				<section
+					class="slide slide-stats"
+					id="slide-stats"
+					data-slide="stats"
+					data-title="Dashboard"
+					data-crumb="Stats / Dashboard"
+				>
+					<div
+						class="stats-scroll"
+						data-stats-scroll
+						tabindex="0"
+						role="region"
+						aria-label="Stats dashboard. Scroll for everyday emissions."
+					>
+						<div class="stats-page">
+							<div class="stats-grid">
+								<LiveCounter
+									label="Human-induced warming since 1850"
+									factId="warming"
+									unit="°C"
+									anchorValue={warmingCurrent.humanInducedWarming.valueC}
+									anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
+									ratePerSecond={
+										warmingCurrent.warmingRate.perDecadeC /
+										10 /
+										SECONDS_PER_YEAR
+									}
+									decimals={9}
+									note={`Live estimate calculated from ${warmingCurrent.humanInducedWarming.valueC} °C in July 2025, rising at +${warmingCurrent.warmingRate.perDecadeC} °C/decade.`}
+								/>
+								<LiveCounter
+									label={`Fossil CO₂ emitted so far in ${YEAR_NOW}`}
+									factId="emitted"
+									unit="tons CO₂"
+									anchorValue={0}
+									anchorISO={emitted.iso}
+									ratePerSecond={emitted.rate}
+									decimals={0}
+									note={`Assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tons/s), resets on 1 January.`}
+								/>
+								<LiveCounter
+									label={`Plastic produced worldwide in ${YEAR_NOW}`}
+									factId="plastic"
+									unit="tons"
+									anchorValue={0}
+									anchorISO={emitted.iso}
+									ratePerSecond={plastic.tonnesPerSecond}
+									decimals={0}
+									note={`Assumes the ${plastic.referenceYear} production rate of ${(plastic.tonnesPerYear / 1e6).toFixed(0)} million tons/year (≈${plastic.tonnesPerSecond.toFixed(1)} tons/s), resets on 1 January.`}
+								/>
+								<LiveCounter
+									label={`Freshwater withdrawn in ${YEAR_NOW}`}
+									factId="water"
+									unit="million L"
+									anchorValue={0}
+									anchorISO={emitted.iso}
+									ratePerSecond={waterFacts.litresPerSecond / 1e6}
+									decimals={1}
+									note={`Assumes ${waterFacts.annualWithdrawalsKm3.toLocaleString("en-US")} km³/year (≈${(waterFacts.litresPerSecond / 1e6).toFixed(0)} million L/s), reset on 1 January.`}
+								/>
+								<LiveCounter
+									label="Ocean surface pH since 1850"
+									factId="ocean"
+									unit="pH"
+									anchorValue={oceanAnchor}
+									anchorISO="2024-01-01T00:00:00Z"
+									ratePerSecond={oceanRate}
+									decimals={3}
+									note=""
+								/>
+							</div>
 
-    <div class="tab-row" data-tab-row="stats">
-      <div class="slides-h">
-        <section
-          class="slide slide-stats"
-          id="slide-stats"
-          data-slide="stats"
-          data-title="Dashboard"
-          data-crumb="Stats / Dashboard"
-        >
-          <div class="stats-scroll" data-stats-scroll tabindex="0" role="region" aria-label="Stats dashboard. Scroll for everyday emissions.">
-            <div class="stats-page">
-              <div class="stats-grid">
-                <LiveCounter
-                  label="Human-induced warming vs 1850–1900"
-                  factId="warming"
-                  unit="°C"
-                  anchorValue={warmingCurrent.humanInducedWarming.valueC}
-                  anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
-                  ratePerSecond={warmingCurrent.warmingRate.perDecadeC / 10 / SECONDS_PER_YEAR}
-                  decimals={9}
-                  note={`Live estimate: anchored to ${warmingCurrent.humanInducedWarming.valueC} °C in July 2025, rising at +${warmingCurrent.warmingRate.perDecadeC} °C/decade. Human-caused, not a weather forecast.`}
-                />
-                <LiveCounter
-                  label={`Fossil CO₂ emitted so far in ${YEAR_NOW}`}
-                  factId="emitted"
-                  unit="tons CO₂"
-                  anchorValue={0}
-                  anchorISO={emitted.iso}
-                  ratePerSecond={emitted.rate}
-                  decimals={0}
-                  note={`Assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tons/s), reset on 1 January.`}
-                />
-                <LiveCounter
-                  label={`Plastic produced worldwide in ${YEAR_NOW}`}
-                  factId="plastic"
-                  unit="tons"
-                  anchorValue={0}
-                  anchorISO={emitted.iso}
-                  ratePerSecond={plastic.tonnesPerSecond}
-                  decimals={0}
-                  note={`Assumes the ${plastic.referenceYear} production rate of ${(plastic.tonnesPerYear / 1e6).toFixed(0)} million tons/year (≈${plastic.tonnesPerSecond.toFixed(1)} tons/s). Production, not waste.`}
-                />
-                <LiveCounter
-                  label={`Freshwater withdrawn in ${YEAR_NOW}`}
-                  factId="water"
-                  unit="million L"
-                  anchorValue={0}
-                  anchorISO={emitted.iso}
-                  ratePerSecond={waterFacts.litresPerSecond / 1e6}
-                  decimals={1}
-                  note={`Assumes ${waterFacts.annualWithdrawalsKm3.toLocaleString("en-US")} km³/year (≈${(waterFacts.litresPerSecond / 1e6).toFixed(0)} million L/s), reset on 1 January. Withdrawals, not consumption; 72% goes to agriculture.`}
-                />
-                <LiveCounter
-                  label="Ocean surface pH since 1850"
-                  factId="ocean"
-                  unit="pH"
-                  anchorValue={oceanAnchor}
-                  anchorISO="2024-01-01T00:00:00Z"
-                  ratePerSecond={oceanRate}
-                  decimals={3}
-                  note="Estimated change since 1850: 8.15 → 8.04 (about 30% more H⁺). Recent decline is faster than the 1850–2024 average."
-                />
-              </div>
+							<EverydaySlide
+								actions={everyday.actions}
+								scale={everyday.scale}
+								derived={derivedEveryday}
+								sources={everyday.sources}
+								budgets={everydayBudgets}
+								embedded
+							/>
+						</div>
+					</div>
 
-              <EverydaySlide
-                actions={everyday.actions}
-                scale={everyday.scale}
-                derived={derivedEveryday}
-                sources={everyday.sources}
-                budgets={everydayBudgets}
-                embedded
-              />
-            </div>
-          </div>
+					<script
+						type="application/json"
+						data-stat-charts
+						set:html={JSON.stringify({
+							plastic: {
+								label: "Where plastic is used",
+								year: "2019",
+								drivers: plasticMetric?.drivers ?? [],
+								consequences: plasticMetric?.consequences ?? [],
+							},
+							water: {
+								label: "Where freshwater is used",
+								year: "2020",
+								drivers: waterMetric?.drivers ?? [],
+								facts: waterFacts.facts.map((fact) => {
+									const source = waterSource(fact.source);
+									return {
+										label: fact.label,
+										value: fact.value,
+										unit: fact.unit,
+										detail: fact.detail,
+										sourceLabel: source
+											? `${source.publisher} ${source.year}`
+											: "",
+										sourceUrl: source?.url ?? "",
+									};
+								}),
+							},
+							ocean: {
+								value: beyond.ocean.value,
+								unit: beyond.ocean.unit,
+								trend: beyond.ocean.trend,
+								acid: beyond.ocean.acid,
+								driver: beyond.ocean.driver,
+								consequence: beyond.ocean.consequence,
+								points: [
+									{ label: "≈1750", value: 100 },
+									{ label: "1985", value: 110 },
+									{ label: "2024", value: 130 },
+								],
+							},
+							co2: {
+								ppm: co2conc.anchor.ppm,
+								date: co2conc.anchor.date,
+								trend: co2conc.trendPpmPerYear,
+								preindustrial: 280,
+							},
+						})}
+					/>
+					<script
+						type="application/json"
+						data-stat-sources
+						set:html={JSON.stringify(statSources)}
+					/>
+					<div
+						class="stat-overlay"
+						data-stat-overlay
+						role="dialog"
+						aria-modal="true"
+						aria-label="Stat context"
+						hidden
+					>
+						<div class="stat-modal">
+							<button
+								type="button"
+								class="ct-close"
+								data-stat-close
+								aria-label="Close context"
+							>
+								×
+							</button>
+							<div class="stat-pop-card" data-stat-card></div>
+							<div class="stat-pop-info">
+								<div class="stat-body" data-stat-body></div>
+								<p class="stat-source" data-stat-source></p>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</div>
 
-          <script
-            type="application/json"
-            data-stat-charts
-            set:html={JSON.stringify({
-              plastic: {
-                label: "Where plastic is used",
-                year: "2019",
-                drivers: plasticMetric?.drivers ?? [],
-                consequences: plasticMetric?.consequences ?? [],
-              },
-              water: {
-                label: "Where freshwater is used",
-                year: "2020",
-                drivers: waterMetric?.drivers ?? [],
-                facts: waterFacts.facts.map((fact) => {
-                  const source = waterSource(fact.source);
-                  return {
-                    label: fact.label,
-                    value: fact.value,
-                    unit: fact.unit,
-                    detail: fact.detail,
-                    sourceLabel: source ? `${source.publisher} ${source.year}` : "",
-                    sourceUrl: source?.url ?? "",
-                  };
-                }),
-              },
-              ocean: {
-                value: beyond.ocean.value,
-                unit: beyond.ocean.unit,
-                trend: beyond.ocean.trend,
-                acid: beyond.ocean.acid,
-                driver: beyond.ocean.driver,
-                consequence: beyond.ocean.consequence,
-                points: [
-                  { label: "≈1750", value: 100 },
-                  { label: "1985", value: 110 },
-                  { label: "2024", value: 130 },
-                ],
-              },
-              co2: {
-                ppm: co2conc.anchor.ppm,
-                date: co2conc.anchor.date,
-                trend: co2conc.trendPpmPerYear,
-                preindustrial: 280,
-              },
-            })}
-          />
-          <script
-            type="application/json"
-            data-stat-sources
-            set:html={JSON.stringify(statSources)}
-          />
+	<div class="deck-controls" aria-label="Slide controls">
+		<button
+			type="button"
+			class="deck-arrow"
+			data-prev
+			aria-label="Previous graph"
+		>
+			←
+		</button>
+		<span class="deck-count" data-deck-count>
+			01 / 02
+		</span>
+		<button type="button" class="deck-arrow" data-next aria-label="Next graph">
+			→
+		</button>
+	</div>
 
-          <div
-            class="stat-overlay"
-            data-stat-overlay
-            role="dialog"
-            aria-modal="true"
-            aria-label="Stat context"
-            hidden
-          >
-            <div class="stat-modal">
-              <button type="button" class="ct-close" data-stat-close aria-label="Close context">×</button>
-              <div class="stat-pop-card" data-stat-card></div>
-              <div class="stat-pop-info">
-                <div class="stat-body" data-stat-body></div>
-                <p class="stat-source" data-stat-source></p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
+	<script>
+		// ---------- emulated counters ----------
+		const counterEls = [
+			...document.querySelectorAll<HTMLElement>("[data-counter]"),
+		];
+		if (counterEls.length) {
+			const counters = counterEls.map((el) => ({
+				el,
+				anchor: Number(el.dataset.anchor),
+				start: Date.parse(el.dataset.anchorIso || ""),
+				rate: Number(el.dataset.rate),
+				decimals: Number(el.dataset.decimals),
+			}));
+			let last = 0;
+			const tick = (time: number) => {
+				if (time - last > 250) {
+					last = time;
+					const now = Date.now();
+					counters.forEach((counter) => {
+						const value =
+							counter.anchor + ((now - counter.start) / 1000) * counter.rate;
+						counter.el.textContent = value.toLocaleString("en-US", {
+							minimumFractionDigits: counter.decimals,
+							maximumFractionDigits: counter.decimals,
+						});
+					});
+				}
+				requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+		}
 
-  </div>
+		// ---------- stats context overlays ----------
+		type StatChartData = {
+			plastic: {
+				label: string;
+				year: string;
+				drivers: { label: string; share: number; color: string }[];
+				consequences: { value: string; label: string }[];
+			};
+			water: {
+				label: string;
+				year: string;
+				drivers: { label: string; share: number; color: string }[];
+				facts: {
+					label: string;
+					value: string;
+					unit: string;
+					detail: string;
+					sourceLabel: string;
+					sourceUrl: string;
+				}[];
+			};
+			ocean: {
+				value: string;
+				unit: string;
+				trend: string;
+				acid: string;
+				driver: string;
+				consequence: string;
+				points: { label: string; value: number }[];
+			};
+			co2: { ppm: number; date: string; trend: number; preindustrial: number };
+		};
+		type StatSourceLink = { name: string; anchor: string };
+		const statSourcesEl = document.querySelector<HTMLScriptElement>(
+			"[data-stat-sources]",
+		);
+		const statSourceLinks: Record<string, StatSourceLink[]> = statSourcesEl
+			? JSON.parse(statSourcesEl.textContent || "{}")
+			: {};
+		const escapeHtml = (value: string) =>
+			value.replace(
+				/[&<>"]/g,
+				(char) =>
+					({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ??
+					char,
+			);
+		const sourceLinksHtml = (id: string) =>
+			(statSourceLinks[id] ?? [])
+				.map(
+					(source) =>
+						`<a class="source-link" href="/about#${source.anchor}" title="${escapeHtml(source.name)}">source</a>`,
+				)
+				.join(" · ");
+		const statFacts: Record<
+			string,
+			{ body: string[]; chart?: keyof StatChartData }
+		> = {
+			warming: {
+				body: [
+					"Increased temperatures make heatwaves more intense, heavy rain heavier, droughts longer and sea-level rise higher.",
+				],
+			},
+			emitted: {
+				body: [],
+				chart: "co2",
+			},
+			plastic: {
+				body: [
+					"About 460 million tons were produced in 2019, and only 9% has been effectively recycled. Plastic is about 3.4% of global emissions, but its more significant impact is ecological and waste.",
+				],
+				chart: "plastic",
+			},
+			water: {
+				body: [],
+				chart: "water",
+			},
+			ocean: {
+				body: [
+					"The ocean has absorbed 25–30% of the CO₂ people have released. That forms carbonic acid, lowering pH and making carbonate harder for corals, oysters and pteropods to build shells.",
+				],
+			},
+		};
 
-  <div class="deck-controls" aria-label="Slide controls">
-    <button type="button" class="deck-arrow" data-prev aria-label="Previous graph">←</button>
-    <span class="deck-count" data-deck-count>01 / 02</span>
-    <button type="button" class="deck-arrow" data-next aria-label="Next graph">→</button>
-  </div>
-
-  <script>
-    // ---------- emulated counters ----------
-    const counterEls = [...document.querySelectorAll<HTMLElement>("[data-counter]")];
-    if (counterEls.length) {
-      const counters = counterEls.map((el) => ({
-        el,
-        anchor: Number(el.dataset.anchor),
-        start: Date.parse(el.dataset.anchorIso || ""),
-        rate: Number(el.dataset.rate),
-        decimals: Number(el.dataset.decimals),
-      }));
-      let last = 0;
-      const tick = (time: number) => {
-        if (time - last > 250) {
-          last = time;
-          const now = Date.now();
-          counters.forEach((counter) => {
-            const value =
-              counter.anchor + ((now - counter.start) / 1000) * counter.rate;
-            counter.el.textContent = value.toLocaleString("en-US", {
-              minimumFractionDigits: counter.decimals,
-              maximumFractionDigits: counter.decimals,
-            });
-          });
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
-
-    // ---------- stats context overlays ----------
-    type StatChartData = {
-      plastic: {
-        label: string;
-        year: string;
-        drivers: { label: string; share: number; color: string }[];
-        consequences: { value: string; label: string }[];
-      };
-      water: {
-        label: string;
-        year: string;
-        drivers: { label: string; share: number; color: string }[];
-        facts: {
-          label: string;
-          value: string;
-          unit: string;
-          detail: string;
-          sourceLabel: string;
-          sourceUrl: string;
-        }[];
-      };
-      ocean: {
-        value: string;
-        unit: string;
-        trend: string;
-        acid: string;
-        driver: string;
-        consequence: string;
-        points: { label: string; value: number }[];
-      };
-      co2: { ppm: number; date: string; trend: number; preindustrial: number };
-    };
-    type StatSourceLink = { name: string; anchor: string };
-    const statSourcesEl = document.querySelector<HTMLScriptElement>("[data-stat-sources]");
-    const statSourceLinks: Record<string, StatSourceLink[]> = statSourcesEl
-      ? JSON.parse(statSourcesEl.textContent || "{}")
-      : {};
-    const escapeHtml = (value: string) =>
-      value.replace(/[&<>"]/g, (char) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
-      );
-    const sourceLinksHtml = (id: string) =>
-      (statSourceLinks[id] ?? [])
-        .map(
-          (source) =>
-            `<a class="source-link" href="/about#${source.anchor}" title="${escapeHtml(source.name)}">source</a>`,
-        )
-        .join(" · ");
-    const statFacts: Record<
-      string,
-      { body: string[]; chart?: keyof StatChartData }
-    > = {
-      warming: {
-        body: [
-          "Increased temperatures make heatwaves more intense, heavy rain heavier, droughts longer and sea-level rise higher.",
-        ],
-      },
-      emitted: {
-        body: [],
-        chart: "co2",
-      },
-      plastic: {
-        body: [
-          "About 460 million tons were produced in 2019, and only 9% has been effectively recycled. Plastic is about 3.4% of global emissions, but its more significant impact is ecological and waste.",
-        ],
-        chart: "plastic",
-      },
-      water: {
-        body: [],
-        chart: "water",
-      },
-      ocean: {
-        body: [
-          "The ocean has absorbed 25–30% of the CO₂ people have released. That forms carbonic acid, lowering pH and making carbonate harder for corals, oysters and pteropods to build shells.",
-        ],
-      },
-    };
-
-    const chartEl = document.querySelector<HTMLScriptElement>("[data-stat-charts]");
-    const charts: StatChartData | null = chartEl ? JSON.parse(chartEl.textContent || "{}") : null;
-    const pct = (value: number) => `${Math.round(value * 100)}%`;
-    const driverChart = (
-      label: string,
-      year: string,
-      drivers: { label: string; share: number; color: string }[],
-    ) => {
-      const total = drivers.reduce((sum, driver) => sum + driver.share, 0) || 1;
-      return `
+		const chartEl =
+			document.querySelector<HTMLScriptElement>("[data-stat-charts]");
+		const charts: StatChartData | null = chartEl
+			? JSON.parse(chartEl.textContent || "{}")
+			: null;
+		const pct = (value: number) => `${Math.round(value * 100)}%`;
+		const driverChart = (
+			label: string,
+			year: string,
+			drivers: { label: string; share: number; color: string }[],
+		) => {
+			const total = drivers.reduce((sum, driver) => sum + driver.share, 0) || 1;
+			return `
         <div class="stat-chart">
           <div class="stat-chart-head"><span>${label}</span><span>${year}</span></div>
           <div class="stat-chart-track">${drivers
-            .map(
-              (driver) =>
-                `<span style="width:${(driver.share / total) * 100}%;background:${driver.color}" title="${driver.label}: ${pct(driver.share)}"></span>`,
-            )
-            .join("")}</div>
+						.map(
+							(driver) =>
+								`<span style="width:${(driver.share / total) * 100}%;background:${driver.color}" title="${driver.label}: ${pct(driver.share)}"></span>`,
+						)
+						.join("")}</div>
           <div class="stat-chart-legend">${drivers
-            .map(
-              (driver) =>
-                `<span><i style="background:${driver.color}"></i>${driver.label} <b>${pct(driver.share)}</b></span>`,
-            )
-            .join("")}</div>
+						.map(
+							(driver) =>
+								`<span><i style="background:${driver.color}"></i>${driver.label} <b>${pct(driver.share)}</b></span>`,
+						)
+						.join("")}</div>
         </div>`;
-    };
-    const chartHTML = (key: keyof StatChartData) => {
-      if (!charts) return "";
-      if (key === "plastic") {
-        const data = charts.plastic;
-        return driverChart(data.label, data.year, data.drivers);
-      }
-      if (key === "water") {
-        const data = charts.water;
-        return `<div class="stat-water-split">
+		};
+		const chartHTML = (key: keyof StatChartData) => {
+			if (!charts) return "";
+			if (key === "plastic") {
+				const data = charts.plastic;
+				return driverChart(data.label, data.year, data.drivers);
+			}
+			if (key === "water") {
+				const data = charts.water;
+				return `<div class="stat-water-split">
           <div class="stat-water-source">
             <p class="stat-water-lede">Withdrawals are not the same as consumption. Some water returns to rivers and is reused downstream.</p>
             ${driverChart(data.label, data.year, data.drivers)}
           </div>
           <div class="stat-water-uses">
             <div class="stat-water-facts">${data.facts
-              .map(
-                (fact) => `<div class="stat-water-row">
+							.map(
+								(fact) => `<div class="stat-water-row">
                   <b>${fact.value} <small>${fact.unit}</small></b>
                   <div><span>${fact.label}</span></div>
                 </div>`,
-              )
-              .join("")}</div>
+							)
+							.join("")}</div>
           </div>
         </div>`;
-      }
-      if (key === "ocean") {
-        const data = charts.ocean;
-        const max = Math.max(...data.points.map((point) => point.value), 1);
-        return `<div class="stat-chart">
+			}
+			if (key === "ocean") {
+				const data = charts.ocean;
+				const max = Math.max(...data.points.map((point) => point.value), 1);
+				return `<div class="stat-chart">
           <div class="stat-chart-head"><span>Hydrogen ions relative to 1750</span><span>index</span></div>
           <div class="stat-ocean-bars">${data.points
-            .map(
-              (point) => `<div class="stat-ocean-bar"><span class="stat-ocean-bar-track"><span style="height:${(point.value / max) * 100}%"></span></span><b>${point.value}</b><small>${point.label}</small></div>`,
-            )
-            .join("")}</div>
+						.map(
+							(point) =>
+								`<div class="stat-ocean-bar"><span class="stat-ocean-bar-track"><span style="height:${(point.value / max) * 100}%"></span></span><b>${point.value}</b><small>${point.label}</small></div>`,
+						)
+						.join("")}</div>
         </div>`;
-      }
-      const data = charts.co2;
-      const above = Math.round((data.ppm / data.preindustrial - 1) * 100);
-      return `<div class="stat-mini-grid">
+			}
+			const data = charts.co2;
+			const above = Math.round((data.ppm / data.preindustrial - 1) * 100);
+			return `<div class="stat-mini-grid">
         <div><b>${data.ppm.toFixed(2)} ppm</b><span>Mauna Loa, ${data.date}</span></div>
         <div><b>+${data.trend.toFixed(1)} ppm/yr</b><span>current trend</span></div>
         <div><b>~${above}%</b><span>above the pre-industrial 280 ppm</span></div>
       </div>`;
-    };
+		};
 
-    const statOverlay = document.querySelector<HTMLElement>("[data-stat-overlay]");
-    const statModal = document.querySelector<HTMLElement>(".stat-modal");
-    const statBody = document.querySelector<HTMLElement>("[data-stat-body]");
-    const statSource = document.querySelector<HTMLElement>("[data-stat-source]");
-    const statClose = document.querySelector<HTMLElement>("[data-stat-close]");
-    const statCardSlot = document.querySelector<HTMLElement>("[data-stat-card]");
-    let statCardHome: {
-      card: HTMLElement;
-      placeholder: HTMLElement;
-    } | null = null;
-    const closeStat = () => {
-      if (!statOverlay) return;
-      if (statCardHome) {
-        statCardHome.placeholder.replaceWith(statCardHome.card);
-        statCardHome.card.classList.remove("is-popped");
-        statCardHome = null;
-      }
-      statOverlay.hidden = true;
-      statModal?.classList.remove("is-water");
-      document.body.classList.remove("stat-open");
-    };
-    const openStat = (id: string, card?: HTMLElement) => {
-      if (!statOverlay || !statOverlay.hidden) return;
-      const fact = statFacts[id];
-      if (!fact) return;
-      if (statBody) {
-        statBody.innerHTML =
-          fact.body.map((paragraph) => `<p>${paragraph}</p>`).join("") +
-          (fact.chart ? chartHTML(fact.chart) : "");
-      }
-      if (statSource) {
-        const method = card?.dataset.note ?? "";
-        statSource.innerHTML = [
-          method ? escapeHtml(method) : "",
-          sourceLinksHtml(id),
-        ]
-          .filter(Boolean)
-          .join(" · ");
-      }
-      if (card && statCardSlot && card.parentElement) {
-        const placeholder = document.createElement("div");
-        placeholder.className = "counter-placeholder";
-        placeholder.style.height = `${card.offsetHeight}px`;
-        card.replaceWith(placeholder);
-        statCardSlot.appendChild(card);
-        card.classList.add("is-popped");
-        statCardHome = { card, placeholder };
-      }
-      statOverlay.hidden = false;
-      statModal?.classList.toggle("is-water", id === "water");
-      document.body.classList.add("stat-open");
-      statClose?.focus();
-    };
-    document.querySelectorAll<HTMLElement>("[data-fact]").forEach((card) => {
-      card.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("a")) return;
-        if (card.dataset.fact) openStat(card.dataset.fact, card);
-      });
-      card.addEventListener("keydown", (event) => {
-        if ((event.target as Element).closest("a")) return;
-        if ((event.key === "Enter" || event.key === " ") && card.dataset.fact) {
-          event.preventDefault();
-          openStat(card.dataset.fact, card);
-        }
-      });
-    });
-    statClose?.addEventListener("click", closeStat);
-    statOverlay?.addEventListener("click", (event) => {
-      if (event.target === statOverlay) closeStat();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && statOverlay && !statOverlay.hidden) closeStat();
-    });
+		const statOverlay = document.querySelector<HTMLElement>(
+			"[data-stat-overlay]",
+		);
+		const statModal = document.querySelector<HTMLElement>(".stat-modal");
+		const statBody = document.querySelector<HTMLElement>("[data-stat-body]");
+		const statSource =
+			document.querySelector<HTMLElement>("[data-stat-source]");
+		const statClose = document.querySelector<HTMLElement>("[data-stat-close]");
+		const statCardSlot =
+			document.querySelector<HTMLElement>("[data-stat-card]");
+		let statCardHome: {
+			card: HTMLElement;
+			placeholder: HTMLElement;
+		} | null = null;
+		const closeStat = () => {
+			if (!statOverlay) return;
+			if (statCardHome) {
+				statCardHome.placeholder.replaceWith(statCardHome.card);
+				statCardHome.card.classList.remove("is-popped");
+				statCardHome = null;
+			}
+			statOverlay.hidden = true;
+			statModal?.classList.remove("is-water");
+			document.body.classList.remove("stat-open");
+		};
+		const openStat = (id: string, card?: HTMLElement) => {
+			if (!statOverlay || !statOverlay.hidden) return;
+			const fact = statFacts[id];
+			if (!fact) return;
+			if (statBody) {
+				statBody.innerHTML =
+					fact.body.map((paragraph) => `<p>${paragraph}</p>`).join("") +
+					(fact.chart ? chartHTML(fact.chart) : "");
+			}
+			if (statSource) {
+				const method = card?.dataset.note ?? "";
+				statSource.innerHTML = [
+					method ? escapeHtml(method) : "",
+					sourceLinksHtml(id),
+				]
+					.filter(Boolean)
+					.join(" · ");
+			}
+			if (card && statCardSlot && card.parentElement) {
+				const placeholder = document.createElement("div");
+				placeholder.className = "counter-placeholder";
+				placeholder.style.height = `${card.offsetHeight}px`;
+				card.replaceWith(placeholder);
+				statCardSlot.appendChild(card);
+				card.classList.add("is-popped");
+				statCardHome = { card, placeholder };
+			}
+			statOverlay.hidden = false;
+			statModal?.classList.toggle("is-water", id === "water");
+			document.body.classList.add("stat-open");
+			statClose?.focus();
+		};
+		document.querySelectorAll<HTMLElement>("[data-fact]").forEach((card) => {
+			card.addEventListener("click", (event) => {
+				if ((event.target as Element).closest("a")) return;
+				if (card.dataset.fact) openStat(card.dataset.fact, card);
+			});
+			card.addEventListener("keydown", (event) => {
+				if ((event.target as Element).closest("a")) return;
+				if ((event.key === "Enter" || event.key === " ") && card.dataset.fact) {
+					event.preventDefault();
+					openStat(card.dataset.fact, card);
+				}
+			});
+		});
+		statClose?.addEventListener("click", closeStat);
+		statOverlay?.addEventListener("click", (event) => {
+			if (event.target === statOverlay) closeStat();
+		});
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && statOverlay && !statOverlay.hidden)
+				closeStat();
+		});
 
-    // ---------- deck navigation ----------
-    const deck = document.getElementById("deck");
-    const rows = [...document.querySelectorAll<HTMLElement>(".tab-row")];
-    const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
-    const dots = [...document.querySelectorAll<HTMLElement>("[data-target]")];
-    const groups = [...document.querySelectorAll<HTMLElement>(".mm-group")];
-    const crumb = document.querySelector<HTMLElement>(".brandbar .crumb");
-    const deckCount = document.querySelector<HTMLElement>("[data-deck-count]");
-    const deckControls = document.querySelector<HTMLElement>(".deck-controls");
-    const prev = document.querySelector<HTMLButtonElement>("[data-prev]");
-    const next = document.querySelector<HTMLButtonElement>("[data-next]");
-    if (!deck || !rows.length) throw new Error("deck missing");
+		// ---------- deck navigation ----------
+		const deck = document.getElementById("deck");
+		const rows = [...document.querySelectorAll<HTMLElement>(".tab-row")];
+		const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
+		const dots = [...document.querySelectorAll<HTMLElement>("[data-target]")];
+		const groups = [...document.querySelectorAll<HTMLElement>(".mm-group")];
+		const crumb = document.querySelector<HTMLElement>(".brandbar .crumb");
+		const deckCount = document.querySelector<HTMLElement>("[data-deck-count]");
+		const deckControls = document.querySelector<HTMLElement>(".deck-controls");
+		const prev = document.querySelector<HTMLButtonElement>("[data-prev]");
+		const next = document.querySelector<HTMLButtonElement>("[data-next]");
+		if (!deck || !rows.length) throw new Error("deck missing");
 
-    let activeRow = rows[0];
-    let activeSlide = slides[0];
-    let frame = 0;
+		let activeRow = rows[0];
+		let activeSlide = slides[0];
+		let frame = 0;
 
-    const clamp = (value: number, min: number, max: number) =>
-      Math.max(min, Math.min(max, value));
+		const clamp = (value: number, min: number, max: number) =>
+			Math.max(min, Math.min(max, value));
 
-    const setActive = (row: HTMLElement, slide: HTMLElement, push = false) => {
-      const previousSlide = activeSlide;
-      if (
-        previousSlide &&
-        previousSlide.id === "slide-country" &&
-        slide.id !== "slide-country"
-      ) {
-        window.dispatchEvent(new CustomEvent("country:reset"));
-      }
-      activeRow = row;
-      activeSlide = slide;
-      const rowIndex = rows.indexOf(row);
-      const rowSlides = [...row.querySelectorAll<HTMLElement>(".slide")];
-      const slideIndex = rowSlides.indexOf(slide);
+		const setActive = (row: HTMLElement, slide: HTMLElement, push = false) => {
+			const previousSlide = activeSlide;
+			if (
+				previousSlide &&
+				previousSlide.id === "slide-country" &&
+				slide.id !== "slide-country"
+			) {
+				window.dispatchEvent(new CustomEvent("country:reset"));
+			}
+			activeRow = row;
+			activeSlide = slide;
+			const rowIndex = rows.indexOf(row);
+			const rowSlides = [...row.querySelectorAll<HTMLElement>(".slide")];
+			const slideIndex = rowSlides.indexOf(slide);
 
-      rows.forEach((item) => item.classList.toggle("is-active", item === row));
-      slides.forEach((item) => item.classList.toggle("is-active", item === slide));
-      groups.forEach((group) =>
-        group.classList.toggle(
-          "active",
-          group.dataset.tab === row.dataset.tabRow,
-        ),
-      );
-      dots.forEach((dot) => {
-        const isActive = dot.dataset.target === slide.dataset.slide;
-        dot.classList.toggle("active", isActive);
-        if (isActive) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
+			rows.forEach((item) => item.classList.toggle("is-active", item === row));
+			slides.forEach((item) =>
+				item.classList.toggle("is-active", item === slide),
+			);
+			groups.forEach((group) =>
+				group.classList.toggle(
+					"active",
+					group.dataset.tab === row.dataset.tabRow,
+				),
+			);
+			dots.forEach((dot) => {
+				const isActive = dot.dataset.target === slide.dataset.slide;
+				dot.classList.toggle("active", isActive);
+				if (isActive) dot.setAttribute("aria-current", "true");
+				else dot.removeAttribute("aria-current");
+			});
 
-      const label = slide.dataset.crumb || slide.dataset.title || "";
-      if (crumb) crumb.textContent = label;
-      if (deckCount) deckCount.textContent = `${String(slideIndex + 1).padStart(2, "0")} / ${String(rowSlides.length).padStart(2, "0")}`;
-      deckControls?.classList.toggle("is-single", rowSlides.length === 1);
+			const label = slide.dataset.crumb || slide.dataset.title || "";
+			if (crumb) crumb.textContent = label;
+			if (deckCount)
+				deckCount.textContent = `${String(slideIndex + 1).padStart(2, "0")} / ${String(rowSlides.length).padStart(2, "0")}`;
+			deckControls?.classList.toggle("is-single", rowSlides.length === 1);
 
-      if (prev) {
-        prev.disabled = slideIndex === 0;
-        prev.setAttribute("aria-disabled", String(slideIndex === 0));
-      }
-      if (next) {
-        next.disabled = slideIndex === rowSlides.length - 1;
-        next.setAttribute("aria-disabled", String(slideIndex === rowSlides.length - 1));
-      }
+			if (prev) {
+				prev.disabled = slideIndex === 0;
+				prev.setAttribute("aria-disabled", String(slideIndex === 0));
+			}
+			if (next) {
+				next.disabled = slideIndex === rowSlides.length - 1;
+				next.setAttribute(
+					"aria-disabled",
+					String(slideIndex === rowSlides.length - 1),
+				);
+			}
 
-      if (location.hash !== `#${slide.id}`) {
-        const url = `#${slide.id}`;
-        if (push) history.pushState(null, "", url);
-        else history.replaceState(null, "", url);
-      }
-    };
+			if (location.hash !== `#${slide.id}`) {
+				const url = `#${slide.id}`;
+				if (push) history.pushState(null, "", url);
+				else history.replaceState(null, "", url);
+			}
+		};
 
-    const update = () => {
-      frame = 0;
-      const deckRect = deck.getBoundingClientRect();
-      const row = rows.reduce((best, candidate) => {
-        const distance = Math.abs(candidate.getBoundingClientRect().top - deckRect.top);
-        const bestDistance = Math.abs(best.getBoundingClientRect().top - deckRect.top);
-        return distance < bestDistance ? candidate : best;
-      }, rows[0]);
+		const update = () => {
+			frame = 0;
+			const deckRect = deck.getBoundingClientRect();
+			const row = rows.reduce((best, candidate) => {
+				const distance = Math.abs(
+					candidate.getBoundingClientRect().top - deckRect.top,
+				);
+				const bestDistance = Math.abs(
+					best.getBoundingClientRect().top - deckRect.top,
+				);
+				return distance < bestDistance ? candidate : best;
+			}, rows[0]);
 
-      const track = row.querySelector<HTMLElement>(".slides-h");
-      if (!track) return;
-      const trackRect = track.getBoundingClientRect();
-      const slide = [...row.querySelectorAll<HTMLElement>(".slide")].reduce(
-        (best, candidate) => {
-          const distance = Math.abs(candidate.getBoundingClientRect().left - trackRect.left);
-          const bestDistance = Math.abs(best.getBoundingClientRect().left - trackRect.left);
-          return distance < bestDistance ? candidate : best;
-        },
-        row.querySelector<HTMLElement>(".slide")!,
-      );
-      setActive(row, slide);
-    };
+			const track = row.querySelector<HTMLElement>(".slides-h");
+			if (!track) return;
+			const trackRect = track.getBoundingClientRect();
+			const slide = [...row.querySelectorAll<HTMLElement>(".slide")].reduce(
+				(best, candidate) => {
+					const distance = Math.abs(
+						candidate.getBoundingClientRect().left - trackRect.left,
+					);
+					const bestDistance = Math.abs(
+						best.getBoundingClientRect().left - trackRect.left,
+					);
+					return distance < bestDistance ? candidate : best;
+				},
+				row.querySelector<HTMLElement>(".slide")!,
+			);
+			setActive(row, slide);
+		};
 
-    const requestUpdate = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
-    };
+		const requestUpdate = () => {
+			if (frame) return;
+			frame = requestAnimationFrame(update);
+		};
 
-    deck.addEventListener("scroll", requestUpdate, { passive: true });
-    rows.forEach((row) =>
-      row.querySelector(".slides-h")?.addEventListener("scroll", requestUpdate, {
-        passive: true,
-      }),
-    );
+		deck.addEventListener("scroll", requestUpdate, { passive: true });
+		rows.forEach((row) =>
+			row
+				.querySelector(".slides-h")
+				?.addEventListener("scroll", requestUpdate, {
+					passive: true,
+				}),
+		);
 
-    const goTo = (id: string, smooth = true, push = true) => {
-      const slide = document.getElementById(`slide-${id}`);
-      if (!slide) return;
-      if (id === "stats") {
-        document
-          .querySelector<HTMLElement>(".stats-scroll")
-          ?.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
-      }
-      const row = slide.closest<HTMLElement>(".tab-row");
-      const track = row?.querySelector<HTMLElement>(".slides-h");
-      if (!row || !track) return;
-      const behavior: ScrollBehavior = smooth ? "smooth" : "auto";
-      deck.scrollTo({ top: row.offsetTop, behavior });
-      const index = [...row.querySelectorAll<HTMLElement>(".slide")].indexOf(slide);
-      track.scrollTo({ left: index * track.clientWidth, behavior });
-      setActive(row, slide, push);
-    };
+		const goTo = (id: string, smooth = true, push = true) => {
+			const slide = document.getElementById(`slide-${id}`);
+			if (!slide) return;
+			if (id === "stats") {
+				document
+					.querySelector<HTMLElement>(".stats-scroll")
+					?.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+			}
+			const row = slide.closest<HTMLElement>(".tab-row");
+			const track = row?.querySelector<HTMLElement>(".slides-h");
+			if (!row || !track) return;
+			const behavior: ScrollBehavior = smooth ? "smooth" : "auto";
+			deck.scrollTo({ top: row.offsetTop, behavior });
+			const index = [...row.querySelectorAll<HTMLElement>(".slide")].indexOf(
+				slide,
+			);
+			track.scrollTo({ left: index * track.clientWidth, behavior });
+			setActive(row, slide, push);
+		};
 
-    dots.forEach((dot) =>
-      dot.addEventListener("click", () => {
-        if (dot.dataset.target) goTo(dot.dataset.target);
-      }),
-    );
+		dots.forEach((dot) =>
+			dot.addEventListener("click", () => {
+				if (dot.dataset.target) goTo(dot.dataset.target);
+			}),
+		);
 
-    const step = (direction: number) => {
-      const rowSlides = [...activeRow.querySelectorAll<HTMLElement>(".slide")];
-      const index = rowSlides.indexOf(activeSlide);
-      const target = rowSlides[index + direction];
-      if (target?.dataset.slide) goTo(target.dataset.slide);
-    };
+		const step = (direction: number) => {
+			const rowSlides = [...activeRow.querySelectorAll<HTMLElement>(".slide")];
+			const index = rowSlides.indexOf(activeSlide);
+			const target = rowSlides[index + direction];
+			if (target?.dataset.slide) goTo(target.dataset.slide);
+		};
 
-    prev?.addEventListener("click", () => step(-1));
-    next?.addEventListener("click", () => step(1));
+		prev?.addEventListener("click", () => step(-1));
+		next?.addEventListener("click", () => step(1));
 
-    addEventListener("keydown", (event) => {
-      if (event.defaultPrevented) return;
-      if (
-        document.body.classList.contains("science-open") ||
-        document.body.classList.contains("table-open") ||
-        document.body.classList.contains("stat-open")
-      ) {
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (target?.closest(".stats-scroll")) return;
-      if (
-        (event.key === "ArrowDown" || event.key === "ArrowUp") &&
-        target?.closest(".panel")
-      ) {
-        return;
-      }
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        prev?.click();
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        next?.click();
-      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        const rowIndex = rows.indexOf(activeRow);
-        const target = rows[clamp(rowIndex + (event.key === "ArrowDown" ? 1 : -1), 0, rows.length - 1)];
-        const rowSlides = [...target.querySelectorAll<HTMLElement>(".slide")];
-        const index = Math.min(
-          rowSlides.indexOf(activeSlide) >= 0 ? rowSlides.indexOf(activeSlide) : 0,
-          rowSlides.length - 1,
-        );
-        const targetSlide = rowSlides[index];
-        if (targetSlide?.dataset.slide) goTo(targetSlide.dataset.slide);
-      }
-    });
+		addEventListener("keydown", (event) => {
+			if (event.defaultPrevented) return;
+			if (
+				document.body.classList.contains("science-open") ||
+				document.body.classList.contains("table-open") ||
+				document.body.classList.contains("stat-open")
+			) {
+				return;
+			}
+			const target = event.target as HTMLElement | null;
+			const tag = target?.tagName;
+			if (tag === "INPUT" || tag === "TEXTAREA") return;
+			if (target?.closest(".stats-scroll")) return;
+			if (
+				(event.key === "ArrowDown" || event.key === "ArrowUp") &&
+				target?.closest(".panel")
+			) {
+				return;
+			}
+			if (event.key === "ArrowLeft") {
+				event.preventDefault();
+				prev?.click();
+			} else if (event.key === "ArrowRight") {
+				event.preventDefault();
+				next?.click();
+			} else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+				event.preventDefault();
+				const rowIndex = rows.indexOf(activeRow);
+				const target =
+					rows[
+						clamp(
+							rowIndex + (event.key === "ArrowDown" ? 1 : -1),
+							0,
+							rows.length - 1,
+						)
+					];
+				const rowSlides = [...target.querySelectorAll<HTMLElement>(".slide")];
+				const index = Math.min(
+					rowSlides.indexOf(activeSlide) >= 0
+						? rowSlides.indexOf(activeSlide)
+						: 0,
+					rowSlides.length - 1,
+				);
+				const targetSlide = rowSlides[index];
+				if (targetSlide?.dataset.slide) goTo(targetSlide.dataset.slide);
+			}
+		});
 
-    addEventListener("popstate", () => {
-      const hash = location.hash.replace("#", "");
-      if (hash) goTo(hash.replace(/^slide-/, ""), false, false);
-    });
+		addEventListener("popstate", () => {
+			const hash = location.hash.replace("#", "");
+			if (hash) goTo(hash.replace(/^slide-/, ""), false, false);
+		});
 
-    // initial state: deep link or the first slide
-    history.scrollRestoration = "manual";
-    const legacySlides: Record<string, string> = {
-      "slide-sources": "science",
-      "slide-temperature": "science",
-      "slide-cumulative": "science",
-      "slide-everyday": "stats",
-      "slide-beyond": "stats",
-    };
-    addEventListener("hashchange", () => {
-      const hash = location.hash.replace("#", "");
-      const id = legacySlides[hash] ?? hash.replace(/^slide-/, "");
-      if (id && document.getElementById(`slide-${id}`)) {
-        goTo(id, false, false);
-      }
-    });
-    requestAnimationFrame(() => {
-      const hash = location.hash.replace("#", "");
-      if (hash) {
-        goTo(legacySlides[hash] ?? hash.replace(/^slide-/, ""), false, false);
-      } else {
-        update();
-      }
-    });
-  </script>
+		// initial state: deep link or the first slide
+		history.scrollRestoration = "manual";
+		const legacySlides: Record<string, string> = {
+			"slide-sources": "science",
+			"slide-temperature": "science",
+			"slide-cumulative": "science",
+			"slide-everyday": "stats",
+			"slide-beyond": "stats",
+		};
+		addEventListener("hashchange", () => {
+			const hash = location.hash.replace("#", "");
+			const id = legacySlides[hash] ?? hash.replace(/^slide-/, "");
+			if (id && document.getElementById(`slide-${id}`)) {
+				goTo(id, false, false);
+			}
+		});
+		requestAnimationFrame(() => {
+			const hash = location.hash.replace("#", "");
+			if (hash) {
+				goTo(legacySlides[hash] ?? hash.replace(/^slide-/, ""), false, false);
+			} else {
+				update();
+			}
+		});
+	</script>
 </Base>

@@ -4,44 +4,44 @@ import { sourceAnchor } from "../lib/sources";
 import { arcLabelPoint, buildArcs } from "../lib/ring";
 
 interface Detail {
-  includes: string;
-  excludes: string;
-  daily: string;
-  why: string;
-  source: string;
+	includes: string;
+	excludes: string;
+	daily: string;
+	why: string;
+	source: string;
 }
 interface Contributor {
-  label: string;
-  share: number;
-  valueMt: number;
-  mix: number;
-  relative: number;
-  color: string;
+	label: string;
+	share: number;
+	valueMt: number;
+	mix: number;
+	relative: number;
+	color: string;
 }
 interface Item {
-  id: string;
-  label: string;
-  short: string;
-  share: number;
-  valueMt: number;
-  color: string;
-  detail: Detail;
-  contributors: {
-    topShare: Contributor[];
-    topRelative: Contributor[];
-    bottomRelative: Contributor[];
-  };
+	id: string;
+	label: string;
+	short: string;
+	share: number;
+	valueMt: number;
+	color: string;
+	detail: Detail;
+	contributors: {
+		topShare: Contributor[];
+		topRelative: Contributor[];
+		bottomRelative: Contributor[];
+	};
 }
 interface Props {
-  items: Item[];
-  total: number;
-  year: number;
-  sourceNames: string[];
+	items: Item[];
+	total: number;
+	year: number;
+	sourceNames: string[];
 }
 const { items, total, year, sourceNames } = Astro.props;
 const sourceLinks = [...new Set(sourceNames)].map((name) => ({
-  name,
-  anchor: sourceAnchor(name),
+	name,
+	anchor: sourceAnchor(name),
 }));
 const CX = 380;
 const CY = 380;
@@ -53,249 +53,277 @@ const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
 
 const arcs = buildArcs(
-  items.map((item) => ({
-    id: item.id,
-    label: item.label,
-    share: item.share,
-    color: item.color,
-  })),
-  CX,
-  CY,
-  OUTER_R,
-  OUTER_INNER,
+	items.map((item) => ({
+		id: item.id,
+		label: item.label,
+		share: item.share,
+		color: item.color,
+	})),
+	CX,
+	CY,
+	OUTER_R,
+	OUTER_INNER,
 );
 const labels = arcs
-  .map((arc) => {
-    const item = items.find((candidate) => candidate.id === arc.id);
-    if (!item || item.share < 0.05) return null;
-    const text = item.short;
-    const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
-    if (arcLength < text.length * 6.8 + 14) return null;
-    const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
-    return { ...item, text, point };
-  })
-  .filter((label): label is NonNullable<typeof label> => label != null);
+	.map((arc) => {
+		const item = items.find((candidate) => candidate.id === arc.id);
+		if (!item || item.share < 0.05) return null;
+		const text = item.short;
+		const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
+		if (arcLength < text.length * 6.8 + 14) return null;
+		const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+		return { ...item, text, point };
+	})
+	.filter((label): label is NonNullable<typeof label> => label != null);
 ---
 
 <div class="sector-root" data-sector-root>
-  <div class="ring-stage">
-    <p class="ring-axis-label">Outer ring · % of global greenhouse-gas emissions</p>
-    <div class="ring-wrap">
-      <svg class="sector-svg" viewBox="0 0 760 760" role="group" aria-label="Greenhouse gas emissions by sector">
-        <g class="ring ring-outer" aria-hidden="true">
-          {arcs.map((arc) => (
-            <path
-              class="arc outer"
-              d={arc.path}
-              fill={arc.color}
-              data-id={arc.id}
-              tabindex="0"
-              role="button"
-              aria-label={`${arc.label}: ${pct(arc.share)}`}
-            >
-              <title>{arc.label}</title>
-            </path>
-          ))}
-        </g>
-        <g class="ring-labels" pointer-events="none">
-          {labels.map((label) => (
-            <text x={label.point.x} y={label.point.y + 4} text-anchor="middle" class="ring-seg-label">
-              {label.text}
-            </text>
-          ))}
-        </g>
-      </svg>
-      <div class="ring-center">
-        <div class="rc-value">{gt(total)}</div>
-        <div class="rc-label">CO₂-equivalents · {year}</div>
-        <div class="rc-sub">greenhouse gases by economic sector</div>
-      </div>
-    </div>
-  </div>
+	<div class="ring-stage">
+		<p class="ring-axis-label">
+			<span data-axis-label-title>Outer ring</span>
+			<strong data-axis-label-detail>
+				% of global greenhouse gas emissions
+			</strong>
+		</p>
+		<div class="ring-wrap">
+			<svg
+				class="sector-svg"
+				viewBox="0 0 760 760"
+				role="group"
+				aria-label="Greenhouse gas emissions by sector"
+			>
+				<g class="ring ring-outer" aria-hidden="true">
+					{arcs.map((arc) => (
+						<path
+							class="arc outer"
+							d={arc.path}
+							fill={arc.color}
+							data-id={arc.id}
+							tabindex="0"
+							role="button"
+							aria-label={`${arc.label}: ${pct(arc.share)}`}
+						>
+							<title>{arc.label}</title>
+						</path>
+					))}
+				</g>
+				<g class="ring-labels" pointer-events="none">
+					{labels.map((label) => (
+						<text
+							x={label.point.x}
+							y={label.point.y + 4}
+							text-anchor="middle"
+							class="ring-seg-label"
+						>
+							{label.text}
+						</text>
+					))}
+				</g>
+			</svg>
+			<div class="ring-center">
+				<div class="rc-value">{gt(total)}</div>
+				<div class="rc-label">CO₂-equivalents · {year}</div>
+			</div>
+		</div>
+	</div>
 
-  <aside class="panel sector-panel">
-    <div class="panel-scroll" data-sector-panel>
-      <h2>Global Emissions by sector</h2>
-      <div class="sector-list">
-        {items.map((item) => (
-          <button type="button" class="sector-row" data-sector-select={item.id}>
-            <span class="swatch" style={`background:${item.color}`} />
-            <span class="legend-name">{item.label}</span>
-            <span class="legend-share">{pct(item.share)}</span>
-          </button>
-        ))}
-      </div>
-      <p class="panel-hint">
-        Global sector size is not a personal footprint: electricity and industry
-        include power and materials for the whole economy. Individual choices
-        act mainly through transport, buildings, food and goods.
-      </p>
-      <p class="panel-hint">
-        Click a sector to see what it includes, what it does not include, and
-        where it touches daily life.
-      </p>
-    </div>
-    <SourceNote names={sourceNames} />
-  </aside>
+	<aside class="panel sector-panel">
+		<div class="panel-scroll" data-sector-panel>
+			<h2>Global Emissions by sector</h2>
+			<div class="sector-list">
+				{items.map((item) => (
+					<button type="button" class="sector-row" data-sector-select={item.id}>
+						<span class="swatch" style={`background:${item.color}`} />
+						<span class="legend-name">{item.label}</span>
+						<span class="legend-share">{pct(item.share)}</span>
+					</button>
+				))}
+			</div>
+			<p class="panel-hint">
+				Global sector size is not a personal footprint: electricity and industry
+				include power and materials for the whole economy. Individual choices
+				act mainly through transport, buildings, food and goods.
+			</p>
+			<p class="panel-hint">
+				Click a sector to see what it includes, what it does not include, and
+				where it touches daily life.
+			</p>
+		</div>
+		<SourceNote names={sourceNames} />
+	</aside>
 
-  <script type="application/json" data-sector-data set:html={JSON.stringify({ items, year, sourceLinks })} />
+	<script
+		type="application/json"
+		data-sector-data
+		set:html={JSON.stringify({ items, year, sourceLinks })}
+	/>
 </div>
 
 <script>
-  import { arcLabelPoint, buildArcs } from "../lib/ring";
+	import { arcLabelPoint, buildArcs } from "../lib/ring";
 
-  type Detail = {
-    includes: string;
-    excludes: string;
-    daily: string;
-    why: string;
-    source: string;
-  };
-  type Contributor = {
-    label: string;
-    share: number;
-    valueMt: number;
-    mix: number;
-    relative: number;
-    color: string;
-  };
-  type Item = {
-    id: string;
-    label: string;
-    short: string;
-    share: number;
-    valueMt: number;
-    color: string;
-    detail: Detail;
-    contributors: {
-      topShare: Contributor[];
-      topRelative: Contributor[];
-      bottomRelative: Contributor[];
-    };
-  };
+	type Detail = {
+		includes: string;
+		excludes: string;
+		daily: string;
+		why: string;
+		source: string;
+	};
+	type Contributor = {
+		label: string;
+		share: number;
+		valueMt: number;
+		mix: number;
+		relative: number;
+		color: string;
+	};
+	type Item = {
+		id: string;
+		label: string;
+		short: string;
+		share: number;
+		valueMt: number;
+		color: string;
+		detail: Detail;
+		contributors: {
+			topShare: Contributor[];
+			topRelative: Contributor[];
+			bottomRelative: Contributor[];
+		};
+	};
 
-  const CX = 380;
-  const CY = 380;
-  const OUTER_R = 330;
-  const OUTER_INNER = 215;
-  const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
-  const START = -Math.PI / 2;
-  const TAU = Math.PI * 2;
-  const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-  const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
-  const escape = (value: string) =>
-    value.replace(/[&<>"]/g, (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
-    );
+	const CX = 380;
+	const CY = 380;
+	const OUTER_R = 330;
+	const OUTER_INNER = 215;
+	const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
+	const START = -Math.PI / 2;
+	const TAU = Math.PI * 2;
+	const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+	const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
+	const escape = (value: string) =>
+		value.replace(
+			/[&<>"]/g,
+			(char) =>
+				({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ??
+				char,
+		);
 
-  document.querySelectorAll<HTMLElement>("[data-sector-root]").forEach((root) => {
-    const dataEl = root.querySelector<HTMLScriptElement>("[data-sector-data]");
-    if (!dataEl) return;
-    const data: {
-    items: Item[];
-    year: number;
-    sourceLinks: { name: string; anchor: string }[];
-  } = JSON.parse(dataEl.textContent || "{}");
-    const svg = root.querySelector<SVGSVGElement>(".sector-svg");
-    const panel = root.querySelector<HTMLElement>("[data-sector-panel]");
-    if (!svg || !panel) return;
-    let selected: Item | null = null;
-    let rotation = START;
-    let rotationRaf = 0;
+	document
+		.querySelectorAll<HTMLElement>("[data-sector-root]")
+		.forEach((root) => {
+			const dataEl =
+				root.querySelector<HTMLScriptElement>("[data-sector-data]");
+			if (!dataEl) return;
+			const data: {
+				items: Item[];
+				year: number;
+				sourceLinks: { name: string; anchor: string }[];
+			} = JSON.parse(dataEl.textContent || "{}");
+			const svg = root.querySelector<SVGSVGElement>(".sector-svg");
+			const panel = root.querySelector<HTMLElement>("[data-sector-panel]");
+			if (!svg || !panel) return;
+			let selected: Item | null = null;
+			let rotation = START;
+			let rotationRaf = 0;
 
-    const renderRing = () => {
-      const arcs = buildArcs(
-        data.items.map((item) => ({
-          id: item.id,
-          label: item.label,
-          share: item.share,
-          color: item.color,
-        })),
-        CX,
-        CY,
-        OUTER_R,
-        OUTER_INNER,
-        0.006,
-        rotation,
-      );
-      const labels = arcs
-        .map((arc) => {
-          const item = data.items.find((candidate) => candidate.id === arc.id);
-          if (!item || item.share < 0.05) return "";
-          const text = item.short;
-          const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
-          if (arcLength < text.length * 6.8 + 14) return "";
-          const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
-          return `<text x="${point.x}" y="${point.y + 4}" text-anchor="middle" class="ring-seg-label">${escape(text)}</text>`;
-        })
-        .join("");
-      svg.innerHTML = `
+			const renderRing = () => {
+				const arcs = buildArcs(
+					data.items.map((item) => ({
+						id: item.id,
+						label: item.label,
+						share: item.share,
+						color: item.color,
+					})),
+					CX,
+					CY,
+					OUTER_R,
+					OUTER_INNER,
+					0.006,
+					rotation,
+				);
+				const labels = arcs
+					.map((arc) => {
+						const item = data.items.find(
+							(candidate) => candidate.id === arc.id,
+						);
+						if (!item || item.share < 0.05) return "";
+						const text = item.short;
+						const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
+						if (arcLength < text.length * 6.8 + 14) return "";
+						const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+						return `<text x="${point.x}" y="${point.y + 4}" text-anchor="middle" class="ring-seg-label">${escape(text)}</text>`;
+					})
+					.join("");
+				svg.innerHTML = `
         <g class="ring ring-outer">${arcs
-          .map((arc) => {
-            const isSelected = selected?.id === arc.id;
-            const isContext = selected != null && !isSelected;
-            return `<path class="arc outer${isSelected ? " is-selected" : ""}${
-              isContext ? " is-context" : ""
-            }" d="${arc.path}" fill="${arc.color}" data-id="${arc.id}" tabindex="0" role="button" aria-label="${escape(
-              `${arc.label}: ${pct(arc.share)}`,
-            )}"><title>${escape(arc.label)}</title></path>`;
-          })
-          .join("")}</g>
+					.map((arc) => {
+						const isSelected = selected?.id === arc.id;
+						const isContext = selected != null && !isSelected;
+						return `<path class="arc outer${isSelected ? " is-selected" : ""}${
+							isContext ? " is-context" : ""
+						}" d="${arc.path}" fill="${arc.color}" data-id="${arc.id}" tabindex="0" role="button" aria-label="${escape(
+							`${arc.label}: ${pct(arc.share)}`,
+						)}"><title>${escape(arc.label)}</title></path>`;
+					})
+					.join("")}</g>
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
-    };
+			};
 
-    const contributorRows = (
-      rows: Contributor[],
-      mode: "share" | "relative",
-      scaleMax?: number,
-    ) => {
-      if (!rows.length)
-        return `<p class="panel-hint">No country breakdown available for this sector.</p>`;
-      const max =
-        scaleMax ??
-        Math.max(
-          ...rows.map((row) => (mode === "share" ? row.share : row.relative)),
-          0.0001,
-        );
-      return `<div class="sector-country-list">${rows
-        .map((row) => {
-          const value = mode === "share" ? row.share : row.relative;
-          return `<div class="sc-row" title="${escape(row.label)}: ${pct(
-            row.share,
-          )} of global sector · ${pct(row.mix)} of the country's emissions · ${row.relative.toFixed(
-            2,
-          )}× the global sector share">
+			const contributorRows = (
+				rows: Contributor[],
+				mode: "share" | "relative",
+				scaleMax?: number,
+			) => {
+				if (!rows.length)
+					return `<p class="panel-hint">No country breakdown available for this sector.</p>`;
+				const max =
+					scaleMax ??
+					Math.max(
+						...rows.map((row) => (mode === "share" ? row.share : row.relative)),
+						0.0001,
+					);
+				return `<div class="sector-country-list">${rows
+					.map((row) => {
+						const value = mode === "share" ? row.share : row.relative;
+						return `<div class="sc-row" title="${escape(row.label)}: ${pct(
+							row.share,
+						)} of global sector · ${pct(row.mix)} of the country's emissions · ${row.relative.toFixed(
+							2,
+						)}× the global sector share">
             <span class="sc-name"><i style="background:${row.color}"></i>${escape(row.label)}</span>
             <span class="sc-track"><span style="width:${(value / max) * 100}%;background:${row.color}"></span></span>
             <span class="sc-value">${
-              mode === "share"
-                ? pct(row.share)
-                : `${row.relative.toFixed(1)}× <em>${pct(row.mix)}</em>`
-            }</span>
+							mode === "share"
+								? pct(row.share)
+								: `${row.relative.toFixed(1)}× <em>${pct(row.mix)}</em>`
+						}</span>
           </div>`;
-        })
-        .join("")}</div>`;
-    };
+					})
+					.join("")}</div>`;
+			};
 
-    const defaultHTML = () => `
+			const defaultHTML = () => `
       <h2>Global Emissions by sector</h2>
       <div class="sector-list">${data.items
-        .map(
-          (item) => `<button type="button" class="sector-row" data-sector-select="${item.id}"><span class="swatch" style="background:${item.color}"></span><span class="legend-name">${escape(
-            item.label,
-          )}</span><span class="legend-share">${pct(item.share)}</span></button>`,
-        )
-        .join("")}</div>
-      <p class="panel-hint">Global sectors include industry and power for the whole economy. Personal choices act mainly through transport, buildings, food and goods.</p>
+				.map(
+					(item) =>
+						`<button type="button" class="sector-row" data-sector-select="${item.id}"><span class="swatch" style="background:${item.color}"></span><span class="legend-name">${escape(
+							item.label,
+						)}</span><span class="legend-share">${pct(item.share)}</span></button>`,
+				)
+				.join("")}</div>
+      <p class="panel-hint">Personal choices mostly affect emissions in transport, buildings, food and goods.</p>
     `;
 
-    const detailHTML = (item: Item) => {
-      const relativeMax = Math.max(
-        ...item.contributors.topRelative.map((row) => row.relative),
-        0.0001,
-      );
-      return `
+			const detailHTML = (item: Item) => {
+				const relativeMax = Math.max(
+					...item.contributors.topRelative.map((row) => row.relative),
+					0.0001,
+				);
+				// <h4>Why it matters</h4><p>${escape(item.detail.why)}</p>
+				return `
       <div class="panel-breadcrumb">
         <button type="button" class="crumb-back" data-sector-back>←</button>
         <span>All sectors</span><span class="crumb-sep">/</span>
@@ -311,112 +339,107 @@ const labels = arcs
         <h4>What it includes</h4><p>${escape(item.detail.includes)}</p>
         <h4>What it does not include</h4><p>${escape(item.detail.excludes)}</p>
         <h4>In daily life</h4><p>${escape(item.detail.daily)}</p>
-        <h4>Why it matters</h4><p>${escape(item.detail.why)}</p>
+
       </div>
       <h4 class="sector-list-head">Largest contributors to this sector</h4>
       ${contributorRows(item.contributors.topShare, "share")}
       <h4 class="sector-list-head">Most concentrated in this sector</h4>
-      <p class="sector-list-sub">Sector share ÷ global sector share. 1× = world average. Both lists share one scale.</p>
+      <p class="sector-list-sub">Sector share ÷ global sector share. 1× = world average.</p>
       ${contributorRows(item.contributors.topRelative, "relative", relativeMax)}
       <h4 class="sector-list-head">Least concentrated in this sector</h4>
       <p class="sector-list-sub">Countries with at least 5 Mt CO₂e in this sector.</p>
       ${contributorRows(item.contributors.bottomRelative, "relative", relativeMax)}
-      <p class="sector-source">${data.sourceLinks
-        .filter(
-          (_, index) =>
-            index === 0 || /ipcc/i.test(item.detail.source),
-        )
-        .map(
-          (link) =>
-            `<a class="source-link" href="/about#${link.anchor}" title="${escape(link.name)}">source</a>`,
-        )
-        .join(" · ")}</p>
     `;
-    };
+			};
 
-    const renderPanel = () => {
-      panel.innerHTML = selected ? detailHTML(selected) : defaultHTML();
-      panel.scrollTop = 0;
-    };
+			const renderPanel = () => {
+				panel.innerHTML = selected ? detailHTML(selected) : defaultHTML();
+				panel.scrollTop = 0;
+			};
 
-    const targetRotation = () => {
-      if (!selected) return START;
-      let cursor = 0;
-      for (const item of data.items) {
-        if (item.id === selected.id) {
-          return -(cursor + item.share / 2) * TAU;
-        }
-        cursor += item.share;
-      }
-      return START;
-    };
+			const targetRotation = () => {
+				if (!selected) return START;
+				let cursor = 0;
+				for (const item of data.items) {
+					if (item.id === selected.id) {
+						return -(cursor + item.share / 2) * TAU;
+					}
+					cursor += item.share;
+				}
+				return START;
+			};
 
-    const animateTo = (target: number) => {
-      cancelAnimationFrame(rotationRaf);
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        rotation = target;
-        renderRing();
-        return;
-      }
-      const from = rotation;
-      if (Math.abs(from - target) < 0.0001) {
-        renderRing();
-        return;
-      }
-      const t0 = performance.now();
-      const step = (time: number) => {
-        const k = Math.min(1, (time - t0) / 420);
-        const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
-        rotation = from + (target - from) * e;
-        renderRing();
-        if (k < 1) rotationRaf = requestAnimationFrame(step);
-      };
-      rotationRaf = requestAnimationFrame(step);
-    };
+			const animateTo = (target: number) => {
+				cancelAnimationFrame(rotationRaf);
+				if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					rotation = target;
+					renderRing();
+					return;
+				}
+				const from = rotation;
+				if (Math.abs(from - target) < 0.0001) {
+					renderRing();
+					return;
+				}
+				const t0 = performance.now();
+				const step = (time: number) => {
+					const k = Math.min(1, (time - t0) / 420);
+					const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+					rotation = from + (target - from) * e;
+					renderRing();
+					if (k < 1) rotationRaf = requestAnimationFrame(step);
+				};
+				rotationRaf = requestAnimationFrame(step);
+			};
 
-    const render = () => {
-      root.classList.toggle("is-detail", selected != null);
-      renderRing();
-      renderPanel();
-      animateTo(targetRotation());
-    };
+			const render = () => {
+				root.classList.toggle("is-detail", selected != null);
+				renderRing();
+				renderPanel();
+				animateTo(targetRotation());
+			};
 
-    const select = (id: string) => {
-      selected = selected?.id === id ? null : (data.items.find((item) => item.id === id) ?? null);
-      render();
-    };
+			const select = (id: string) => {
+				selected =
+					selected?.id === id
+						? null
+						: (data.items.find((item) => item.id === id) ?? null);
+				render();
+			};
 
-    root.addEventListener("click", (event) => {
-      const target = event.target as Element;
-      if (target.closest("[data-sector-back]")) {
-        selected = null;
-        render();
-        return;
-      }
-      const arc = target.closest<HTMLElement>(".arc[data-id]");
-      if (arc?.dataset.id) {
-        select(arc.dataset.id);
-        return;
-      }
-      const row = target.closest<HTMLElement>("[data-sector-select]");
-      if (row?.dataset.sectorSelect) select(row.dataset.sectorSelect);
-    });
+			root.addEventListener("click", (event) => {
+				const target = event.target as Element;
+				if (target.closest("[data-sector-back]")) {
+					selected = null;
+					render();
+					return;
+				}
+				const arc = target.closest<HTMLElement>(".arc[data-id]");
+				if (arc?.dataset.id) {
+					select(arc.dataset.id);
+					return;
+				}
+				const row = target.closest<HTMLElement>("[data-sector-select]");
+				if (row?.dataset.sectorSelect) select(row.dataset.sectorSelect);
+			});
 
-    svg.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      const arc = (event.target as Element).closest<HTMLElement>(".arc[data-id]");
-      if (!arc?.dataset.id) return;
-      event.preventDefault();
-      select(arc.dataset.id);
-    });
+			svg.addEventListener("keydown", (event) => {
+				if (event.key !== "Enter" && event.key !== " ") return;
+				const arc = (event.target as Element).closest<HTMLElement>(
+					".arc[data-id]",
+				);
+				if (!arc?.dataset.id) return;
+				event.preventDefault();
+				select(arc.dataset.id);
+			});
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && selected) {
-        selected = null;
-        render();
-      }
-    });
+			document.addEventListener("keydown", (event) => {
+				if (event.key === "Escape" && selected) {
+					selected = null;
+					render();
+				}
+			});
 
-    render();
-  });
+			render();
+		});
 </script>

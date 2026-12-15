@@ -5,8 +5,8 @@ import { arcLabelPoint, buildArcs } from "../lib/ring";
 import type { CountryData, CountryNode } from "../lib/country";
 
 interface Props {
-  data: CountryData;
-  sourceName: string;
+	data: CountryData;
+	sourceName: string;
 }
 const { data, sourceName } = Astro.props;
 
@@ -20,661 +20,761 @@ const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 
 const valueOf = (node: CountryNode) => node.trade ?? node.share;
 const shortById = Object.fromEntries(
-  data.items.map((node) => [node.id, node.short]),
+	data.items.map((node) => [node.id, node.short]),
 );
 const arcsOuter = buildArcs(
-  data.items.map((node) => ({
-    id: node.id,
-    label: node.label,
-    share: valueOf(node),
-    color: node.color,
-  })),
-  CX,
-  CY,
-  OUTER_R,
-  OUTER_INNER,
+	data.items.map((node) => ({
+		id: node.id,
+		label: node.label,
+		share: valueOf(node),
+		color: node.color,
+	})),
+	CX,
+	CY,
+	OUTER_R,
+	OUTER_INNER,
 );
 const arcsInner = buildArcs(
-  data.items.map((node) => ({
-    id: node.id,
-    label: node.label,
-    share: node.pop,
-    color: node.color,
-  })),
-  CX,
-  CY,
-  INNER_R,
-  INNER_INNER,
+	data.items.map((node) => ({
+		id: node.id,
+		label: node.label,
+		share: node.pop,
+		color: node.color,
+	})),
+	CX,
+	CY,
+	INNER_R,
+	INNER_INNER,
 );
 
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
-const ratioWidth = (ratio: number) => `${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
+const ratioWidth = (ratio: number) =>
+	`${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
 const displayValue = (node: CountryNode) => node.trade ?? node.share;
 const displayRatio = (node: CountryNode) =>
-  node.pop > 0 ? displayValue(node) / node.pop : 0;
+	node.pop > 0 ? displayValue(node) / node.pop : 0;
 
 const screenReaderRows = data.items
-  .map(
-    (node) =>
-      `${node.label}: ${pct(displayValue(node))} of consumption-based emissions, ${pct(node.pop)} of population`,
-  )
-  .join("; ");
+	.map(
+		(node) =>
+			`${node.label}: ${pct(displayValue(node))} of consumption-based emissions, ${pct(node.pop)} of population`,
+	)
+	.join("; ");
 ---
 
 <div class="country-root" data-country-root>
-  <div class="ring-stage">
-    <p class="ring-axis-label" data-axis-label>
-      <span data-axis-label-title>Outer ring</span>
-      <strong data-axis-label-detail>% of global consumption-based CO₂</strong>
-    </p>
-    <button type="button" class="group-open" data-group-open hidden>
-      See components →
-    </button>
-    <div class="ring-selection" data-ring-selection hidden></div>
-    <div class="ring-wrap">
-      <svg
-        class="country-svg"
-        viewBox="0 0 820 820"
-        role="group"
-        aria-label={`CO2 emissions by country. ${screenReaderRows}`}
-      >
-        <g class="ring ring-inner" aria-hidden="true">
-          {arcsInner.map((arc) => (
-            <path
-              class="arc inner"
-              d={arc.path}
-              fill={arc.color}
-              data-id={arc.id}
-              data-ring="inner"
-            />
-          ))}
-        </g>
-        <g class="ring ring-outer" aria-hidden="true">
-          {arcsOuter.map((arc) => (
-            <path
-              class="arc outer"
-              d={arc.path}
-              fill={arc.color}
-              data-id={arc.id}
-              data-ring="outer"
-              tabindex="0"
-              role="button"
-              aria-label={`${arc.label}: ${pct(arc.share)} of emissions`}
-            >
-              <title>{arc.label}</title>
-            </path>
-          ))}
-        </g>
-        <g class="ring-labels" pointer-events="none">
-          {arcsOuter
-            .filter((arc) => arc.frac >= 0.035)
-            .map((arc) => {
-              const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
-              return (
-                <text
-                  x={point.x}
-                  y={point.y + 4}
-                  text-anchor="middle"
-                  class="ring-seg-label"
-                >
-                  {shortById[arc.id] ?? arc.label}
-                </text>
-              );
-            })}
-        </g>
-      </svg>
-      <div class="ring-center" data-ring-center>
-        <div class="rc-inner">
-          <span>Inner ring</span>
-          <strong>share of world population</strong>
-        </div>
-      </div>
-    </div>
-    <div class="ring-tip" data-ring-tip hidden></div>
-  </div>
+	<div class="ring-stage">
+		<p class="ring-axis-label" data-axis-label>
+			<span data-axis-label-title>Outer ring</span>
+			<strong data-axis-label-detail>% of global consumption-based CO₂</strong>
+		</p>
+		<button type="button" class="group-open" data-group-open hidden>
+			See components →
+		</button>
+		<div class="ring-selection" data-ring-selection hidden></div>
+		<div class="ring-wrap">
+			<svg
+				class="country-svg"
+				viewBox="0 0 820 820"
+				role="group"
+				aria-label={`CO2 emissions by country. ${screenReaderRows}`}
+			>
+				<g class="ring ring-inner" aria-hidden="true">
+					{arcsInner.map((arc) => (
+						<path
+							class="arc inner"
+							d={arc.path}
+							fill={arc.color}
+							data-id={arc.id}
+							data-ring="inner"
+						/>
+					))}
+				</g>
+				<g class="ring ring-outer" aria-hidden="true">
+					{arcsOuter.map((arc) => (
+						<path
+							class="arc outer"
+							d={arc.path}
+							fill={arc.color}
+							data-id={arc.id}
+							data-ring="outer"
+							tabindex="0"
+							role="button"
+							aria-label={`${arc.label}: ${pct(arc.share)} of emissions`}
+						>
+							<title>{arc.label}</title>
+						</path>
+					))}
+				</g>
+				<g class="ring-labels" pointer-events="none">
+					{arcsOuter
+						.filter((arc) => arc.frac >= 0.035)
+						.map((arc) => {
+							const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+							return (
+								<text
+									x={point.x}
+									y={point.y + 4}
+									text-anchor="middle"
+									class="ring-seg-label"
+								>
+									{shortById[arc.id] ?? arc.label}
+								</text>
+							);
+						})}
+				</g>
+			</svg>
+			<div class="ring-center" data-ring-center>
+				<div class="rc-inner">
+					<span>Inner ring</span>
+					<strong>share of world population</strong>
+				</div>
+			</div>
+		</div>
+		<div class="ring-tip" data-ring-tip hidden></div>
+	</div>
 
-  <aside class="panel country-panel">
-    <div class="panel-top">
-      <div class="mode-toggle" role="group" aria-label="Accounting lens">
-        <button type="button" data-mode="produced" aria-pressed="false">
-          Produced <span>{data.year}</span>
-        </button>
-        <button type="button" class="active" data-mode="consumed" aria-pressed="true">
-          Consumed <span>{data.consumptionYear}</span>
-        </button>
-      </div>
-      <div class="panel-scroll" data-panel-content>
-        <h2>Global Emissions by Country</h2>
-        <p class="panel-lede">Click any segment to inspect it.</p>
-        <div class="seg-head">
-          <span>Country</span>
-          <span>Share</span>
-          <span title="Selected-lens share divided by population share">× avg</span>
-        </div>
-        <div class="seg-list" data-seg-list>
-          {data.items.map((node) => (
-            <button
-              type="button"
-              class="seg-row"
-              data-select={node.id}
-              aria-label={`${node.label}, ${pct(displayValue(node))} of consumption-based emissions`}
-            >
-              <span class="swatch" style={`background:${node.color}`}></span>
-              <span class="seg-name">{node.label}</span>
-              <span class="seg-val">{pct(displayValue(node))}</span>
-              <span class="ratio-cell">
-                <span class="ratio-track">
-                  <span
-                    style={`width:${ratioWidth(displayRatio(node))};background:${node.color}`}
-                  />
-                </span>
-                <span class="ratio-val">
-                  {displayRatio(node).toFixed(1)}×
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-        <button type="button" class="all-countries" data-open-table>
-          Find any of {data.table.length} countries →
-        </button>
-      </div>
-    </div>
-    <p class="panel-consumption-note" data-consumption-note>
-      Consumption-based emissions count what a country consumes, wherever it is
-      produced; production-based emissions count what is released on its
-      territory.
-    </p>
-    <SourceNote names={[sourceName]} />
-  </aside>
+	<aside class="panel country-panel">
+		<div class="panel-top">
+			<div class="mode-toggle" role="group" aria-label="Accounting lens">
+				<button type="button" data-mode="produced" aria-pressed="false">
+					Produced <span>{data.year}</span>
+				</button>
+				<button
+					type="button"
+					class="active"
+					data-mode="consumed"
+					aria-pressed="true"
+				>
+					Consumed <span>{data.consumptionYear}</span>
+				</button>
+			</div>
+			<div class="panel-scroll" data-panel-content>
+				<h2>Global Emissions by Country</h2>
+				<p class="panel-lede">Click any segment to inspect it.</p>
+				<div class="seg-head">
+					<span>Country</span>
+					<span>Share</span>
+					<span title="Selected-lens share divided by population share">
+						× avg
+					</span>
+				</div>
+				<div class="seg-list" data-seg-list>
+					{data.items.map((node) => (
+						<button
+							type="button"
+							class="seg-row"
+							data-select={node.id}
+							aria-label={`${node.label}, ${pct(displayValue(node))} of consumption-based emissions`}
+						>
+							<span class="swatch" style={`background:${node.color}`}></span>
+							<span class="seg-name">{node.label}</span>
+							<span class="seg-val">{pct(displayValue(node))}</span>
+							<span class="ratio-cell">
+								<span class="ratio-track">
+									<span
+										style={`width:${ratioWidth(displayRatio(node))};background:${node.color}`}
+									/>
+								</span>
+								<span class="ratio-val">{displayRatio(node).toFixed(1)}×</span>
+							</span>
+						</button>
+					))}
+				</div>
+				<button type="button" class="all-countries" data-open-table>
+					Find any of {data.table.length} countries →
+				</button>
+			</div>
+		</div>
+		<p class="panel-consumption-note" data-consumption-note>
+			Consumption-based emissions count what a country consumes, no matter where
+			the emission is produced. Production-based emissions count what is
+			released on its territory.{" "}
+			<a
+				class="source-link"
+				href={`/about#${sourceAnchor(sourceName)}`}
+				title={sourceName}
+			>
+				source
+			</a>
+		</p>
+	</aside>
 
-  <div
-    class="country-table-overlay"
-    data-table-overlay
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="country-table-title"
-    hidden
-  >
-    <div class="ct-head">
-      <div>
-        <div class="panel-kicker">All countries · {data.year}</div>
-        <h2 id="country-table-title">Every country in the data</h2>
-      </div>
-      <button type="button" class="ct-close" data-close-table aria-label="Close table">×</button>
-    </div>
-    <div class="ct-tools">
-      <input
-        type="search"
-        class="ct-search"
-        placeholder="Search countries…"
-        aria-label="Search countries"
-        data-table-search
-      />
-      <span class="ct-count" data-table-count></span>
-    </div>
-    <div class="ct-scroll">
-      <table class="ct-table">
-        <thead>
-          <tr>
-            <th><button type="button" class="ct-sort" data-sort="label">Country</button></th>
-            <th><button type="button" class="ct-sort" data-sort="share" title="Share under the selected Produced or Consumed lens">Share</button></th>
-            <th class="ct-mt"><button type="button" class="ct-sort" data-sort="mt">Mt CO₂</button></th>
-            <th class="ct-pop"><button type="button" class="ct-sort" data-sort="pop">Pop. share</button></th>
-            <th><button type="button" class="ct-sort" data-sort="perCapita">Per person</button></th>
-            <th class="ct-ratio"><button type="button" class="ct-sort" data-sort="ratio" title="Selected-lens share divided by population share">Ratio</button></th>
-            <th class="ct-cum"><button type="button" class="ct-sort" data-sort="cumulative">Cumulative</button></th>
-          </tr>
-        </thead>
-        <tbody data-table-body></tbody>
-      </table>
-    </div>
-    <p class="ct-foot">
-      The ring bundles the EU-27; the table lists its member states individually.
-      Share and ratio follow the selected Produced/Consumed lens; Mt CO₂,
-      population share, per-person and cumulative values are territorial or
-      current. Per-person values are national averages. Cumulative values are
-      shown where available. <a
-        class="source-link"
-        href={`/about#${sourceAnchor(sourceName)}`}
-        title={sourceName}
-      >source</a>.
-    </p>
-  </div>
+	<div
+		class="country-table-overlay"
+		data-table-overlay
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="country-table-title"
+		hidden
+	>
+		<div class="ct-head">
+			<div>
+				<div class="panel-kicker">All countries · {data.year}</div>
+				<h2 id="country-table-title">Every country in the data</h2>
+			</div>
+			<button
+				type="button"
+				class="ct-close"
+				data-close-table
+				aria-label="Close table"
+			>
+				×
+			</button>
+		</div>
+		<div class="ct-tools">
+			<input
+				type="search"
+				class="ct-search"
+				placeholder="Search countries…"
+				aria-label="Search countries"
+				data-table-search
+			/>
+			<span class="ct-count" data-table-count></span>
+		</div>
+		<div class="ct-scroll">
+			<table class="ct-table">
+				<thead>
+					<tr>
+						<th>
+							<button type="button" class="ct-sort" data-sort="label">
+								Country
+							</button>
+						</th>
+						<th>
+							<button
+								type="button"
+								class="ct-sort"
+								data-sort="share"
+								title="Share under the selected Produced or Consumed lens"
+							>
+								Share
+							</button>
+						</th>
+						<th class="ct-mt">
+							<button type="button" class="ct-sort" data-sort="mt">
+								Mt CO₂
+							</button>
+						</th>
+						<th class="ct-pop">
+							<button type="button" class="ct-sort" data-sort="pop">
+								Pop. share
+							</button>
+						</th>
+						<th>
+							<button type="button" class="ct-sort" data-sort="perCapita">
+								Per person
+							</button>
+						</th>
+						<th class="ct-ratio">
+							<button
+								type="button"
+								class="ct-sort"
+								data-sort="ratio"
+								title="Selected-lens share divided by population share"
+							>
+								Ratio
+							</button>
+						</th>
+						<th class="ct-cum">
+							<button type="button" class="ct-sort" data-sort="cumulative">
+								Cumulative
+							</button>
+						</th>
+					</tr>
+				</thead>
+				<tbody data-table-body></tbody>
+			</table>
+		</div>
+		<p class="ct-foot">
+			The ring bundles the EU-27; the table lists its member states
+			individually. Share and ratio follow the selected Produced/Consumed lens;
+			Mt CO₂, population share, per-person and cumulative values are territorial
+			or current. Per-person values are national averages. Cumulative values are
+			shown where available.{" "}
+			<a
+				class="source-link"
+				href={`/about#${sourceAnchor(sourceName)}`}
+				title={sourceName}
+			>
+				source
+			</a>
+			.
+		</p>
+	</div>
 
-  <script type="application/json" data-country-data set:html={JSON.stringify(data)} />
+	<script
+		type="application/json"
+		data-country-data
+		set:html={JSON.stringify(data)}
+	/>
 </div>
 
 <script>
-  import { annularPath, arcLabelPoint, buildArcs } from "../lib/ring";
+	import { annularPath, arcLabelPoint, buildArcs } from "../lib/ring";
 
-  type Node = {
-    id: string;
-    label: string;
-    short: string;
-    color: string;
-    share: number;
-    pop: number;
-    mt: number;
-    perCapita: number;
-    cumulative: number | null;
-    trade: number | null;
-    group?: "EU" | "ROW";
-    memberCount?: number;
-    members?: Node[];
-    allMembers?: Node[];
-  };
-  type Detail = {
-    sectorYear?: number;
-    sectorMix: { label: string; share: number; color: string }[];
-    fuelMix: { label: string; share: number; color: string }[];
-  };
-  type CountryRow = {
-    id: string;
-    label: string;
-    iso?: string;
-    group?: "EU" | "ROW";
-    color: string;
-    share: number;
-    pop: number;
-    mt: number;
-    perCapita: number;
-    ratio: number;
-    cumulative: number | null;
-    trade: number | null;
-  };
-  type Data = {
-    year: number;
-    consumptionYear: number;
-    worldTotalMt: number;
-    items: Node[];
-    details: Record<string, Detail>;
-    table: CountryRow[];
-  };
+	type Node = {
+		id: string;
+		label: string;
+		short: string;
+		color: string;
+		share: number;
+		pop: number;
+		mt: number;
+		perCapita: number;
+		cumulative: number | null;
+		trade: number | null;
+		group?: "EU" | "ROW";
+		memberCount?: number;
+		members?: Node[];
+		allMembers?: Node[];
+	};
+	type Detail = {
+		sectorYear?: number;
+		sectorMix: { label: string; share: number; color: string }[];
+		fuelMix: { label: string; share: number; color: string }[];
+	};
+	type CountryRow = {
+		id: string;
+		label: string;
+		iso?: string;
+		group?: "EU" | "ROW";
+		color: string;
+		share: number;
+		pop: number;
+		mt: number;
+		perCapita: number;
+		ratio: number;
+		cumulative: number | null;
+		trade: number | null;
+	};
+	type Data = {
+		year: number;
+		consumptionYear: number;
+		worldTotalMt: number;
+		items: Node[];
+		details: Record<string, Detail>;
+		table: CountryRow[];
+	};
 
-  const START = -Math.PI / 2;
-  const TAU = Math.PI * 2;
-  const CX = 410;
-  const CY = 410;
-  const OUTER_R = 340;
-  const OUTER_INNER = 260;
-  const INNER_R = 194;
-  const INNER_INNER = 134;
-  const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
+	const START = -Math.PI / 2;
+	const TAU = Math.PI * 2;
+	const CX = 410;
+	const CY = 410;
+	const OUTER_R = 340;
+	const OUTER_INNER = 260;
+	const INNER_R = 194;
+	const INNER_INNER = 134;
+	const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 
-  const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-  const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
-  const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
-  const escape = (value: string) =>
-    value.replace(/[&<>"]/g, (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
-    );
-  const slug = (value: string) =>
-    value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-  const ratioWidth = (ratio: number) => `${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+	const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
+	const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
+	const escape = (value: string) =>
+		value.replace(
+			/[&<>"]/g,
+			(char) =>
+				({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ??
+				char,
+		);
+	const slug = (value: string) =>
+		value
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/(^-|-$)/g, "");
+	const sum = (values: number[]) =>
+		values.reduce((total, value) => total + value, 0);
+	const ratioWidth = (ratio: number) =>
+		`${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  document.querySelectorAll<HTMLElement>("[data-country-root]").forEach((root) => {
-    const dataEl = root.querySelector<HTMLScriptElement>("[data-country-data]");
-    if (!dataEl) return;
-    const data: Data = JSON.parse(dataEl.textContent || "{}");
-    const svg = root.querySelector<SVGSVGElement>(".country-svg");
-    const axisTitle = root.querySelector<HTMLElement>("[data-axis-label-title]");
-    const axisDetail = root.querySelector<HTMLElement>("[data-axis-label-detail]");
-    const innerLabel = root.querySelector<HTMLElement>(".rc-inner strong");
-    const selectionBadge = root.querySelector<HTMLElement>("[data-ring-selection]");
-    const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
-    const panel = root.querySelector<HTMLElement>("[data-panel-content]");
-    const consumptionNote = root.querySelector<HTMLElement>(
-      "[data-consumption-note]",
-    );
-    const ringStage = root.querySelector<HTMLElement>(".ring-stage");
-    const ringWrap = root.querySelector<HTMLElement>(".ring-wrap");
-    const openButton = root.querySelector<HTMLButtonElement>("[data-group-open]");
-    const modeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-mode]")];
-    if (!svg || !tip || !panel) return;
+	document
+		.querySelectorAll<HTMLElement>("[data-country-root]")
+		.forEach((root) => {
+			const dataEl = root.querySelector<HTMLScriptElement>(
+				"[data-country-data]",
+			);
+			if (!dataEl) return;
+			const data: Data = JSON.parse(dataEl.textContent || "{}");
+			const svg = root.querySelector<SVGSVGElement>(".country-svg");
+			const axisTitle = root.querySelector<HTMLElement>(
+				"[data-axis-label-title]",
+			);
+			const axisDetail = root.querySelector<HTMLElement>(
+				"[data-axis-label-detail]",
+			);
+			const innerLabel = root.querySelector<HTMLElement>(".rc-inner strong");
+			const selectionBadge = root.querySelector<HTMLElement>(
+				"[data-ring-selection]",
+			);
+			const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
+			const panel = root.querySelector<HTMLElement>("[data-panel-content]");
+			const consumptionNote = root.querySelector<HTMLElement>(
+				"[data-consumption-note]",
+			);
+			const ringStage = root.querySelector<HTMLElement>(".ring-stage");
+			const ringWrap = root.querySelector<HTMLElement>(".ring-wrap");
+			const openButton =
+				root.querySelector<HTMLButtonElement>("[data-group-open]");
+			const modeButtons = [
+				...root.querySelectorAll<HTMLButtonElement>("[data-mode]"),
+			];
+			if (!svg || !tip || !panel) return;
 
-    let mode: "produced" | "consumed" = "consumed";
-    let expanded: Node | null = null;
-    let selected: Node | null = null;
-    let mixTab = 0;
-    let outerStart = START;
-    let innerStart = START;
-    let rotationRaf = 0;
-    let groupQuery = "";
-    let morphAnimating = false;
-    let morphRaf = 0;
-    let morphEl: SVGSVGElement | null = null;
-    let morphTimer = 0;
+			let mode: "produced" | "consumed" = "consumed";
+			let expanded: Node | null = null;
+			let selected: Node | null = null;
+			let mixTab = 0;
+			let outerStart = START;
+			let innerStart = START;
+			let rotationRaf = 0;
+			let groupQuery = "";
+			let morphAnimating = false;
+			let morphRaf = 0;
+			let morphEl: SVGSVGElement | null = null;
+			let morphTimer = 0;
 
-    const valueOf = (node: Node) =>
-      mode === "consumed" ? (node.trade ?? node.share) : node.share;
-    const ratioOf = (node: Node) =>
-      node.pop > 0 ? valueOf(node) / node.pop : 0;
+			const valueOf = (node: Node) =>
+				mode === "consumed" ? (node.trade ?? node.share) : node.share;
+			const ratioOf = (node: Node) =>
+				node.pop > 0 ? valueOf(node) / node.pop : 0;
 
-    const ringMembers = (group: Node | null) =>
-      group?.allMembers ?? group?.members ?? [];
-    const isGroupNode = (node: Node | null): node is Node =>
-      node != null && node.group != null && ringMembers(node).length > 0;
+			const ringMembers = (group: Node | null) =>
+				group?.allMembers ?? group?.members ?? [];
+			const isGroupNode = (node: Node | null): node is Node =>
+				node != null && node.group != null && ringMembers(node).length > 0;
 
-    const visibleNodes = (): { node: Node; parent: Node | null }[] => {
-      if (!expanded) return data.items.map((node) => ({ node, parent: null }));
-      return ringMembers(expanded).map((node) => ({
-        node,
-        parent: expanded,
-      }));
-    };
+			const visibleNodes = (): { node: Node; parent: Node | null }[] => {
+				if (!expanded)
+					return data.items.map((node) => ({ node, parent: null }));
+				return ringMembers(expanded).map((node) => ({
+					node,
+					parent: expanded,
+				}));
+			};
 
-    const findVisible = (id: string) =>
-      visibleNodes().find((entry) => entry.node.id === id) ?? null;
+			const findVisible = (id: string) =>
+				visibleNodes().find((entry) => entry.node.id === id) ?? null;
 
-    const positionVisible = (id: string, value: (node: Node) => number) => {
-      const visible = visibleNodes();
-      const total =
-        sum(visible.map(({ node }) => Math.max(0, value(node)))) || 1;
-      let cursor = 0;
-      for (const { node } of visible) {
-        const share = Math.max(0, value(node)) / total;
-        if (node.id === id) return { start: cursor, share };
-        cursor += share;
-      }
-      return null;
-    };
+			const positionVisible = (id: string, value: (node: Node) => number) => {
+				const visible = visibleNodes();
+				const total =
+					sum(visible.map(({ node }) => Math.max(0, value(node)))) || 1;
+				let cursor = 0;
+				for (const { node } of visible) {
+					const share = Math.max(0, value(node)) / total;
+					if (node.id === id) return { start: cursor, share };
+					cursor += share;
+				}
+				return null;
+			};
 
-    const targetAngles = () => {
-      if (selected) {
-        const outer = positionVisible(selected.id, valueOf);
-        const inner = positionVisible(selected.id, (node) => node.pop);
-        if (outer && inner) {
-          return {
-            outer: -(outer.start + outer.share / 2) * TAU,
-            inner: -(inner.start + inner.share / 2) * TAU,
-          };
-        }
-      }
-      return { outer: START, inner: START };
-    };
+			const targetAngles = () => {
+				if (selected) {
+					const outer = positionVisible(selected.id, valueOf);
+					const inner = positionVisible(selected.id, (node) => node.pop);
+					if (outer && inner) {
+						return {
+							outer: -(outer.start + outer.share / 2) * TAU,
+							inner: -(inner.start + inner.share / 2) * TAU,
+						};
+					}
+				}
+				return { outer: START, inner: START };
+			};
 
-    const renderRing = () => {
-      const visible = visibleNodes();
-      const outer = buildArcs(
-        visible.map(({ node }) => ({
-          id: node.id,
-          label: node.label,
-          share: valueOf(node),
-          color: node.color,
-        })),
-        CX,
-        CY,
-        OUTER_R,
-        OUTER_INNER,
-        0.006,
-        outerStart,
-      );
-      const inner = buildArcs(
-        visible.map(({ node }) => ({
-          id: node.id,
-          label: node.label,
-          share: node.pop,
-          color: node.color,
-        })),
-        CX,
-        CY,
-        INNER_R,
-        INNER_INNER,
-        0.006,
-        innerStart,
-      );
+			const renderRing = () => {
+				const visible = visibleNodes();
+				const outer = buildArcs(
+					visible.map(({ node }) => ({
+						id: node.id,
+						label: node.label,
+						share: valueOf(node),
+						color: node.color,
+					})),
+					CX,
+					CY,
+					OUTER_R,
+					OUTER_INNER,
+					0.006,
+					outerStart,
+				);
+				const inner = buildArcs(
+					visible.map(({ node }) => ({
+						id: node.id,
+						label: node.label,
+						share: node.pop,
+						color: node.color,
+					})),
+					CX,
+					CY,
+					INNER_R,
+					INNER_INNER,
+					0.006,
+					innerStart,
+				);
 
-      const selectedVisible =
-        selected != null && visible.some(({ node }) => node.id === selected?.id);
-      const selectedId = selectedVisible ? selected?.id : null;
-      const contextId = expanded?.id;
-      const groupMemberIds = new Set(ringMembers(expanded).map((node) => node.id));
+				const selectedVisible =
+					selected != null &&
+					visible.some(({ node }) => node.id === selected?.id);
+				const selectedId = selectedVisible ? selected?.id : null;
+				const contextId = expanded?.id;
+				const groupMemberIds = new Set(
+					ringMembers(expanded).map((node) => node.id),
+				);
 
-      const renderPath = (arc: (typeof outer)[number], ring: "outer" | "inner") => {
-        const isSelected = selectedId != null && arc.id === selectedId;
-        const isContext =
-          (selectedVisible && !isSelected) ||
-          (selected == null &&
-            contextId != null &&
-            !groupMemberIds.has(arc.id));
-        const classes = [
-          "arc",
-          ring,
-          isSelected ? "is-selected" : "",
-          isContext ? "is-context" : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
-        const label = `${arc.label}: ${pct(arc.frac)}`;
-        return `<path class="${classes}" d="${arc.path}" fill="${arc.color}" data-id="${arc.id}" data-ring="${ring}"${
-          ring === "outer"
-            ? ` tabindex="0" role="button" aria-label="${escape(label)}"`
-            : ' aria-hidden="true"'
-        }><title>${escape(arc.label)}</title></path>`;
-      };
+				const renderPath = (
+					arc: (typeof outer)[number],
+					ring: "outer" | "inner",
+				) => {
+					const isSelected = selectedId != null && arc.id === selectedId;
+					const isContext =
+						(selectedVisible && !isSelected) ||
+						(selected == null &&
+							contextId != null &&
+							!groupMemberIds.has(arc.id));
+					const classes = [
+						"arc",
+						ring,
+						isSelected ? "is-selected" : "",
+						isContext ? "is-context" : "",
+					]
+						.filter(Boolean)
+						.join(" ");
+					const label = `${arc.label}: ${pct(arc.frac)}`;
+					return `<path class="${classes}" d="${arc.path}" fill="${arc.color}" data-id="${arc.id}" data-ring="${ring}"${
+						ring === "outer"
+							? ` tabindex="0" role="button" aria-label="${escape(label)}"`
+							: ' aria-hidden="true"'
+					}><title>${escape(arc.label)}</title></path>`;
+				};
 
-      const labels = outer
-        .map((arc) => {
-          const entry = visible.find(({ node }) => node.id === arc.id);
-          if (!entry) return "";
-          const text = entry.node.short || entry.node.label;
-          const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
-          const estimatedWidth = text.length * 6.8 + 14;
-          if (arc.frac < 0.032 || arcLength < estimatedWidth) return "";
-          const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
-          return `<text x="${point.x.toFixed(1)}" y="${(point.y + 4).toFixed(1)}" text-anchor="middle" class="ring-seg-label">${escape(text)}</text>`;
-        })
-        .join("");
+				const labels = outer
+					.map((arc) => {
+						const entry = visible.find(({ node }) => node.id === arc.id);
+						if (!entry) return "";
+						const text = entry.node.short || entry.node.label;
+						const arcLength = (arc.endAngle - arc.startAngle) * LABEL_RADIUS;
+						const estimatedWidth = text.length * 6.8 + 14;
+						if (arc.frac < 0.032 || arcLength < estimatedWidth) return "";
+						const point = arcLabelPoint(CX, CY, LABEL_RADIUS, arc.midAngle);
+						return `<text x="${point.x.toFixed(1)}" y="${(point.y + 4).toFixed(1)}" text-anchor="middle" class="ring-seg-label">${escape(text)}</text>`;
+					})
+					.join("");
 
-      svg.innerHTML = `
+				svg.innerHTML = `
         <g class="ring ring-inner">${inner.map((arc) => renderPath(arc, "inner")).join("")}</g>
         <g class="ring ring-outer">${outer.map((arc) => renderPath(arc, "outer")).join("")}</g>
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
 
-      if (axisTitle) axisTitle.textContent = "Outer ring";
-      if (axisDetail) {
-        axisDetail.textContent = expanded
-          ? `% of ${expanded.label} emissions · ${pct(valueOf(expanded))} of world`
-          : mode === "consumed"
-            ? "% of global consumption-based CO₂"
-            : "% of global fossil CO₂ emissions";
-      }
-      if (innerLabel) {
-        innerLabel.textContent = expanded
-          ? `share of ${expanded.label} population`
-          : "share of world population";
-      }
-      if (selectionBadge) selectionBadge.hidden = true;
-    };
+				if (axisTitle) axisTitle.textContent = "Outer ring";
+				if (axisDetail) {
+					axisDetail.textContent = expanded
+						? `% of ${expanded.label} emissions · ${pct(valueOf(expanded))} of world`
+						: mode === "consumed"
+							? "% of global consumption-based CO₂"
+							: "% of global fossil CO₂ emissions";
+				}
+				if (innerLabel) {
+					innerLabel.textContent = expanded
+						? `share of ${expanded.label} population`
+						: "share of world population";
+				}
+				if (selectionBadge) selectionBadge.hidden = true;
+			};
 
-    const animateAngles = (toOuter: number, toInner: number) => {
-      cancelAnimationFrame(rotationRaf);
-      if (reducedMotion) {
-        outerStart = toOuter;
-        innerStart = toInner;
-        renderRing();
-        return;
-      }
-      const fromOuter = outerStart;
-      const fromInner = innerStart;
-      if (Math.abs(fromOuter - toOuter) < 0.0001 && Math.abs(fromInner - toInner) < 0.0001) {
-        renderRing();
-        return;
-      }
-      const t0 = performance.now();
-      const step = (time: number) => {
-        const k = Math.min(1, (time - t0) / 420);
-        const e = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
-        outerStart = fromOuter + (toOuter - fromOuter) * e;
-        innerStart = fromInner + (toInner - fromInner) * e;
-        renderRing();
-        if (k < 1) rotationRaf = requestAnimationFrame(step);
-      };
-      renderRing();
-      rotationRaf = requestAnimationFrame(step);
-    };
+			const animateAngles = (toOuter: number, toInner: number) => {
+				cancelAnimationFrame(rotationRaf);
+				if (reducedMotion) {
+					outerStart = toOuter;
+					innerStart = toInner;
+					renderRing();
+					return;
+				}
+				const fromOuter = outerStart;
+				const fromInner = innerStart;
+				if (
+					Math.abs(fromOuter - toOuter) < 0.0001 &&
+					Math.abs(fromInner - toInner) < 0.0001
+				) {
+					renderRing();
+					return;
+				}
+				const t0 = performance.now();
+				const step = (time: number) => {
+					const k = Math.min(1, (time - t0) / 420);
+					const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+					outerStart = fromOuter + (toOuter - fromOuter) * e;
+					innerStart = fromInner + (toInner - fromInner) * e;
+					renderRing();
+					if (k < 1) rotationRaf = requestAnimationFrame(step);
+				};
+				renderRing();
+				rotationRaf = requestAnimationFrame(step);
+			};
 
-    const updateOpenButton = () => {
-      if (!openButton) return;
-      const show =
-        selected != null &&
-        expanded == null &&
-        !morphAnimating &&
-        isGroupNode(selected);
-      openButton.hidden = !show;
-      if (show && selected) {
-        openButton.textContent =
-          selected.group === "EU"
-            ? `See ${ringMembers(selected).length} members →`
-            : "See countries →";
-      }
-    };
+			const updateOpenButton = () => {
+				if (!openButton) return;
+				const show =
+					selected != null &&
+					expanded == null &&
+					!morphAnimating &&
+					isGroupNode(selected);
+				openButton.hidden = !show;
+				if (show && selected) {
+					openButton.textContent =
+						selected.group === "EU"
+							? `See ${ringMembers(selected).length} members →`
+							: "See countries →";
+				}
+			};
 
-    const removeMorphLayer = () => {
-      morphEl?.remove();
-      morphEl = null;
-    };
+			const removeMorphLayer = () => {
+				morphEl?.remove();
+				morphEl = null;
+			};
 
-    const cancelMorph = (restore = true) => {
-      cancelAnimationFrame(morphRaf);
-      window.clearTimeout(morphTimer);
-      removeMorphLayer();
-      morphAnimating = false;
-      root.classList.remove("is-morphing");
-      modeButtons.forEach((button) => {
-        button.disabled = false;
-      });
-      if (restore) render();
-      else updateOpenButton();
-    };
+			const cancelMorph = (restore = true) => {
+				cancelAnimationFrame(morphRaf);
+				window.clearTimeout(morphTimer);
+				removeMorphLayer();
+				morphAnimating = false;
+				root.classList.remove("is-morphing");
+				modeButtons.forEach((button) => {
+					button.disabled = false;
+				});
+				if (restore) render();
+				else updateOpenButton();
+			};
 
-    const finishGroupMorph = (group: Node) => {
-      expanded = group;
-      selected = null;
-      groupQuery = "";
-      render();
-      morphEl?.classList.add("is-fading");
-      morphTimer = window.setTimeout(() => {
-        removeMorphLayer();
-        morphAnimating = false;
-        root.classList.remove("is-morphing");
-        modeButtons.forEach((button) => {
-          button.disabled = false;
-        });
-        updateOpenButton();
-      }, 420);
-    };
+			const finishGroupMorph = (group: Node) => {
+				expanded = group;
+				selected = null;
+				groupQuery = "";
+				render();
+				morphEl?.classList.add("is-fading");
+				morphTimer = window.setTimeout(() => {
+					removeMorphLayer();
+					morphAnimating = false;
+					root.classList.remove("is-morphing");
+					modeButtons.forEach((button) => {
+						button.disabled = false;
+					});
+					updateOpenButton();
+				}, 420);
+			};
 
-    const openGroup = (group: Node) => {
-      if (morphAnimating || expanded || !isGroupNode(group)) return;
-      const outerPos = positionVisible(group.id, valueOf);
-      const innerPos = positionVisible(group.id, (node) => node.pop);
-      if (!outerPos || !innerPos) return;
-      if (reducedMotion) {
-        expanded = group;
-        selected = null;
-        groupQuery = "";
-        render();
-        return;
-      }
+			const openGroup = (group: Node) => {
+				if (morphAnimating || expanded || !isGroupNode(group)) return;
+				const outerPos = positionVisible(group.id, valueOf);
+				const innerPos = positionVisible(group.id, (node) => node.pop);
+				if (!outerPos || !innerPos) return;
+				if (reducedMotion) {
+					expanded = group;
+					selected = null;
+					groupQuery = "";
+					render();
+					return;
+				}
 
-      morphAnimating = true;
-      hideTip();
-      root.classList.add("is-morphing");
-      if (openButton) openButton.hidden = true;
-      modeButtons.forEach((button) => {
-        button.disabled = true;
-      });
+				morphAnimating = true;
+				hideTip();
+				root.classList.add("is-morphing");
+				if (openButton) openButton.hidden = true;
+				modeButtons.forEach((button) => {
+					button.disabled = true;
+				});
 
-      const ns = "http://www.w3.org/2000/svg";
-      const layer = document.createElementNS(ns, "svg");
-      layer.setAttribute("class", "ring-morph");
-      layer.setAttribute("viewBox", "0 0 820 820");
-      layer.setAttribute("aria-hidden", "true");
-      const outerPath = document.createElementNS(ns, "path");
-      const innerPath = document.createElementNS(ns, "path");
-      outerPath.setAttribute("fill", group.color);
-      innerPath.setAttribute("fill", group.color);
-      layer.append(outerPath, innerPath);
-      ringWrap?.appendChild(layer);
-      morphEl = layer;
+				const ns = "http://www.w3.org/2000/svg";
+				const layer = document.createElementNS(ns, "svg");
+				layer.setAttribute("class", "ring-morph");
+				layer.setAttribute("viewBox", "0 0 820 820");
+				layer.setAttribute("aria-hidden", "true");
+				const outerPath = document.createElementNS(ns, "path");
+				const innerPath = document.createElementNS(ns, "path");
+				outerPath.setAttribute("fill", group.color);
+				innerPath.setAttribute("fill", group.color);
+				layer.append(outerPath, innerPath);
+				ringWrap?.appendChild(layer);
+				morphEl = layer;
 
-      const outerMid = outerStart + (outerPos.start + outerPos.share / 2) * TAU;
-      const innerMid = innerStart + (innerPos.start + innerPos.share / 2) * TAU;
-      const outerHalf0 = (outerPos.share * TAU) / 2;
-      const innerHalf0 = (innerPos.share * TAU) / 2;
-      const draw = (eased: number) => {
-        const outerHalf = outerHalf0 + (Math.PI - outerHalf0) * eased;
-        const innerHalf = innerHalf0 + (Math.PI - innerHalf0) * eased;
-        outerPath.setAttribute(
-          "d",
-          annularPath(
-            CX,
-            CY,
-            OUTER_R,
-            OUTER_INNER,
-            outerMid - outerHalf,
-            outerMid + outerHalf,
-          ),
-        );
-        innerPath.setAttribute(
-          "d",
-          annularPath(
-            CX,
-            CY,
-            INNER_R,
-            INNER_INNER,
-            innerMid - innerHalf,
-            innerMid + innerHalf,
-          ),
-        );
-      };
-      draw(0);
-      const t0 = performance.now();
-      const duration = 620;
-      const step = (time: number) => {
-        const k = Math.min(1, (time - t0) / duration);
-        const eased = 1 - (1 - k) ** 3;
-        draw(eased);
-        if (k < 1) morphRaf = requestAnimationFrame(step);
-        else finishGroupMorph(group);
-      };
-      morphRaf = requestAnimationFrame(step);
-    };
+				const outerMid =
+					outerStart + (outerPos.start + outerPos.share / 2) * TAU;
+				const innerMid =
+					innerStart + (innerPos.start + innerPos.share / 2) * TAU;
+				const outerHalf0 = (outerPos.share * TAU) / 2;
+				const innerHalf0 = (innerPos.share * TAU) / 2;
+				const draw = (eased: number) => {
+					const outerHalf = outerHalf0 + (Math.PI - outerHalf0) * eased;
+					const innerHalf = innerHalf0 + (Math.PI - innerHalf0) * eased;
+					outerPath.setAttribute(
+						"d",
+						annularPath(
+							CX,
+							CY,
+							OUTER_R,
+							OUTER_INNER,
+							outerMid - outerHalf,
+							outerMid + outerHalf,
+						),
+					);
+					innerPath.setAttribute(
+						"d",
+						annularPath(
+							CX,
+							CY,
+							INNER_R,
+							INNER_INNER,
+							innerMid - innerHalf,
+							innerMid + innerHalf,
+						),
+					);
+				};
+				draw(0);
+				const t0 = performance.now();
+				const duration = 620;
+				const step = (time: number) => {
+					const k = Math.min(1, (time - t0) / duration);
+					const eased = 1 - (1 - k) ** 3;
+					draw(eased);
+					if (k < 1) morphRaf = requestAnimationFrame(step);
+					else finishGroupMorph(group);
+				};
+				morphRaf = requestAnimationFrame(step);
+			};
 
-    const mixSlide = (
-      kind: string,
-      items: { label: string; share: number; color: string }[],
-    ) => {
-      const sorted = [...items]
-        .filter((item) => item.share > 0)
-        .sort((a, b) => b.share - a.share);
-      const max = Math.max(...sorted.map((item) => item.share), 0.001);
-      const rows = sorted
-        .map(
-          (item) => `<div class="mix-hrow" title="${escape(item.label)}: ${pct(
-            item.share,
-          )}">
+			const mixSlide = (
+				kind: string,
+				items: { label: string; share: number; color: string }[],
+			) => {
+				const sorted = [...items]
+					.filter((item) => item.share > 0)
+					.sort((a, b) => b.share - a.share);
+				const max = Math.max(...sorted.map((item) => item.share), 0.001);
+				const rows = sorted
+					.map(
+						(
+							item,
+						) => `<div class="mix-hrow" title="${escape(item.label)}: ${pct(
+							item.share,
+						)}">
             <span class="mix-hlabel"><i style="background:${item.color}"></i>${escape(
-              item.label,
-            )}</span>
+							item.label,
+						)}</span>
             <span class="mix-htrack"><span style="width:${(item.share / max) * 100}%;background:${item.color}"></span></span>
             <span class="mix-hvalue">${pct(item.share)}</span>
           </div>`,
-        )
-        .join("");
-      return `<div class="mix-slide" data-mix-slide="${kind}">
+					)
+					.join("");
+				return `<div class="mix-slide" data-mix-slide="${kind}">
         <div class="mix-hbars">${rows}</div>
       </div>`;
-    };
+			};
 
-    const mixCarouselHTML = (detail: Detail) => `
+			const mixCarouselHTML = (detail: Detail) => `
       <div class="mix-carousel" data-mix-carousel>
         <div class="mix-tabs">
           <button type="button" class="${mixTab === 0 ? "active" : ""}" data-mix-tab="0">By sector <span>${detail.sectorYear ?? "latest"}</span></button>
@@ -690,55 +790,57 @@ const screenReaderRows = data.items
         </div>
       </div>`;
 
-    const rowHTML = (row: {
-      id: string;
-      label: string;
-      color: string;
-      share: number;
-      pop: number;
-      ratio: number;
-      trade: number | null;
-    }) => {
-      const ratio =
-        mode === "consumed" && row.pop > 0
-          ? (row.trade ?? row.share) / row.pop
-          : row.ratio;
-      return `<button type="button" class="member-row" data-row-select="${row.id}">
+			const rowHTML = (row: {
+				id: string;
+				label: string;
+				color: string;
+				share: number;
+				pop: number;
+				ratio: number;
+				trade: number | null;
+			}) => {
+				const ratio =
+					mode === "consumed" && row.pop > 0
+						? (row.trade ?? row.share) / row.pop
+						: row.ratio;
+				return `<button type="button" class="member-row" data-row-select="${row.id}">
       <span class="swatch" style="background:${row.color}"></span>
       <span class="member-name">${escape(row.label)}</span>
       <span class="member-share">${pct(
-        mode === "consumed" ? (row.trade ?? row.share) : row.share,
-      )}</span>
+				mode === "consumed" ? (row.trade ?? row.share) : row.share,
+			)}</span>
       <span class="ratio-cell">
         <span class="ratio-track"><span style="width:${ratioWidth(ratio)};background:${row.color}"></span></span>
         <span class="ratio-val">${ratio.toFixed(1)}×</span>
       </span>
     </button>`;
-    };
+			};
 
-    const groupListHTML = (group: Node, query = "") => {
-      const rows = data.table
-        .filter((row) => row.group === group.group)
-        .filter((row) => row.label.toLowerCase().includes(query.toLowerCase()))
-        .sort((a, b) => b.share - a.share);
-      const shown = query ? rows : rows.slice(0, 30);
-      return {
-        rows: shown.map(rowHTML).join(""),
-        total: rows.length,
-        shown: shown.length,
-      };
-    };
+			const groupListHTML = (group: Node, query = "") => {
+				const rows = data.table
+					.filter((row) => row.group === group.group)
+					.filter((row) =>
+						row.label.toLowerCase().includes(query.toLowerCase()),
+					)
+					.sort((a, b) => b.share - a.share);
+				const shown = query ? rows : rows.slice(0, 30);
+				return {
+					rows: shown.map(rowHTML).join(""),
+					total: rows.length,
+					shown: shown.length,
+				};
+			};
 
-    const groupHTML = (group: Node) => {
-      const share = valueOf(group);
-      const members = ringMembers(group);
-      const count = group.memberCount ?? group.members?.length ?? 0;
-      const noun = group.group === "EU" ? "member states" : "countries";
-      const pop = sum(members.map((node) => node.pop));
-      const mt = sum(members.map((node) => node.mt));
-      const ratio = pop > 0 ? share / pop : 0;
-      const list = groupListHTML(group, groupQuery);
-      return `
+			const groupHTML = (group: Node) => {
+				const share = valueOf(group);
+				const members = ringMembers(group);
+				const count = group.memberCount ?? group.members?.length ?? 0;
+				const noun = group.group === "EU" ? "member states" : "countries";
+				const pop = sum(members.map((node) => node.pop));
+				const mt = sum(members.map((node) => node.mt));
+				const ratio = pop > 0 ? share / pop : 0;
+				const list = groupListHTML(group, groupQuery);
+				return `
         <div class="panel-breadcrumb">
           <button type="button" class="crumb-back" data-back>←</button>
           <span>World</span><span class="crumb-sep">/</span>
@@ -748,30 +850,30 @@ const screenReaderRows = data.items
         <h2>${escape(group.label)}</h2>
         <div class="stat-grid group-stats">
           <div class="stat"><b>${pct(share)}</b><span>of world ${
-            mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
-          }</span></div>
+						mode === "consumed" ? "consumption-based CO₂" : "fossil CO₂"
+					}</span></div>
           <div class="stat"><b>${pct(pop)}</b><span>of world population</span></div>
           <div class="stat"><b>${ratio.toFixed(1)}×</b><span>the global average per person</span></div>
           <div class="stat"><b>${gt(mt)}</b><span>territorial CO₂ · ${data.year}</span></div>
         </div>
         <input type="search" class="group-search" placeholder="Search ${noun}…" value="${escape(
-          groupQuery,
-        )}" data-group-search />
+					groupQuery,
+				)}" data-group-search />
         <div class="member-list" data-group-list>${list.rows}</div>
         <p class="panel-hint">Showing ${list.shown} of ${list.total}. ${
-          group.group === "ROW"
-            ? "Includes international aviation and shipping."
-            : "All 27 EU member states are listed."
-        }</p>
+					group.group === "ROW"
+						? "Includes international aviation and shipping."
+						: "All 27 EU member states are listed."
+				}</p>
         <button type="button" class="all-countries" data-open-table>Open the full country table →</button>
       `;
-    };
+			};
 
-    const detailHTML = (node: Node) => {
-      const detail = data.details[slug(node.label)];
-      const share = valueOf(node);
-      const ratio = ratioOf(node);
-      return `
+			const detailHTML = (node: Node) => {
+				const detail = data.details[slug(node.label)];
+				const share = valueOf(node);
+				const ratio = ratioOf(node);
+				return `
         <div class="panel-breadcrumb">
           <button type="button" class="crumb-back" data-back>←</button>
           <span>World</span><span class="crumb-sep">/</span>
@@ -782,8 +884,10 @@ const screenReaderRows = data.items
         <h2>${escape(node.label)}</h2>
         <div class="stat-grid">
           <div class="stat"><b>${pct(share)}</b><span>${
-            mode === "consumed" ? "of world consumption-based CO₂" : "of world fossil CO₂"
-          }</span></div>
+						mode === "consumed"
+							? "of world consumption-based CO₂"
+							: "of world fossil CO₂"
+					}</span></div>
           <div class="stat"><b>${fmtInt(node.mt)} Mt</b><span>territorial emissions · ${data.year}</span></div>
           <div class="stat"><b>${pct(node.pop)}</b><span>of world population</span></div>
           <div class="stat"><b>${ratio.toFixed(1)}×</b><span>the global average per person</span></div>
@@ -791,19 +895,19 @@ const screenReaderRows = data.items
           <div class="stat"><b>${node.cumulative != null ? pct(node.cumulative) : "—"}</b><span>of cumulative historical CO₂</span></div>
         </div>
         ${
-          detail
-            ? mixCarouselHTML(detail)
-            : `<p class="panel-hint">No verified sector/fuel breakdown for this entry.</p>`
-        }
+					detail
+						? mixCarouselHTML(detail)
+						: `<p class="panel-hint">No verified sector/fuel breakdown for this entry.</p>`
+				}
         <p class="panel-hint">Use the back arrow or press Escape to return.</p>
       `;
-    };
+			};
 
-    const defaultHTML = () => {
-      const rows = data.items
-        .map((node) => {
-          const ratio = ratioOf(node);
-          return `<button type="button" class="seg-row" data-select="${node.id}">
+			const defaultHTML = () => {
+				const rows = data.items
+					.map((node) => {
+						const ratio = ratioOf(node);
+						return `<button type="button" class="seg-row" data-select="${node.id}">
             <span class="swatch" style="background:${node.color}"></span>
             <span class="seg-name">${escape(node.label)}</span>
             <span class="seg-val">${pct(valueOf(node))}</span>
@@ -812,292 +916,328 @@ const screenReaderRows = data.items
               <span class="ratio-val">${ratio.toFixed(1)}×</span>
             </span>
           </button>`;
-        })
-        .join("");
-      return `
+					})
+					.join("");
+				return `
         <h2>Global Emissions by Country</h2>
         <p class="panel-lede">Click any segment to inspect it.</p>
         <div class="seg-head"><span>Country</span><span>Share</span><span title="Emissions share divided by population share">× avg</span></div>
         <div class="seg-list">${rows}</div>
         <button type="button" class="all-countries" data-open-table>Find any of ${data.table.length} countries →</button>
       `;
-    };
+			};
 
-    const setupMixCarousel = () => {
-      const carousel = panel.querySelector<HTMLElement>("[data-mix-carousel]");
-      if (!carousel) return;
-      const track = carousel.querySelector<HTMLElement>("[data-mix-track]");
-      const tabs = [...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-tab]")];
-      const dots = [...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-dot]")];
-      if (!track || !tabs.length) return;
-      // Capture the chosen tab before the new carousel emits its first scroll
-      // event at position 0.
-      const initialTab = mixTab;
-      const setActive = (index: number) => {
-        mixTab = index === 1 ? 1 : 0;
-        tabs.forEach((tab, i) => tab.classList.toggle("active", i === mixTab));
-        dots.forEach((dot, i) => dot.classList.toggle("active", i === mixTab));
-      };
-      const go = (index: number) => {
-        setActive(index);
-        track.scrollTo({
-          left: mixTab * track.clientWidth,
-          behavior: "smooth",
-        });
-      };
-      tabs.forEach((tab, index) => tab.addEventListener("click", () => go(index)));
-      dots.forEach((dot, index) => dot.addEventListener("click", () => go(index)));
-      track.addEventListener("scroll", () => {
-        const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-        setActive(index);
-      });
-      setActive(initialTab);
-      // The panel is rebuilt on every selection. Restore the chosen breakdown
-      // tab so switching countries keeps the same lens instead of snapping
-      // back to "By sector".
-      const restorePosition = () => {
-        if (!track.clientWidth) return;
-        track.scrollLeft = initialTab * track.clientWidth;
-      };
-      restorePosition();
-      requestAnimationFrame(restorePosition);
-    };
+			const setupMixCarousel = () => {
+				const carousel = panel.querySelector<HTMLElement>(
+					"[data-mix-carousel]",
+				);
+				if (!carousel) return;
+				const track = carousel.querySelector<HTMLElement>("[data-mix-track]");
+				const tabs = [
+					...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-tab]"),
+				];
+				const dots = [
+					...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-dot]"),
+				];
+				if (!track || !tabs.length) return;
+				// Capture the chosen tab before the new carousel emits its first scroll
+				// event at position 0.
+				const initialTab = mixTab;
+				const setActive = (index: number) => {
+					mixTab = index === 1 ? 1 : 0;
+					tabs.forEach((tab, i) =>
+						tab.classList.toggle("active", i === mixTab),
+					);
+					dots.forEach((dot, i) =>
+						dot.classList.toggle("active", i === mixTab),
+					);
+				};
+				const go = (index: number) => {
+					setActive(index);
+					track.scrollTo({
+						left: mixTab * track.clientWidth,
+						behavior: "smooth",
+					});
+				};
+				tabs.forEach((tab, index) =>
+					tab.addEventListener("click", () => go(index)),
+				);
+				dots.forEach((dot, index) =>
+					dot.addEventListener("click", () => go(index)),
+				);
+				track.addEventListener("scroll", () => {
+					const index = Math.round(
+						track.scrollLeft / Math.max(1, track.clientWidth),
+					);
+					setActive(index);
+				});
+				setActive(initialTab);
+				// The panel is rebuilt on every selection. Restore the chosen breakdown
+				// tab so switching countries keeps the same lens instead of snapping
+				// back to "By sector".
+				const restorePosition = () => {
+					if (!track.clientWidth) return;
+					track.scrollLeft = initialTab * track.clientWidth;
+				};
+				restorePosition();
+				requestAnimationFrame(restorePosition);
+			};
 
-    const setupGroupSearch = () => {
-      const input = panel.querySelector<HTMLInputElement>("[data-group-search]");
-      if (!input || !expanded) return;
-      input.addEventListener("input", () => {
-        groupQuery = input.value;
-        const list = panel.querySelector<HTMLElement>("[data-group-list]");
-        if (!list) return;
-        list.innerHTML = groupListHTML(expanded!, groupQuery).rows;
-      });
-    };
+			const setupGroupSearch = () => {
+				const input = panel.querySelector<HTMLInputElement>(
+					"[data-group-search]",
+				);
+				if (!input || !expanded) return;
+				input.addEventListener("input", () => {
+					groupQuery = input.value;
+					const list = panel.querySelector<HTMLElement>("[data-group-list]");
+					if (!list) return;
+					list.innerHTML = groupListHTML(expanded!, groupQuery).rows;
+				});
+			};
 
-    const renderPanel = () => {
-      if (consumptionNote) {
-        consumptionNote.hidden = selected != null || expanded != null;
-      }
-      if (selected) panel.innerHTML = detailHTML(selected);
-      else if (expanded) panel.innerHTML = groupHTML(expanded);
-      else panel.innerHTML = defaultHTML();
-      panel.scrollTop = 0;
-      if (selected) setupMixCarousel();
-      if (expanded && !selected) setupGroupSearch();
-    };
+			const renderPanel = () => {
+				if (consumptionNote) {
+					consumptionNote.hidden = selected != null || expanded != null;
+				}
+				if (selected) panel.innerHTML = detailHTML(selected);
+				else if (expanded) panel.innerHTML = groupHTML(expanded);
+				else panel.innerHTML = defaultHTML();
+				panel.scrollTop = 0;
+				if (selected) setupMixCarousel();
+				if (expanded && !selected) setupGroupSearch();
+			};
 
-    const zoomForShare = (share: number) => {
-      const anchor = 0.13;
-      const extra = Math.max(0, 1 - share / anchor);
-      return Math.min(1.9, 1.3 + 0.6 * extra);
-    };
+			const zoomForShare = (share: number) => {
+				const anchor = 0.13;
+				const extra = Math.max(0, 1 - share / anchor);
+				return Math.min(1.9, 1.3 + 0.6 * extra);
+			};
 
-    const render = () => {
-      hideTip();
-      const visible = visibleNodes();
-      const selectedVisible =
-        selected != null && visible.some(({ node }) => node.id === selected?.id);
-      let zoom = 1;
-      if (expanded && selectedVisible && selected) {
-        const groupShare = valueOf(expanded);
-        zoom = zoomForShare(
-          groupShare > 0 ? valueOf(selected) / groupShare : 0,
-        );
-      } else if (expanded) {
-        zoom = 1.2;
-      } else if (selectedVisible && selected) {
-        zoom = zoomForShare(valueOf(selected));
-      }
-      root.classList.toggle("is-detail", selected != null || expanded != null);
-      root.classList.toggle("is-country", selected != null && selectedVisible);
-      root.classList.toggle("is-group", expanded != null && selected == null);
-      root.classList.toggle("is-focus", expanded != null);
-      root.style.setProperty("--ring-zoom", zoom.toFixed(3));
-      let shift = 0;
-      if (selectedVisible || expanded) {
-        const stageWidth = ringStage?.clientWidth ?? 0;
-        const ringWidth = ringWrap?.clientWidth ?? 0;
-        if (stageWidth > 0 && ringWidth > 0) {
-          // Keep the selected arc (parked at 3 o'clock) just inside the stage,
-          // using a little of the gap before the panel. Stronger zooms
-          // therefore push the ring further left.
-          const desiredRight = stageWidth + 22;
-          // The SVG viewBox is 820 wide; the outer arc radius is 340, so the
-          // visible ring edge sits inside the wrapper (410 units = half box).
-          const radius = (OUTER_R / 410) * (ringWidth / 2) * zoom;
-          const shiftPx = desiredRight - radius - stageWidth / 2;
-          shift = Math.min(-1, (shiftPx / ringWidth) * 100);
-          // More zoom should visibly push the ring further left, leaving a
-          // larger breathing gap before the panel instead of just fitting it.
-          shift -= Math.max(0, zoom - 1.2) * 20;
-        } else {
-          shift = selectedVisible ? -8 : -4;
-        }
-      }
-      root.style.setProperty("--ring-shift", `${shift.toFixed(2)}%`);
-      modeButtons.forEach((button) => {
-        const active = button.dataset.mode === mode;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
-      renderPanel();
-      const target = targetAngles();
-      animateAngles(target.outer, target.inner);
-      updateOpenButton();
-    };
+			const render = () => {
+				hideTip();
+				const visible = visibleNodes();
+				const selectedVisible =
+					selected != null &&
+					visible.some(({ node }) => node.id === selected?.id);
+				let zoom = 1;
+				if (expanded && selectedVisible && selected) {
+					const groupShare = valueOf(expanded);
+					zoom = zoomForShare(
+						groupShare > 0 ? valueOf(selected) / groupShare : 0,
+					);
+				} else if (expanded) {
+					zoom = 1.2;
+				} else if (selectedVisible && selected) {
+					zoom = zoomForShare(valueOf(selected));
+				}
+				root.classList.toggle(
+					"is-detail",
+					selected != null || expanded != null,
+				);
+				root.classList.toggle(
+					"is-country",
+					selected != null && selectedVisible,
+				);
+				root.classList.toggle("is-group", expanded != null && selected == null);
+				root.classList.toggle("is-focus", expanded != null);
+				root.style.setProperty("--ring-zoom", zoom.toFixed(3));
+				let shift = 0;
+				if (selectedVisible || expanded) {
+					const stageWidth = ringStage?.clientWidth ?? 0;
+					const ringWidth = ringWrap?.clientWidth ?? 0;
+					if (stageWidth > 0 && ringWidth > 0) {
+						// Keep the selected arc (parked at 3 o'clock) just inside the stage,
+						// using a little of the gap before the panel. Stronger zooms
+						// therefore push the ring further left.
+						const desiredRight = stageWidth + 22;
+						// The SVG viewBox is 820 wide; the outer arc radius is 340, so the
+						// visible ring edge sits inside the wrapper (410 units = half box).
+						const radius = (OUTER_R / 410) * (ringWidth / 2) * zoom;
+						const shiftPx = desiredRight - radius - stageWidth / 2;
+						shift = Math.min(-1, (shiftPx / ringWidth) * 100);
+						// More zoom should visibly push the ring further left, leaving a
+						// larger breathing gap before the panel instead of just fitting it.
+						shift -= Math.max(0, zoom - 1.2) * 20;
+					} else {
+						shift = selectedVisible ? -8 : -4;
+					}
+				}
+				root.style.setProperty("--ring-shift", `${shift.toFixed(2)}%`);
+				modeButtons.forEach((button) => {
+					const active = button.dataset.mode === mode;
+					button.classList.toggle("active", active);
+					button.setAttribute("aria-pressed", String(active));
+				});
+				renderPanel();
+				const target = targetAngles();
+				animateAngles(target.outer, target.inner);
+				updateOpenButton();
+			};
 
-    const rowToNode = (row: CountryRow): Node => ({
-      id: row.id,
-      label: row.label,
-      short: row.label,
-      color: row.color,
-      share: row.share,
-      pop: row.pop,
-      mt: row.mt,
-      perCapita: row.perCapita,
-      cumulative: row.cumulative,
-      trade: row.trade,
-      group: row.group,
-    });
+			const rowToNode = (row: CountryRow): Node => ({
+				id: row.id,
+				label: row.label,
+				short: row.label,
+				color: row.color,
+				share: row.share,
+				pop: row.pop,
+				mt: row.mt,
+				perCapita: row.perCapita,
+				cumulative: row.cumulative,
+				trade: row.trade,
+				group: row.group,
+			});
 
-    const selectRow = (id: string, keepGroup = false) => {
-      const row = data.table.find((item) => item.id === id);
-      if (!row) return;
-      selected = data.items.find((item) => item.id === id) ?? rowToNode(row);
-      if (!keepGroup) expanded = null;
-      render();
-    };
+			const selectRow = (id: string, keepGroup = false) => {
+				const row = data.table.find((item) => item.id === id);
+				if (!row) return;
+				selected = data.items.find((item) => item.id === id) ?? rowToNode(row);
+				if (!keepGroup) expanded = null;
+				render();
+			};
 
-    const select = (id: string) => {
-      if (morphAnimating) return;
-      const entry = findVisible(id);
-      if (!entry) return;
-      const node = entry.node;
-      if (selected?.id === id) {
-        selected = null;
-        render();
-        return;
-      }
-      if (expanded && !ringMembers(expanded).some((member) => member.id === id)) {
-        expanded = null;
-      }
-      selected = node;
-      render();
-    };
+			const select = (id: string) => {
+				if (morphAnimating) return;
+				const entry = findVisible(id);
+				if (!entry) return;
+				const node = entry.node;
+				if (selected?.id === id) {
+					selected = null;
+					render();
+					return;
+				}
+				if (
+					expanded &&
+					!ringMembers(expanded).some((member) => member.id === id)
+				) {
+					expanded = null;
+				}
+				selected = node;
+				render();
+			};
 
-    const back = () => {
-      if (morphAnimating) {
-        cancelMorph();
-        return;
-      }
-      if (selected) selected = null;
-      else if (expanded) {
-        expanded = null;
-        groupQuery = "";
-      }
-      render();
-    };
+			const back = () => {
+				if (morphAnimating) {
+					cancelMorph();
+					return;
+				}
+				if (selected) selected = null;
+				else if (expanded) {
+					expanded = null;
+					groupQuery = "";
+				}
+				render();
+			};
 
-    const hideTip = () => {
-      tip.hidden = true;
-      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
-    };
+			const hideTip = () => {
+				tip.hidden = true;
+				svg
+					.querySelectorAll(".arc.is-hover")
+					.forEach((el) => el.classList.remove("is-hover"));
+			};
 
-    const showTip = (event: PointerEvent, path: Element) => {
-      const id = (path as HTMLElement).dataset.id;
-      const entry = id ? findVisible(id) : null;
-      if (!entry) return;
-      const ratio = ratioOf(entry.node);
-      const groupTotal = expanded ? valueOf(expanded) : 1;
-      const ringShare = groupTotal > 0 ? valueOf(entry.node) / groupTotal : 0;
-      tip.innerHTML = `<b>${escape(entry.node.label)}</b><span>${pct(
-        ringShare,
-      )} of ${expanded?.label ?? "world"} · ${ratio.toFixed(
-        1,
-      )}× global average per person</span>`;
-      tip.hidden = false;
-      tip.style.transform = `translate(${Math.min(
-        event.clientX + 18,
-        innerWidth - 205,
-      )}px, ${Math.min(event.clientY + 18, innerHeight - 82)}px)`;
-    };
+			const showTip = (event: PointerEvent, path: Element) => {
+				const id = (path as HTMLElement).dataset.id;
+				const entry = id ? findVisible(id) : null;
+				if (!entry) return;
+				const ratio = ratioOf(entry.node);
+				const groupTotal = expanded ? valueOf(expanded) : 1;
+				const ringShare = groupTotal > 0 ? valueOf(entry.node) / groupTotal : 0;
+				tip.innerHTML = `<b>${escape(entry.node.label)}</b><span>${pct(
+					ringShare,
+				)} of ${expanded?.label ?? "world"} · ${ratio.toFixed(
+					1,
+				)}× global average per person</span>`;
+				tip.hidden = false;
+				tip.style.transform = `translate(${Math.min(
+					event.clientX + 18,
+					innerWidth - 205,
+				)}px, ${Math.min(event.clientY + 18, innerHeight - 82)}px)`;
+			};
 
-    svg.addEventListener("click", (event) => {
-      const path = (event.target as Element).closest(".arc");
-      const id = (path as HTMLElement | null)?.dataset.id;
-      if (id) select(id);
-    });
+			svg.addEventListener("click", (event) => {
+				const path = (event.target as Element).closest(".arc");
+				const id = (path as HTMLElement | null)?.dataset.id;
+				if (id) select(id);
+			});
 
-    svg.addEventListener("pointermove", (event) => {
-      const path = (event.target as Element).closest(".arc");
-      if (!path) {
-        hideTip();
-        return;
-      }
-      svg.querySelectorAll(".arc.is-hover").forEach((el) => el.classList.remove("is-hover"));
-      const id = (path as HTMLElement).dataset.id;
-      svg.querySelectorAll(`.arc[data-id="${CSS.escape(id ?? "")}"]`).forEach((el) =>
-        el.classList.add("is-hover"),
-      );
-      showTip(event, path);
-    });
+			svg.addEventListener("pointermove", (event) => {
+				const path = (event.target as Element).closest(".arc");
+				if (!path) {
+					hideTip();
+					return;
+				}
+				svg
+					.querySelectorAll(".arc.is-hover")
+					.forEach((el) => el.classList.remove("is-hover"));
+				const id = (path as HTMLElement).dataset.id;
+				svg
+					.querySelectorAll(`.arc[data-id="${CSS.escape(id ?? "")}"]`)
+					.forEach((el) => el.classList.add("is-hover"));
+				showTip(event, path);
+			});
 
-    svg.addEventListener("pointerleave", hideTip);
+			svg.addEventListener("pointerleave", hideTip);
 
-    svg.addEventListener("keydown", (event) => {
-      const path = (event.target as Element).closest(".arc");
-      if (!path) return;
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        const id = (path as HTMLElement).dataset.id;
-        if (id) select(id);
-      }
-    });
+			svg.addEventListener("keydown", (event) => {
+				const path = (event.target as Element).closest(".arc");
+				if (!path) return;
+				if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					const id = (path as HTMLElement).dataset.id;
+					if (id) select(id);
+				}
+			});
 
-    // ---------- all-countries table ----------
-    const overlay = root.querySelector<HTMLElement>("[data-table-overlay]");
-    const tableBody = overlay?.querySelector<HTMLElement>("[data-table-body]");
-    const tableSearch = overlay?.querySelector<HTMLInputElement>("[data-table-search]");
-    const tableCount = overlay?.querySelector<HTMLElement>("[data-table-count]");
-    let sortKey: keyof CountryRow = "share";
-    let sortDirection = -1;
-    let tableQuery = "";
+			// ---------- all-countries table ----------
+			const overlay = root.querySelector<HTMLElement>("[data-table-overlay]");
+			const tableBody =
+				overlay?.querySelector<HTMLElement>("[data-table-body]");
+			const tableSearch = overlay?.querySelector<HTMLInputElement>(
+				"[data-table-search]",
+			);
+			const tableCount =
+				overlay?.querySelector<HTMLElement>("[data-table-count]");
+			let sortKey: keyof CountryRow = "share";
+			let sortDirection = -1;
+			let tableQuery = "";
 
-    const renderTable = () => {
-      if (!tableBody) return;
-      const query = tableQuery.trim().toLowerCase();
-      const tableValue = (row: CountryRow) =>
-        mode === "consumed" ? (row.trade ?? row.share) : row.share;
-      const tableRatio = (row: CountryRow) =>
-        row.pop > 0 ? tableValue(row) / row.pop : 0;
-      const rows = data.table
-        .filter((row) => row.label.toLowerCase().includes(query))
-        .sort((a, b) => {
-          const av =
-            sortKey === "share"
-              ? tableValue(a)
-              : sortKey === "ratio"
-                ? tableRatio(a)
-                : a[sortKey];
-          const bv =
-            sortKey === "share"
-              ? tableValue(b)
-              : sortKey === "ratio"
-                ? tableRatio(b)
-                : b[sortKey];
-          if (typeof av === "string" && typeof bv === "string") {
-            return sortDirection * av.localeCompare(bv);
-          }
-          return sortDirection * ((Number(av) || 0) - (Number(bv) || 0));
-        });
-      if (tableCount) {
-        tableCount.textContent = query
-          ? `${rows.length} of ${data.table.length}`
-          : `${data.table.length} countries`;
-      }
-      tableBody.innerHTML = rows
-        .map(
-          (row) => `<tr data-row-select="${row.id}" tabindex="0">
+			const renderTable = () => {
+				if (!tableBody) return;
+				const query = tableQuery.trim().toLowerCase();
+				const tableValue = (row: CountryRow) =>
+					mode === "consumed" ? (row.trade ?? row.share) : row.share;
+				const tableRatio = (row: CountryRow) =>
+					row.pop > 0 ? tableValue(row) / row.pop : 0;
+				const rows = data.table
+					.filter((row) => row.label.toLowerCase().includes(query))
+					.sort((a, b) => {
+						const av =
+							sortKey === "share"
+								? tableValue(a)
+								: sortKey === "ratio"
+									? tableRatio(a)
+									: a[sortKey];
+						const bv =
+							sortKey === "share"
+								? tableValue(b)
+								: sortKey === "ratio"
+									? tableRatio(b)
+									: b[sortKey];
+						if (typeof av === "string" && typeof bv === "string") {
+							return sortDirection * av.localeCompare(bv);
+						}
+						return sortDirection * ((Number(av) || 0) - (Number(bv) || 0));
+					});
+				if (tableCount) {
+					tableCount.textContent = query
+						? `${rows.length} of ${data.table.length}`
+						: `${data.table.length} countries`;
+				}
+				tableBody.innerHTML = rows
+					.map(
+						(row) => `<tr data-row-select="${row.id}" tabindex="0">
             <td><span class="swatch" style="background:${row.color}"></span><span class="ct-name">${escape(row.label)}</span></td>
             <td>${pct(tableValue(row))}</td>
             <td class="ct-mt">${fmtInt(row.mt)}</td>
@@ -1106,142 +1246,148 @@ const screenReaderRows = data.items
             <td class="ct-ratio">${tableRatio(row).toFixed(1)}×</td>
             <td class="ct-cum">${row.cumulative != null ? pct(row.cumulative) : "—"}</td>
           </tr>`,
-        )
-        .join("");
-    };
+					)
+					.join("");
+			};
 
-    const openTable = () => {
-      if (!overlay) return;
-      overlay.hidden = false;
-      document.body.classList.add("table-open");
-      renderTable();
-      requestAnimationFrame(() => tableSearch?.focus());
-    };
+			const openTable = () => {
+				if (!overlay) return;
+				overlay.hidden = false;
+				document.body.classList.add("table-open");
+				renderTable();
+				requestAnimationFrame(() => tableSearch?.focus());
+			};
 
-    const closeTable = () => {
-      if (!overlay) return;
-      overlay.hidden = true;
-      document.body.classList.remove("table-open");
-    };
+			const closeTable = () => {
+				if (!overlay) return;
+				overlay.hidden = true;
+				document.body.classList.remove("table-open");
+			};
 
-    overlay?.querySelectorAll<HTMLElement>("[data-sort]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const key = button.dataset.sort as keyof CountryRow | undefined;
-        if (!key) return;
-        if (sortKey === key) sortDirection *= -1;
-        else {
-          sortKey = key;
-          sortDirection = key === "label" ? 1 : -1;
-        }
-        renderTable();
-      });
-    });
+			overlay
+				?.querySelectorAll<HTMLElement>("[data-sort]")
+				.forEach((button) => {
+					button.addEventListener("click", () => {
+						const key = button.dataset.sort as keyof CountryRow | undefined;
+						if (!key) return;
+						if (sortKey === key) sortDirection *= -1;
+						else {
+							sortKey = key;
+							sortDirection = key === "label" ? 1 : -1;
+						}
+						renderTable();
+					});
+				});
 
-    tableSearch?.addEventListener("input", () => {
-      tableQuery = tableSearch.value;
-      renderTable();
-    });
+			tableSearch?.addEventListener("input", () => {
+				tableQuery = tableSearch.value;
+				renderTable();
+			});
 
-    tableBody?.addEventListener("click", (event) => {
-      const row = (event.target as Element).closest<HTMLElement>("[data-row-select]");
-      if (!row?.dataset.rowSelect) return;
-      selectRow(row.dataset.rowSelect);
-      closeTable();
-    });
+			tableBody?.addEventListener("click", (event) => {
+				const row = (event.target as Element).closest<HTMLElement>(
+					"[data-row-select]",
+				);
+				if (!row?.dataset.rowSelect) return;
+				selectRow(row.dataset.rowSelect);
+				closeTable();
+			});
 
-    tableBody?.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      const row = (event.target as Element).closest<HTMLElement>("[data-row-select]");
-      if (!row?.dataset.rowSelect) return;
-      event.preventDefault();
-      selectRow(row.dataset.rowSelect);
-      closeTable();
-    });
+			tableBody?.addEventListener("keydown", (event) => {
+				if (event.key !== "Enter" && event.key !== " ") return;
+				const row = (event.target as Element).closest<HTMLElement>(
+					"[data-row-select]",
+				);
+				if (!row?.dataset.rowSelect) return;
+				event.preventDefault();
+				selectRow(row.dataset.rowSelect);
+				closeTable();
+			});
 
-    overlay?.addEventListener("keydown", (event) => {
-      if (event.key !== "Tab") return;
-      const focusable = [
-        ...overlay.querySelectorAll<HTMLElement>(
-          'button, input, [tabindex]:not([tabindex="-1"])',
-        ),
-      ].filter((element) => !element.hasAttribute("disabled"));
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
+			overlay?.addEventListener("keydown", (event) => {
+				if (event.key !== "Tab") return;
+				const focusable = [
+					...overlay.querySelectorAll<HTMLElement>(
+						'button, input, [tabindex]:not([tabindex="-1"])',
+					),
+				].filter((element) => !element.hasAttribute("disabled"));
+				if (!focusable.length) return;
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first.focus();
+				}
+			});
 
-    openButton?.addEventListener("click", () => {
-      if (selected && isGroupNode(selected)) openGroup(selected);
-    });
+			openButton?.addEventListener("click", () => {
+				if (selected && isGroupNode(selected)) openGroup(selected);
+			});
 
-    root.addEventListener("click", (event) => {
-      if (morphAnimating) return;
-      const target = event.target as Element;
-      if (target.closest("[data-open-table]")) {
-        openTable();
-        return;
-      }
-      if (target.closest("[data-close-table]") || target === overlay) {
-        closeTable();
-        return;
-      }
-      if (target.closest("[data-back]")) {
-        back();
-        return;
-      }
-      const row = target.closest<HTMLElement>("[data-row-select]");
-      if (row?.dataset.rowSelect) {
-        selectRow(row.dataset.rowSelect, true);
-        return;
-      }
-      const seg = target.closest<HTMLElement>("[data-select]");
-      if (seg?.dataset.select) select(seg.dataset.select);
-    });
+			root.addEventListener("click", (event) => {
+				if (morphAnimating) return;
+				const target = event.target as Element;
+				if (target.closest("[data-open-table]")) {
+					openTable();
+					return;
+				}
+				if (target.closest("[data-close-table]") || target === overlay) {
+					closeTable();
+					return;
+				}
+				if (target.closest("[data-back]")) {
+					back();
+					return;
+				}
+				const row = target.closest<HTMLElement>("[data-row-select]");
+				if (row?.dataset.rowSelect) {
+					selectRow(row.dataset.rowSelect, true);
+					return;
+				}
+				const seg = target.closest<HTMLElement>("[data-select]");
+				if (seg?.dataset.select) select(seg.dataset.select);
+			});
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (overlay && !overlay.hidden) {
-        closeTable();
-        return;
-      }
-      if (morphAnimating) {
-        const wasExpanded = expanded != null;
-        cancelMorph(false);
-        if (wasExpanded) {
-          expanded = null;
-          groupQuery = "";
-        }
-        render();
-        return;
-      }
-      if (selected || expanded) back();
-    });
+			document.addEventListener("keydown", (event) => {
+				if (event.key !== "Escape") return;
+				if (overlay && !overlay.hidden) {
+					closeTable();
+					return;
+				}
+				if (morphAnimating) {
+					const wasExpanded = expanded != null;
+					cancelMorph(false);
+					if (wasExpanded) {
+						expanded = null;
+						groupQuery = "";
+					}
+					render();
+					return;
+				}
+				if (selected || expanded) back();
+			});
 
-    window.addEventListener("country:reset", () => {
-      if (overlay && !overlay.hidden) closeTable();
-      if (morphAnimating) cancelMorph(false);
-      selected = null;
-      expanded = null;
-      groupQuery = "";
-      mixTab = 0;
-      render();
-    });
+			window.addEventListener("country:reset", () => {
+				if (overlay && !overlay.hidden) closeTable();
+				if (morphAnimating) cancelMorph(false);
+				selected = null;
+				expanded = null;
+				groupQuery = "";
+				mixTab = 0;
+				render();
+			});
 
-    modeButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        if (morphAnimating) return;
-        mode = button.dataset.mode === "consumed" ? "consumed" : "produced";
-        render();
-      });
-    });
+			modeButtons.forEach((button) => {
+				button.addEventListener("click", () => {
+					if (morphAnimating) return;
+					mode = button.dataset.mode === "consumed" ? "consumed" : "produced";
+					render();
+				});
+			});
 
-    render();
-  });
+			render();
+		});
 </script>

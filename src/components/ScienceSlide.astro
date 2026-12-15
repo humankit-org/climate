@@ -5,118 +5,123 @@ import UseBars from "./UseBars.astro";
 import { sourceAnchor } from "../lib/sources";
 
 interface FuelItem {
-  label: string;
-  short: string;
-  share: number;
-  emissionsMt: number;
-  color: string;
-  use?: UseEntry | null;
+	label: string;
+	short: string;
+	share: number;
+	emissionsMt: number;
+	color: string;
+	use?: UseEntry | null;
 }
 interface GasItem {
-  label: string;
-  short: string;
-  share: number;
-  valueMtCO2e: number;
-  color: string;
-  use?: UseEntry | null;
+	label: string;
+	short: string;
+	share: number;
+	valueMtCO2e: number;
+	color: string;
+	use?: UseEntry | null;
 }
 interface UseEntry {
-  metric: string;
-  year: number | string;
-  uses: { label: string; share: number; color: string }[];
-  daily: string;
-  source: { name: string; publisher: string; year: number; license: string } | null;
-  note: string;
+	metric: string;
+	year: number | string;
+	uses: { label: string; share: number; color: string }[];
+	daily: string;
+	source: {
+		name: string;
+		publisher: string;
+		year: number;
+		license: string;
+	} | null;
+	note: string;
 }
 
 interface Props {
-  fuel: FuelItem[];
-  fuelYear: number;
-  fuelTotal: number;
-  gas: GasItem[];
-  gasYear: number;
-  gasTotal: number;
-  cumulativeExplorer: {
-    id: string;
-    label: string;
-    short?: string;
-    share: number;
-    pop: number;
-    perCapita: number | null;
-    color: string;
-    detail: string;
-  }[];
-  cumulativeYear: number;
-  cumulativeSourceName: string;
-  chartSources: {
-    drivers: string;
-    current: string;
-    wmo: string;
-    attribution: string;
-    methane: string;
-    temperature: string;
-    reconstruction: string;
-    fuel: string;
-    gas: string;
-  };
-  tempSeries: { year: number; anomalyC: number }[];
-  attribution: {
-    segments: {
-      id: string;
-      label: string;
-      warmingC: number;
-      low?: number;
-      high?: number;
-      detail?: {
-        label: string;
-        warmingC?: number;
-        shareOfGas?: number;
-        low?: number;
-        high?: number;
-      }[];
-      detailNote?: string;
-      detailSource?: { name: string; url?: string };
-    }[];
-    referencePeriod: string;
-    totalHumanInfluenceC: { value: number };
-    observedWarmingC: { value: number };
-  };
-  warmingDrivers: {
-    year: number;
-    co2: number;
-    ch4: number;
-    n2o: number;
-    fgases: number;
-    other: number;
-    aerosol: number;
-    landUse: number;
-    net: number;
-    netLow?: number;
-    netHigh?: number;
-    ghg?: number;
-    natural?: number;
-  }[];
-  warmingCurrent: {
-    humanInducedWarming: { valueC: number; period: string };
-    warmingRate: { perDecadeC: number };
-  };
+	fuel: FuelItem[];
+	fuelYear: number;
+	fuelTotal: number;
+	gas: GasItem[];
+	gasYear: number;
+	gasTotal: number;
+	cumulativeExplorer: {
+		id: string;
+		label: string;
+		short?: string;
+		share: number;
+		pop: number;
+		perCapita: number | null;
+		color: string;
+		detail: string;
+	}[];
+	cumulativeYear: number;
+	cumulativeSourceName: string;
+	chartSources: {
+		drivers: string;
+		current: string;
+		wmo: string;
+		attribution: string;
+		methane: string;
+		temperature: string;
+		reconstruction: string;
+		fuel: string;
+		gas: string;
+	};
+	tempSeries: { year: number; anomalyC: number }[];
+	attribution: {
+		segments: {
+			id: string;
+			label: string;
+			warmingC: number;
+			low?: number;
+			high?: number;
+			detail?: {
+				label: string;
+				warmingC?: number;
+				shareOfGas?: number;
+				low?: number;
+				high?: number;
+			}[];
+			detailNote?: string;
+			detailSource?: { name: string; url?: string };
+		}[];
+		referencePeriod: string;
+		totalHumanInfluenceC: { value: number };
+		observedWarmingC: { value: number };
+	};
+	warmingDrivers: {
+		year: number;
+		co2: number;
+		ch4: number;
+		n2o: number;
+		fgases: number;
+		other: number;
+		aerosol: number;
+		landUse: number;
+		net: number;
+		netLow?: number;
+		netHigh?: number;
+		ghg?: number;
+		natural?: number;
+	}[];
+	warmingCurrent: {
+		humanInducedWarming: { valueC: number; period: string };
+		warmingRate: { perDecadeC: number };
+	};
 }
 
 const {
-  fuel,
-  fuelYear,
-  fuelTotal,
-  gas,
-  gasYear,
-  gasTotal,
-  cumulativeExplorer,
-  cumulativeYear,
-  cumulativeSourceName,
-  chartSources,
-  tempSeries,
-  attribution,
-  warmingDrivers,
-  warmingCurrent,
+	fuel,
+	fuelYear,
+	fuelTotal,
+	gas,
+	gasYear,
+	gasTotal,
+	cumulativeExplorer,
+	cumulativeYear,
+	cumulativeSourceName,
+	chartSources,
+	tempSeries,
+	attribution,
+	warmingDrivers,
+	warmingCurrent,
 } = Astro.props;
 
 const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
@@ -125,299 +130,384 @@ const gasMax = Math.max(...gas.map((item) => item.share));
 ---
 
 <div class="science-root" data-science-root>
-  <div class="science-grid">
-    <section
-      class="science-panel sp-temp"
-      data-science-panel="temperature"
-      tabindex="0"
-      role="button"
-      aria-label="Expand global temperature chart"
-    >
-      <header class="sp-head">
-        <div>
-          <h3>Global temperature</h3>
-        </div>
-      </header>
-      <div class="sp-chart sp-chart-compact">
-        <WarmingChart data={attribution} current={warmingCurrent} series={tempSeries} drivers={warmingDrivers} compact />
-      </div>
-      <div class="sp-chart sp-chart-wide">
-        <WarmingChart
-          data={attribution}
-          current={warmingCurrent}
-          series={tempSeries}
-          drivers={warmingDrivers}
-          variant="wide"
-          rangeSlider
-        />
-      </div>
-      <div class="sp-chart sp-chart-medium">
-        <WarmingChart
-          data={attribution}
-          current={warmingCurrent}
-          series={tempSeries}
-          drivers={warmingDrivers}
-          variant="medium"
-          rangeSlider
-        />
-      </div>
-      <div class="sp-chart sp-chart-tall">
-        <WarmingChart
-          data={attribution}
-          current={warmingCurrent}
-          series={tempSeries}
-          drivers={warmingDrivers}
-          variant="tall"
-          rangeSlider
-        />
-      </div>
-      <footer class="sp-src">
-        Annual driver history and 2025 net:
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.drivers)}`}
-          title={chartSources.drivers}
-        >source</a>. Multi-method 2025 headline:
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.current)}`}
-          title={chartSources.current}
-        >source</a>. Driver definitions:
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.attribution)}`}
-          title={chartSources.attribution}
-        >source</a> ·
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.methane)}`}
-          title={chartSources.methane}
-        >source</a>. Temperature series:
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.temperature)}`}
-          title={chartSources.temperature}
-        >source</a> ·
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.wmo)}`}
-          title={chartSources.wmo}
-        >source</a>; earlier reconstruction:
-        <a
-          class="source-link"
-          href={`/about#${sourceAnchor(chartSources.reconstruction)}`}
-          title={chartSources.reconstruction}
-        >source</a>. The dashed line adds aerosol cooling back to the net. The
-        annual split uses the attribution method; its 2025 net is 1.33 °C
-        versus the 1.37 °C multi-method headline.
-      </footer>
-      <button type="button" class="sp-close" data-science-close aria-label="Close chart">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-    </section>
+	<div class="science-grid">
+		<section
+			class="science-panel sp-temp"
+			data-science-panel="temperature"
+			tabindex="0"
+			role="button"
+			aria-label="Expand global temperature chart"
+		>
+			<header class="sp-head">
+				<div>
+					<h3>Global temperature</h3>
+				</div>
+			</header>
+			<div class="sp-chart sp-chart-compact">
+				<WarmingChart
+					data={attribution}
+					current={warmingCurrent}
+					series={tempSeries}
+					drivers={warmingDrivers}
+					compact
+				/>
+			</div>
+			<div class="sp-chart sp-chart-wide">
+				<WarmingChart
+					data={attribution}
+					current={warmingCurrent}
+					series={tempSeries}
+					drivers={warmingDrivers}
+					variant="wide"
+					rangeSlider
+				/>
+			</div>
+			<div class="sp-chart sp-chart-medium">
+				<WarmingChart
+					data={attribution}
+					current={warmingCurrent}
+					series={tempSeries}
+					drivers={warmingDrivers}
+					variant="medium"
+					rangeSlider
+				/>
+			</div>
+			<div class="sp-chart sp-chart-tall">
+				<WarmingChart
+					data={attribution}
+					current={warmingCurrent}
+					series={tempSeries}
+					drivers={warmingDrivers}
+					variant="tall"
+					rangeSlider
+				/>
+			</div>
+			<footer class="sp-src">
+				Annual driver history and 2025 net:
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.drivers)}`}
+					title={chartSources.drivers}
+				>
+					source
+				</a>
+				. Multi-method 2025 headline:
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.current)}`}
+					title={chartSources.current}
+				>
+					source
+				</a>
+				. Driver definitions:
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.attribution)}`}
+					title={chartSources.attribution}
+				>
+					source
+				</a>{" "}
+				·
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.methane)}`}
+					title={chartSources.methane}
+				>
+					source
+				</a>
+				. Temperature series:
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.temperature)}`}
+					title={chartSources.temperature}
+				>
+					source
+				</a>{" "}
+				·
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.wmo)}`}
+					title={chartSources.wmo}
+				>
+					source
+				</a>
+				; earlier reconstruction:
+				<a
+					class="source-link"
+					href={`/about#${sourceAnchor(chartSources.reconstruction)}`}
+					title={chartSources.reconstruction}
+				>
+					source
+				</a>
+				.
+			</footer>
+			<button
+				type="button"
+				class="sp-close"
+				data-science-close
+				aria-label="Close chart"
+			>
+				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+					<path
+						d="M4 4l8 8M12 4l-8 8"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.6"
+						stroke-linecap="round"
+					/>
+				</svg>
+			</button>
+		</section>
 
-    <div class="sp-bottom">
-      <section
-        class="science-panel sp-source"
-        data-science-panel="source"
-        tabindex="0"
-        role="button"
-        aria-label="Expand CO2 by source chart"
-      >
-        <header class="sp-head">
-          <div>
-            <h3>CO₂ by source</h3>
-          </div>
-        </header>
-        <div class="sp-chart">
-          <UseBars
-            items={fuel}
-            max={fuelMax}
-            hint="Click a fuel to see what it is used for."
-          />
-        </div>
-        <footer class="sp-src">
-          Shares are of each fuel, not of global CO₂.
-          <a
-            class="source-link"
-            href={`/about#${sourceAnchor(chartSources.fuel)}`}
-            title={chartSources.fuel}
-          >source</a>.
-        </footer>
-        <button type="button" class="sp-close" data-science-close aria-label="Close chart">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-      </section>
+		<div class="sp-bottom">
+			<section
+				class="science-panel sp-source"
+				data-science-panel="source"
+				tabindex="0"
+				role="button"
+				aria-label="Expand CO2 by source chart"
+			>
+				<header class="sp-head">
+					<div>
+						<h3>CO₂ by source</h3>
+					</div>
+				</header>
+				<div class="sp-chart">
+					<UseBars
+						items={fuel}
+						max={fuelMax}
+						hint="Click a fuel to see what it is used for."
+					/>
+				</div>
+				<footer class="sp-src">
+					<a
+						class="source-link"
+						href={`/about#${sourceAnchor(chartSources.fuel)}`}
+						title={chartSources.fuel}
+					>
+						source
+					</a>
+					.
+				</footer>
+				<button
+					type="button"
+					class="sp-close"
+					data-science-close
+					aria-label="Close chart"
+				>
+					<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+						<path
+							d="M4 4l8 8M12 4l-8 8"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.6"
+							stroke-linecap="round"
+						/>
+					</svg>
+				</button>
+			</section>
 
-      <section
-        class="science-panel sp-gas"
-        data-science-panel="gas"
-        tabindex="0"
-        role="button"
-        aria-label="Expand greenhouse gases chart"
-      >
-        <header class="sp-head">
-          <div>
-            <h3>Greenhouse gases</h3>
-          </div>
-        </header>
-        <div class="sp-chart">
-          <UseBars
-            items={gas}
-            max={gasMax}
-            hint="Click a gas to see where it comes from."
-          />
-        </div>
-        <footer class="sp-src">
-          CO₂e uses 100-year global warming potentials. Shares are of each gas,
-          not of global CO₂e.
-          <a
-            class="source-link"
-            href={`/about#${sourceAnchor(chartSources.gas)}`}
-            title={chartSources.gas}
-          >source</a>.
-        </footer>
-        <button type="button" class="sp-close" data-science-close aria-label="Close chart">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-      </section>
-    </div>
+			<section
+				class="science-panel sp-gas"
+				data-science-panel="gas"
+				tabindex="0"
+				role="button"
+				aria-label="Expand greenhouse gases chart"
+			>
+				<header class="sp-head">
+					<div>
+						<h3>Greenhouse gases</h3>
+					</div>
+				</header>
+				<div class="sp-chart">
+					<UseBars
+						items={gas}
+						max={gasMax}
+						hint="Click a gas to see where it comes from."
+					/>
+				</div>
+				<footer class="sp-src">
+					<a
+						class="source-link"
+						href={`/about#${sourceAnchor(chartSources.gas)}`}
+						title={chartSources.gas}
+					>
+						source
+					</a>
+					.
+				</footer>
+				<button
+					type="button"
+					class="sp-close"
+					data-science-close
+					aria-label="Close chart"
+				>
+					<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+						<path
+							d="M4 4l8 8M12 4l-8 8"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.6"
+							stroke-linecap="round"
+						/>
+					</svg>
+				</button>
+			</section>
+		</div>
 
-    <section
-      class="science-panel sp-cumulative"
-      data-science-panel="cumulative"
-      tabindex="0"
-      role="button"
-      aria-label="Expand cumulative historical emissions chart"
-    >
-      <header class="sp-head">
-        <div>
-          <h3>All-time CO₂</h3>
-        </div>
-      </header>
-      <div class="sp-chart">
-        <CumulativeExplorer
-          items={cumulativeExplorer}
-          year={cumulativeYear}
-          sourceName={cumulativeSourceName}
-        />
-      </div>
-      <button type="button" class="sp-close" data-science-close aria-label="Close chart">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-    </section>
-  </div>
-  <div class="science-backdrop" data-science-backdrop hidden></div>
+		<section
+			class="science-panel sp-cumulative"
+			data-science-panel="cumulative"
+			tabindex="0"
+			role="button"
+			aria-label="Expand cumulative historical emissions chart"
+		>
+			<header class="sp-head">
+				<div>
+					<h3>All-time CO₂</h3>
+				</div>
+			</header>
+			<div class="sp-chart">
+				<CumulativeExplorer
+					items={cumulativeExplorer}
+					year={cumulativeYear}
+					sourceName={cumulativeSourceName}
+				/>
+			</div>
+			<button
+				type="button"
+				class="sp-close"
+				data-science-close
+				aria-label="Close chart"
+			>
+				<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+					<path
+						d="M4 4l8 8M12 4l-8 8"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.6"
+						stroke-linecap="round"
+					/>
+				</svg>
+			</button>
+		</section>
+	</div>
+	<div class="science-backdrop" data-science-backdrop hidden></div>
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-science-root]").forEach((root) => {
-    const panels = [...root.querySelectorAll<HTMLElement>("[data-science-panel]")];
-    const backdrop = root.querySelector<HTMLElement>("[data-science-backdrop]");
-    let expanded: HTMLElement | null = null;
+	document
+		.querySelectorAll<HTMLElement>("[data-science-root]")
+		.forEach((root) => {
+			const panels = [
+				...root.querySelectorAll<HTMLElement>("[data-science-panel]"),
+			];
+			const backdrop = root.querySelector<HTMLElement>(
+				"[data-science-backdrop]",
+			);
+			let expanded: HTMLElement | null = null;
 
-    const open = (panel: HTMLElement) => {
-      if (expanded === panel) return;
-      expanded?.classList.remove("is-expanded");
-      expanded = panel;
-      panel.classList.add("is-expanded");
-      if (backdrop) backdrop.hidden = false;
-      document.body.classList.add("science-open");
-    };
+			const open = (panel: HTMLElement) => {
+				if (expanded === panel) return;
+				expanded?.classList.remove("is-expanded");
+				expanded = panel;
+				panel.classList.add("is-expanded");
+				if (backdrop) backdrop.hidden = false;
+				document.body.classList.add("science-open");
+			};
 
-    const close = () => {
-      const closing = expanded;
-      const wasCumulative = closing?.dataset.sciencePanel === "cumulative";
-      const wasUsePanel =
-        closing?.dataset.sciencePanel === "source" ||
-        closing?.dataset.sciencePanel === "gas";
-      closing?.classList.remove("is-expanded");
-      expanded = null;
-      if (backdrop) backdrop.hidden = true;
-      document.body.classList.remove("science-open");
-      if (wasCumulative) {
-        window.dispatchEvent(new CustomEvent("cumulative:reset"));
-      }
-      if (wasUsePanel) {
-        closing
-          ?.querySelectorAll<HTMLElement>("[data-use-row]")
-          .forEach((row) => {
-            row.classList.remove("is-open");
-            row.setAttribute("aria-expanded", "false");
-            const detail = row.querySelector<HTMLElement>("[data-use-detail]");
-            if (detail) detail.hidden = true;
-          });
-      }
-    };
+			const close = () => {
+				const closing = expanded;
+				const wasCumulative = closing?.dataset.sciencePanel === "cumulative";
+				const wasUsePanel =
+					closing?.dataset.sciencePanel === "source" ||
+					closing?.dataset.sciencePanel === "gas";
+				closing?.classList.remove("is-expanded");
+				expanded = null;
+				if (backdrop) backdrop.hidden = true;
+				document.body.classList.remove("science-open");
+				if (wasCumulative) {
+					window.dispatchEvent(new CustomEvent("cumulative:reset"));
+				}
+				if (wasUsePanel) {
+					closing
+						?.querySelectorAll<HTMLElement>("[data-use-row]")
+						.forEach((row) => {
+							row.classList.remove("is-open");
+							row.setAttribute("aria-expanded", "false");
+							const detail =
+								row.querySelector<HTMLElement>("[data-use-detail]");
+							if (detail) detail.hidden = true;
+						});
+				}
+			};
 
-    panels.forEach((panel) => {
-      panel.addEventListener("click", (event) => {
-        const target = event.target as Element;
-        if (target.closest("[data-science-close]")) {
-          close();
-          return;
-        }
-        if (panel.classList.contains("is-expanded")) return;
-        // Let the warming waterfall keep its own click-to-inspect behaviour.
-        if (target.closest(".wf-seg")) return;
-        open(panel);
-      });
-      panel.addEventListener("keydown", (event) => {
-        if (
-          (event.key === "Enter" || event.key === " ") &&
-          !panel.classList.contains("is-expanded")
-        ) {
-          event.preventDefault();
-          open(panel);
-        }
-      });
-    });
+			panels.forEach((panel) => {
+				panel.addEventListener("click", (event) => {
+					const target = event.target as Element;
+					if (target.closest("[data-science-close]")) {
+						close();
+						return;
+					}
+					if (panel.classList.contains("is-expanded")) return;
+					// Let the warming waterfall keep its own click-to-inspect behaviour.
+					if (target.closest(".wf-seg")) return;
+					open(panel);
+				});
+				panel.addEventListener("keydown", (event) => {
+					if (
+						(event.key === "Enter" || event.key === " ") &&
+						!panel.classList.contains("is-expanded")
+					) {
+						event.preventDefault();
+						open(panel);
+					}
+				});
+			});
 
-    backdrop?.addEventListener("click", close);
+			backdrop?.addEventListener("click", close);
 
-    // Expandable end-use rows inside the source and gas panels.
-    const useRows = [...root.querySelectorAll<HTMLElement>("[data-use-row]")];
-    const setUseRow = (panel: HTMLElement | null, row: HTMLElement | null) => {
-      if (!panel) return;
-      panel.querySelectorAll<HTMLElement>("[data-use-row]").forEach((candidate) => {
-        const detail = candidate.querySelector<HTMLElement>("[data-use-detail]");
-        if (!detail) return;
-        const open = candidate === row;
-        detail.hidden = !open;
-        candidate.classList.toggle("is-open", open);
-        candidate.setAttribute("aria-expanded", String(open));
-      });
-    };
-    useRows.forEach((row) => {
-      const panel = row.closest<HTMLElement>(".science-panel");
-      const toggle = () => {
-        if (!panel?.classList.contains("is-expanded")) return;
-        const detail = row.querySelector<HTMLElement>("[data-use-detail]");
-        if (!detail) return;
-        setUseRow(panel, detail.hidden ? row : null);
-      };
-      row.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("[data-use-detail]")) return;
-        toggle();
-      });
-      row.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        if (!panel?.classList.contains("is-expanded")) return;
-        if ((event.target as Element).closest("[data-use-detail]")) return;
-        event.preventDefault();
-        toggle();
-      });
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && expanded) close();
-    });
-  });
+			// Expandable end-use rows inside the source and gas panels.
+			const useRows = [...root.querySelectorAll<HTMLElement>("[data-use-row]")];
+			const setUseRow = (
+				panel: HTMLElement | null,
+				row: HTMLElement | null,
+			) => {
+				if (!panel) return;
+				panel
+					.querySelectorAll<HTMLElement>("[data-use-row]")
+					.forEach((candidate) => {
+						const detail =
+							candidate.querySelector<HTMLElement>("[data-use-detail]");
+						if (!detail) return;
+						const open = candidate === row;
+						detail.hidden = !open;
+						candidate.classList.toggle("is-open", open);
+						candidate.setAttribute("aria-expanded", String(open));
+					});
+			};
+			useRows.forEach((row) => {
+				const panel = row.closest<HTMLElement>(".science-panel");
+				const toggle = () => {
+					if (!panel?.classList.contains("is-expanded")) return;
+					const detail = row.querySelector<HTMLElement>("[data-use-detail]");
+					if (!detail) return;
+					setUseRow(panel, detail.hidden ? row : null);
+				};
+				row.addEventListener("click", (event) => {
+					if ((event.target as Element).closest("[data-use-detail]")) return;
+					toggle();
+				});
+				row.addEventListener("keydown", (event) => {
+					if (event.key !== "Enter" && event.key !== " ") return;
+					if (!panel?.classList.contains("is-expanded")) return;
+					if ((event.target as Element).closest("[data-use-detail]")) return;
+					event.preventDefault();
+					toggle();
+				});
+			});
+			document.addEventListener("keydown", (event) => {
+				if (event.key === "Escape" && expanded) close();
+			});
+		});
 </script>
