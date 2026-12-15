@@ -345,19 +345,19 @@ const tabs = [
 		id: "emissions",
 		label: "Emissions",
 		slides: [
-			{ id: "country", label: "Countries", crumb: "Emissions / Countries" },
-			{ id: "sector", label: "Sectors", crumb: "Emissions / Sectors" },
+			{ id: "country", label: "Countries" },
+			{ id: "sector", label: "Sectors" },
 		],
 	},
 	{
 		id: "climate",
 		label: "Climate",
-		slides: [{ id: "science", label: "Science", crumb: "Climate / Science" }],
+		slides: [{ id: "science", label: "Science" }],
 	},
 	{
 		id: "stats",
 		label: "Stats",
-		slides: [{ id: "stats", label: "Dashboard", crumb: "Stats / Dashboard" }],
+		slides: [{ id: "stats", label: "Dashboard" }],
 	},
 ];
 const YEAR_NOW = new Date().getUTCFullYear();
@@ -452,9 +452,6 @@ const statSources = {
 		beyond.sources["oecd-plastics"].name,
 		plastic.sources[0].name,
 	]),
-	water: sourceLinkList(
-		Object.values(waterFacts.sources).map((source) => source.name),
-	),
 	ocean: sourceLinkList([
 		beyond.sources["eea-ocean"].name,
 		beyond.sources["noaa-oap"].name,
@@ -539,7 +536,7 @@ const derivedEveryday = [
 ---
 
 <Base
-	title="climateboard — what actually drives climate change"
+	title="HumanKit Climate Atlas — what actually drives climate change"
 	description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; everyday actions; beyond-carbon pressures; sourced, emulated live estimates."
 >
 	<nav class="minimap" aria-label="Slide navigation" data-minimap>
@@ -570,7 +567,6 @@ const derivedEveryday = [
 					id="slide-country"
 					data-slide="country"
 					data-title="Countries"
-					data-crumb="Emissions / Countries"
 				>
 					<CountryRing
 						data={countryData}
@@ -583,7 +579,6 @@ const derivedEveryday = [
 					id="slide-sector"
 					data-slide="sector"
 					data-title="Sectors"
-					data-crumb="Emissions / Sectors"
 				>
 					<SectorRing
 						items={sectorItems}
@@ -602,7 +597,6 @@ const derivedEveryday = [
 					id="slide-science"
 					data-slide="science"
 					data-title="Science"
-					data-crumb="Climate / Science"
 				>
 					<ScienceSlide
 						fuel={fuelItems}
@@ -631,7 +625,6 @@ const derivedEveryday = [
 					id="slide-stats"
 					data-slide="stats"
 					data-title="Dashboard"
-					data-crumb="Stats / Dashboard"
 				>
 					<div
 						class="stats-scroll"
@@ -733,7 +726,8 @@ const derivedEveryday = [
 										sourceLabel: source
 											? `${source.publisher} ${source.year}`
 											: "",
-										sourceUrl: source?.url ?? "",
+										sourceName: source?.name ?? "",
+										sourceAnchor: source ? sourceAnchor(source.name) : "",
 									};
 								}),
 							},
@@ -859,7 +853,8 @@ const derivedEveryday = [
 					unit: string;
 					detail: string;
 					sourceLabel: string;
-					sourceUrl: string;
+					sourceName: string;
+					sourceAnchor: string;
 				}[];
 			};
 			ocean: {
@@ -968,12 +963,14 @@ const derivedEveryday = [
           </div>
           <div class="stat-water-uses">
             <div class="stat-water-facts">${data.facts
-							.map(
-								(fact) => `<div class="stat-water-row">
-                  <b>${fact.value} <small>${fact.unit}</small></b>
-                  <div><span>${fact.label}</span></div>
-                </div>`,
-							)
+							.map((fact) => {
+								const row = `<b>${fact.value} <small>${fact.unit}</small></b>
+                  <div><span>${fact.label}</span></div>`;
+								if (!fact.sourceAnchor) {
+									return `<div class="stat-water-row">${row}</div>`;
+								}
+								return `<a class="stat-water-row" href="/about#${fact.sourceAnchor}" title="${escapeHtml(fact.sourceName)}">${row}</a>`;
+							})
 							.join("")}</div>
           </div>
         </div>`;
@@ -1085,7 +1082,6 @@ const derivedEveryday = [
 		const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
 		const dots = [...document.querySelectorAll<HTMLElement>("[data-target]")];
 		const groups = [...document.querySelectorAll<HTMLElement>(".mm-group")];
-		const crumb = document.querySelector<HTMLElement>(".brandbar .crumb");
 		const deckCount = document.querySelector<HTMLElement>("[data-deck-count]");
 		const deckControls = document.querySelector<HTMLElement>(".deck-controls");
 		const prev = document.querySelector<HTMLButtonElement>("[data-prev]");
@@ -1131,8 +1127,6 @@ const derivedEveryday = [
 				else dot.removeAttribute("aria-current");
 			});
 
-			const label = slide.dataset.crumb || slide.dataset.title || "";
-			if (crumb) crumb.textContent = label;
 			if (deckCount)
 				deckCount.textContent = `${String(slideIndex + 1).padStart(2, "0")} / ${String(rowSlides.length).padStart(2, "0")}`;
 			deckControls?.classList.toggle("is-single", rowSlides.length === 1);
