@@ -150,3 +150,219 @@ behaviour check.
 
 - Tone: factual, no blame. Every number visible with source and year.
 - Show, don't tell. If a sentence restates a bar, delete it.
+
+## Current request — 2026-12-14
+
+Work top to bottom, one item at a time, checking each off after a screenshot or
+behaviour check. Keep each fix isolated.
+
+### Country slide
+
+- [x] C1. Stop the top-right slide arrows from overlapping the
+       “Dashboard / About & sources” links.
+
+### Temperature
+
+- [x] T1. Move the “1.4 °C human-induced” label so it no longer covers the
+       temperature line; place it to the right.
+- [x] T2. Hover over a warming driver with the same fixed tooltip style as the
+       country ring (name + “+x °C”), instead of the slow native title.
+- [x] T3. Remove the text below the warming-drivers graph, both in the default
+       state and when a driver is selected.
+- [x] T4. Make the temperature popup a little larger so both graphs breathe.
+
+### CO₂ by source and greenhouse gases
+
+- [x] G1. Redesign the expanded popup: full (non-hollow) pie chart on the left,
+       daily-life text on the right. Expand the popup as needed for readability.
+
+### All-time CO₂
+
+- [x] A1. Closing the popup resets the donut to “world”.
+- [x] A2. Give the popup a fixed, larger size; it must not grow when a country
+       is selected.
+- [x] A3. When a country is selected, show four much larger stat boxes stacked
+       vertically on the right, filling the height.
+
+### Stats slide
+
+- [x] S1. Remove all text below the big counter on every stat card.
+- [x] S2. Redesign the stat popup: larger counter on the left, no box; thin
+       vertical rule; info text on the right; method + source as small grey
+       text at the bottom right.
+
+### Human-induced warming
+
+- [x] H1. Keep only the heatwaves/heavy-rain sentence in its popup.
+
+### Fossil CO₂
+
+- [x] F1. Remove the prose; keep only the three stat boxes on the right.
+
+### Plastic
+
+- [x] P1. Keep only the “About 460 Mt … 9% recycled … 3.4% of emissions …”
+       paragraph.
+- [x] P2. Remove the three stat boxes below the breakdown chart.
+
+### Freshwater
+
+- [x] W1. Replace the GPT-3 training comparison with a newer frontier model.
+- [x] W2. Add daily agricultural water used to feed animals.
+- [x] W3. Add daily agricultural water used to feed humans.
+- [x] W4. Add daily water for the most water-intensive human food crop.
+- [x] W5. Remove the “one dairy cow drinking for a day” stat.
+- [x] W6. Keep only the withdrawals-vs-consumption sentence.
+
+### Ocean pH
+
+- [x] PH1. Change the counter to “−0.x ocean pH since 1850”.
+- [x] PH2. Remove the second paragraph and the stat box from its popup.
+
+### Everyday emissions
+
+- [x] E1. Add a “Daily scale / Large scale” toggle. Daily keeps human-day
+       items and adds 1 kWh coal/wind/etc.; large starts at the transatlantic
+       return flight, adds a private transatlantic flight, and takes the barrel
+       of oil and tonne of cement.
+- [x] E2. Keep a fixed minimum number of visible rows when the scale shrinks;
+       the chart must not change height.
+- [x] E3. Show 15 visible entries instead of ~10.
+
+## Current request — 2026-12-14 (second batch)
+
+Work top to bottom, one item at a time, checking each off after a screenshot or
+behaviour check.
+
+### Temperature
+
+- [x] T2-1. Give both temperature graphs more vertical breathing room.
+
+### CO₂ by source / greenhouse gases
+
+- [x] G2-1. Put the pie legend to the right of the pie.
+- [x] G2-2. Sort pie slices and legend biggest to smallest.
+- [x] G2-3. Split the expanded detail into a left pie/legend panel, a thin rule,
+       and a right “In daily life” panel with sources at the bottom right.
+- [x] G2-4. Rewrite the daily-life copy to be human-facing, non-redundant and
+       visually weighted by importance.
+
+### Live stats
+
+- [x] S2-1. Make temperature and freshwater visibly live-updating; switch
+       freshwater to a litre-based unit.
+- [x] S2-2. Redesign the freshwater popup: smaller counter box left, bigger
+       info box right, remove the flavour text under the facts.
+
+### Everyday emissions
+
+- [x] E2-1. Restore the bottom-of-list wheel-down zoom with smooth animation on
+       both scales; it must work from the scalable chart component.
+- [x] E2-2. Add the transatlantic flight to both Daily and Large.
+- [x] E2-3. Give Daily and Large different, sensible slider limits.
+- [x] E2-4. Align the axis day labels with the vertical dotted reference lines.
+- [x] E2-5. Clickable category legend: highlight that category’s bars and grey
+       out the rest.
+
+## Current request — 2026-12-14 (third batch)
+
+Work top to bottom, one item at a time, checking each off after a screenshot or
+behaviour check.
+
+### Science popups
+
+- [x] B3-1. Closing the CO₂-by-source / greenhouse-gases popup must collapse
+       the selected fuel/gas detail and remove its highlight.
+
+### Live stats
+
+- [x] B3-2. Add one more decimal to the warming counter so it visibly ticks.
+- [x] B3-3. Rework the freshwater popup: return to the standard left-counter /
+       vertical-rule layout, box the right side, and split the box into
+       “where it comes from” (text + bar chart) and “things that consume water”.
+
+### Everyday emissions
+
+- [x] B3-4. Trigger wheel-down zoom when the lowest *visible* bar is too large
+       to fit, not only at the absolute bottom; keep it working after scrolling
+       or changing the scale.
+
+## Current request — 2026-12-14 (fourth batch)
+
+Work top to bottom, one item at a time, checking each off after a screenshot or
+behaviour check.
+
+### Live stats
+
+- [x] B4-1. Freshwater popup: stack vertically — a boxed live counter on top,
+       then one box containing the withdrawals text, source bar chart and
+       consuming-activities list, all stacked vertically (no side-by-side
+       columns).
+
+### Everyday emissions
+
+- [x] B4-2. Auto-scale the chart to fit the currently visible bars (up and down).
+       Explicit slider changes disable auto-scale and show a Fit button that
+       fits visible bars and re-enables auto-scale. When the whole chart is not
+       visible, disable all internal scrolling so wheel-down scrolls the page.
+
+## Current request — 2026-12-14 (fifth batch)
+
+- [x] B5-1. Wheel changes the scale smoothly instead of scrolling rows; the
+       list auto-scrolls one row at a time — down when all visible bars fit, up
+       when two or more no longer fit — smoothly and repeatedly.
+- [x] B5-2. Native chart scrolling is available only after the wheel-scale
+       mode is explicitly disabled; the wheel never scrolls rows in auto mode.
+- [x] B5-3. Make the Fit button bigger and more visible, placed in the
+       top-right corner of the rows graph area rather than the component corner.
+
+## Current request — 2026-12-14 (sixth batch)
+
+- [x] B6-1. Keep the graph scrolling continuously while the scale is moving with
+       the wheel — do not wait until the scale animation/wheel stops.
+- [x] B6-2. Replace the queued one-row-at-a-time scroll steps with the old
+       direct scale-to-window scrolling, so fast scale changes move the graph
+       smoothly through as many rows as needed while keeping one too-large
+       lookahead.
+- [x] B6-3. Verify smoothness, direction, manual mode/Fit behavior and page
+       scroll guard with Playwright after the change.
+
+## Current request — 2026-12-14 (seventh batch — pre-ship)
+
+Work top to bottom, one item at a time, checking each off only after it looks
+right and behaves correctly (screenshots where visual).
+
+### Everyday emissions chart
+
+- [x] B7-1. Add more examples to the daily scale chart.
+- [x] B7-2. Category clicks cycle: first click dims others + outlines the
+       category button; second click filters to only that category + fills the
+       outline; third click resets. Clicking another category first clears the
+       previous one.
+- [x] B7-3. Scrolling up over the bar chart must not scroll the page up, even
+       when the chart is at the top.
+- [x] B7-4. Remove the flavour/source text below every item (both Daily and
+       Large); make the item name larger and link it to the item source on
+       `/about#<source>`.
+- [x] B7-5. Make the chart wider so the bars are longer.
+- [x] B7-6. Move the Fit button inside the graph area, slightly left so it
+       stops covering the `x.xx kg` value column.
+
+### General
+
+- [x] B7-7. Sitewide, replace visible source mentions with the text “source”
+       linking to the matching source anchor on `/about#<source>`.
+
+## Current request — 2026-12-14 (eighth batch)
+
+- [x] B8-1. Add more Daily examples between the smartphone (66 kg) and the
+       transatlantic flight (1,580 kg).
+- [x] B8-2. Fix category-filter + scale + reset bug that disables scroll/scale.
+- [x] B8-3. Move Daily/Large toggle onto the same level as EU/US/World.
+- [x] B8-4. Make reference dotted lines thicker/less dotted and their top labels
+       bigger.
+- [x] B8-5. Gray out the day count on over-scale bars; make day count and kg
+       value significantly larger.
+- [x] B8-6. Remove duplicate item names within the same scale (parcel twice).
+- [x] B8-7. Make the entire About/sources page scroll from anywhere, including
+       side margins.

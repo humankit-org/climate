@@ -21,12 +21,14 @@ import plastic from "../../data/plastic-production.json";
 import tempSeries from "../../data/temperature-series.json";
 import temperatureReconstruction from "../../data/temperature-reconstruction.json";
 import attribution from "../../data/warming-attribution.json";
+import warmingDrivers from "../../data/warming-drivers.json";
 import warmingCurrent from "../../data/warming-current.json";
 import everyday from "../../data/everyday.json";
 import beyond from "../../data/beyond-carbon.json";
 import waterFacts from "../../data/water-facts.json";
 
 import { buildCountryData, slug } from "../lib/country";
+import { sourceAnchor } from "../lib/sources";
 import {
   colorFor,
   sectorColor,
@@ -273,6 +275,10 @@ type UseEntry = {
   year: number | string;
   uses: { label: string; share: number; color: string }[];
   daily: string;
+  dailyLife?: {
+    label: string;
+    tier: "primary" | "secondary" | "tertiary";
+  }[];
   source: UseSource | null;
   note: string;
 };
@@ -291,6 +297,7 @@ const useFor = (key: string): UseEntry | null => {
     year: context.year,
     uses: context.uses.map((use) => ({ ...use, color: useColor(use.label) })),
     daily: context.daily,
+    dailyLife: context.dailyLife,
     source: useSource(context.source),
     note: context.note,
   };
@@ -358,7 +365,11 @@ const emitted = {
   iso: `${YEAR_NOW}-01-01T00:00:00Z`,
   rate: emissionsRate.tonnesPerSecond,
 };
-const oceanRate = -0.0018 / SECONDS_PER_YEAR;
+const OCEAN_BASELINE_PH = 8.15;
+const OCEAN_ANCHOR_YEAR = 2024;
+const oceanAnchor = Number(beyond.ocean.value) - OCEAN_BASELINE_PH;
+const oceanRate =
+  oceanAnchor / (OCEAN_ANCHOR_YEAR - 1850) / SECONDS_PER_YEAR;
 const plasticMetric = beyond.metrics.find((metric) => metric.id === "plastic");
 const waterMetric = beyond.metrics.find((metric) => metric.id === "water");
 const waterSource = (key: string) => waterFacts.sources[key as keyof typeof waterFacts.sources];
@@ -393,8 +404,57 @@ const everydayBudgets = [
 const dayFromMt = (mt: number) => (mt * 1e9) / 365.25;
 const countryOf = (label: string) =>
   byCountry.items.find((item) => item.label === label);
-const co2Url = "https://ourworldindata.org/co2-and-greenhouse-gas-emissions";
-const sectorUrl = "https://ourworldindata.org/grapher/ghg-emissions-by-sector";
+const owidCo2Anchor = sourceAnchor(byCountry.sources[0].name);
+const owidSectorAnchor = sourceAnchor(bySector.sources[0].name);
+const breakdownSectorAnchor = sourceAnchor(breakdowns.sources[1].name);
+const eiaNyAnchor = sourceAnchor(everyday.sources.eia.name);
+const emberDataAnchor = sourceAnchor(everyday.sources["ember-data"].name);
+const ieaAnchor = sourceAnchor(everyday.sources.iea.name);
+const sectorSourceNames = [
+  bySector.sources[0].name,
+  sectorContext.sources.find((source) => /IPCC/i.test(source.name))?.name,
+].filter((name): name is string => Boolean(name));
+const chartSources = {
+  drivers: warmingDrivers.sources[0].name,
+  current: warmingCurrent.sources[0].name,
+  wmo: warmingCurrent.sources[1].name,
+  attribution: attribution.sources[0].name,
+  methane: attribution.sources[1].name,
+  temperature: tempSeries.sources[0].name,
+  reconstruction: temperatureReconstruction.sources[0].name,
+  fuel: byFuel.sources[0].name,
+  gas: byGas.sources[0].name,
+};
+const sourceLinkList = (names: string[]) => {
+  const seenAnchors = new Set<string>();
+  return names
+    .filter(Boolean)
+    .map((name) => ({ name, anchor: sourceAnchor(name) }))
+    .filter((item) => {
+      if (seenAnchors.has(item.anchor)) return false;
+      seenAnchors.add(item.anchor);
+      return true;
+    });
+};
+const statSources = {
+  warming: sourceLinkList([warmingCurrent.sources[0].name, attribution.sources[0].name]),
+  emitted: sourceLinkList([
+    emissionsRate.sources[0].name,
+    attribution.sources[0].name,
+    co2conc.sources[0].name,
+  ]),
+  plastic: sourceLinkList([
+    beyond.sources["oecd-plastics"].name,
+    plastic.sources[0].name,
+  ]),
+  water: sourceLinkList(
+    Object.values(waterFacts.sources).map((source) => source.name),
+  ),
+  ocean: sourceLinkList([
+    beyond.sources["eea-ocean"].name,
+    beyond.sources["noaa-oap"].name,
+  ]),
+};
 const personPlace: Record<string, string> = {
   "European Union": "the EU",
   "United States": "the US",
@@ -414,8 +474,7 @@ const derivedEveryday = [
     detail: `fossil CO₂ per person, ${byCountry.referenceYear}`,
     valueKg: ((countryOf(label)?.perCapitaT ?? 0) * 1000) / 365.25,
     category: "people",
-    sourceLabel: `OWID ${byCountry.referenceYear}`,
-    sourceUrl: co2Url,
+    sourceAnchor: owidCo2Anchor,
   })),
   {
     id: "ny-electricity-day",
@@ -423,8 +482,7 @@ const derivedEveryday = [
     detail: "electricity CO₂, 2024",
     valueKg: (31_513 * 1e6) / 365.25,
     category: "places",
-    sourceLabel: "US EIA 2024",
-    sourceUrl: "https://www.eia.gov/electricity/state/newyork",
+    sourceAnchor: eiaNyAnchor,
   },
   {
     id: "denmark-electricity-day",
@@ -432,8 +490,7 @@ const derivedEveryday = [
     detail: "38.77 TWh/year × 132 g/kWh, 2024",
     valueKg: (38.77e9 * 0.13177) / 365.25,
     category: "places",
-    sourceLabel: "Ember 2024",
-    sourceUrl: "https://ember-energy.org/data/yearly-electricity-data/",
+    sourceAnchor: emberDataAnchor,
   },
   ...["Denmark", "United Kingdom", "Germany"].map((label) => {
     const item = breakdowns.items[label];
@@ -443,8 +500,7 @@ const derivedEveryday = [
       detail: `total GHG, ${item.sectorYear}`,
       valueKg: dayFromMt(item.totalMtCO2e ?? 0),
       category: "places",
-      sourceLabel: `OWID / Climate Watch ${item.sectorYear}`,
-      sourceUrl: sectorUrl,
+      sourceAnchor: breakdownSectorAnchor,
     };
   }),
   ...["European Union", "India", "United States"].map((label) => ({
@@ -453,8 +509,7 @@ const derivedEveryday = [
     detail: `fossil CO₂, ${byCountry.referenceYear}`,
     valueKg: dayFromMt(countryOf(label)?.emissionsMt ?? 0),
     category: "places",
-    sourceLabel: `OWID ${byCountry.referenceYear}`,
-    sourceUrl: co2Url,
+    sourceAnchor: owidCo2Anchor,
   })),
   ...["Aviation and shipping"].map((label) => {
     const item = bySector.items.find((entry) => entry.label === label);
@@ -464,8 +519,7 @@ const derivedEveryday = [
       detail: `global GHG, ${bySector.referenceYear}`,
       valueKg: dayFromMt(item?.valueMtCO2e ?? 0),
       category: "world",
-      sourceLabel: `OWID / Climate Watch ${bySector.referenceYear}`,
-      sourceUrl: sectorUrl,
+      sourceAnchor: owidSectorAnchor,
     };
   }),
   {
@@ -474,8 +528,7 @@ const derivedEveryday = [
     detail: "415 TWh/year × global grid",
     valueKg: (415e9 * 0.473) / 365.25,
     category: "world",
-    sourceLabel: "IEA 2025 · Ember",
-    sourceUrl: "https://www.iea.org/reports/energy-and-ai",
+    sourceAnchor: ieaAnchor,
   },
 ];
 ---
@@ -514,7 +567,7 @@ const derivedEveryday = [
           data-title="Countries"
           data-crumb="Emissions / Countries"
         >
-          <CountryRing data={countryData} />
+          <CountryRing data={countryData} sourceName={byCountry.sources[0].name} />
         </section>
 
         <section
@@ -528,6 +581,7 @@ const derivedEveryday = [
             items={sectorItems}
             total={bySector.worldTotalMtCO2e}
             year={bySector.referenceYear}
+            sourceNames={sectorSourceNames}
           />
         </section>
 
@@ -552,8 +606,11 @@ const derivedEveryday = [
             gasTotal={byGas.worldTotalMtCO2e}
             cumulativeExplorer={cumulativeExplorer}
             cumulativeYear={cumulative.referenceYear}
+            cumulativeSourceName={cumulative.sources[0].name}
+            chartSources={chartSources}
             tempSeries={tempTimeline}
             attribution={attribution}
+            warmingDrivers={warmingDrivers.series}
             warmingCurrent={warmingCurrent}
           />
         </section>
@@ -579,9 +636,8 @@ const derivedEveryday = [
                   anchorValue={warmingCurrent.humanInducedWarming.valueC}
                   anchorISO={`${warmingCurrent.humanInducedWarming.anchorDate}T00:00:00Z`}
                   ratePerSecond={warmingCurrent.warmingRate.perDecadeC / 10 / SECONDS_PER_YEAR}
-                  decimals={4}
+                  decimals={9}
                   note={`Live estimate: anchored to ${warmingCurrent.humanInducedWarming.valueC} °C in July 2025, rising at +${warmingCurrent.warmingRate.perDecadeC} °C/decade. Human-caused, not a weather forecast.`}
-                  short="IGCC/ESSD (CC-BY 4.0)"
                 />
                 <LiveCounter
                   label={`Fossil CO₂ emitted so far in ${YEAR_NOW}`}
@@ -592,7 +648,6 @@ const derivedEveryday = [
                   ratePerSecond={emitted.rate}
                   decimals={0}
                   note={`Assumes the ${emissionsRate.referenceYear} rate of ${(emissionsRate.tonnesPerYear / 1e9).toFixed(1)} Gt/year (≈${fmtInt(emissionsRate.tonnesPerSecond)} tons/s), reset on 1 January.`}
-                  short="Our World in Data (CC-BY 4.0)"
                 />
                 <LiveCounter
                   label={`Plastic produced worldwide in ${YEAR_NOW}`}
@@ -603,29 +658,26 @@ const derivedEveryday = [
                   ratePerSecond={plastic.tonnesPerSecond}
                   decimals={0}
                   note={`Assumes the ${plastic.referenceYear} production rate of ${(plastic.tonnesPerYear / 1e6).toFixed(0)} million tons/year (≈${plastic.tonnesPerSecond.toFixed(1)} tons/s). Production, not waste.`}
-                  short="Our World in Data / Geyer et al. (CC-BY 4.0)"
                 />
                 <LiveCounter
                   label={`Freshwater withdrawn in ${YEAR_NOW}`}
                   factId="water"
-                  unit="km³"
+                  unit="million L"
                   anchorValue={0}
                   anchorISO={emitted.iso}
-                  ratePerSecond={waterFacts.km3PerSecond}
-                  decimals={2}
+                  ratePerSecond={waterFacts.litresPerSecond / 1e6}
+                  decimals={1}
                   note={`Assumes ${waterFacts.annualWithdrawalsKm3.toLocaleString("en-US")} km³/year (≈${(waterFacts.litresPerSecond / 1e6).toFixed(0)} million L/s), reset on 1 January. Withdrawals, not consumption; 72% goes to agriculture.`}
-                  short="FAO AQUASTAT / World Bank (CC BY 4.0)"
                 />
                 <LiveCounter
-                  label="Ocean surface pH"
+                  label="Ocean surface pH since 1850"
                   factId="ocean"
                   unit="pH"
-                  anchorValue={Number(beyond.ocean.value)}
+                  anchorValue={oceanAnchor}
                   anchorISO="2024-01-01T00:00:00Z"
                   ratePerSecond={oceanRate}
                   decimals={3}
-                  note="Falling as the ocean absorbs CO₂. About 30% more H⁺ than in 1750; surface pH was 8.11 in 1985."
-                  short="EEA (CC BY 4.0) · NOAA"
+                  note="Estimated change since 1850: 8.15 → 8.04 (about 30% more H⁺). Recent decline is faster than the 1850–2024 average."
                 />
               </div>
 
@@ -686,6 +738,11 @@ const derivedEveryday = [
                 preindustrial: 280,
               },
             })}
+          />
+          <script
+            type="application/json"
+            data-stat-sources
+            set:html={JSON.stringify(statSources)}
           />
 
           <div
@@ -779,49 +836,49 @@ const derivedEveryday = [
       };
       co2: { ppm: number; date: string; trend: number; preindustrial: number };
     };
+    type StatSourceLink = { name: string; anchor: string };
+    const statSourcesEl = document.querySelector<HTMLScriptElement>("[data-stat-sources]");
+    const statSourceLinks: Record<string, StatSourceLink[]> = statSourcesEl
+      ? JSON.parse(statSourcesEl.textContent || "{}")
+      : {};
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"]/g, (char) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
+      );
+    const sourceLinksHtml = (id: string) =>
+      (statSourceLinks[id] ?? [])
+        .map(
+          (source) =>
+            `<a class="source-link" href="/about#${source.anchor}" title="${escapeHtml(source.name)}">source</a>`,
+        )
+        .join(" · ");
     const statFacts: Record<
       string,
-      { body: string[]; source: string; chart?: keyof StatChartData }
+      { body: string[]; chart?: keyof StatChartData }
     > = {
       warming: {
         body: [
-          "This is the human-caused part of warming relative to 1850–1900, not a weather forecast. It is currently about 1.37 °C and rising at roughly 0.27 °C per decade.",
-          "1.5 °C and 2 °C are Paris Agreement limits, not today's temperature. Every fraction of a degree increases the frequency and intensity of heatwaves, heavy rain, drought and sea-level rise.",
+          "Increased temperatures make heatwaves more intense, heavy rain heavier, droughts longer and sea-level rise higher.",
         ],
-        source: "Indicators of Global Climate Change 2025 (ESSD); IPCC AR6 WGI (CC-BY 4.0).",
       },
       emitted: {
-        body: [
-          "At about 38.6 Gt per year, the world emits roughly 1,223 tons of fossil CO₂ every second.",
-          "The global average is about 4.7 tons per person per year, but country averages range from around 2 to over 20 tons. Personal choices matter, but infrastructure and policy set much of the baseline.",
-        ],
-        source: "Our World in Data (CC-BY 4.0); IPCC AR6; NOAA Global Monitoring Laboratory.",
+        body: [],
         chart: "co2",
       },
       plastic: {
         body: [
-          "About 460 million tons were produced in 2019. Only 9% has been effectively recycled, and 22 million tons leaked into the environment.",
-          "Production and conversion are ~90% of its lifecycle footprint; plastic is ~3.4% of global GHG emissions. Its main harms are ecological and waste-related, so keep the units separate rather than converting everything to carbon.",
+          "About 460 million tons were produced in 2019, and only 9% has been effectively recycled. Plastic is about 3.4% of global emissions, but its more significant impact is ecological and waste.",
         ],
-        source: "OECD Global Plastics Outlook (2022); Our World in Data / Geyer et al. (CC-BY 4.0).",
         chart: "plastic",
       },
       water: {
-        body: [
-          "The world withdraws about 3,853 km³ of freshwater a year, roughly 122 million litres a second. Agriculture takes 72%; industry 16%; cities 12%.",
-          "Withdrawals are not the same as consumption: some water returns to rivers and aquifers and is used again downstream. The comparisons below are volumes, not personal allowances.",
-        ],
-        source:
-          "FAO AQUASTAT via World Bank (CC BY 4.0); UN-Water; US EPA; J. Dairy Sci.; Water Footprint Network; Li et al. (arXiv).",
+        body: [],
         chart: "water",
       },
       ocean: {
         body: [
           "The ocean has absorbed 25–30% of the CO₂ people have released. That forms carbonic acid, lowering pH and making carbonate harder for corals, oysters and pteropods to build shells.",
-          "Surface pH has fallen from about 8.15 before industrialization to 8.04 in 2024 — a 30% rise in hydrogen ions. The drop is small on the pH scale but large for marine life.",
         ],
-        source: "EEA Ocean acidification indicator (CC BY 4.0); NOAA Ocean Acidification Program (public domain).",
-        chart: "ocean",
       },
     };
 
@@ -855,26 +912,26 @@ const derivedEveryday = [
       if (!charts) return "";
       if (key === "plastic") {
         const data = charts.plastic;
-        return `${driverChart(data.label, data.year, data.drivers)}
-          <div class="stat-chart-facts">${data.consequences
-            .map((item) => `<div><b>${item.value}</b><span>${item.label}</span></div>`)
-            .join("")}</div>`;
+        return driverChart(data.label, data.year, data.drivers);
       }
       if (key === "water") {
         const data = charts.water;
-        return `${driverChart(data.label, data.year, data.drivers)}
-          <div class="stat-water-facts">${data.facts
-            .map(
-              (fact) => `<div class="stat-water-row">
-                <b>${fact.value} <small>${fact.unit}</small></b>
-                <div><span>${fact.label}</span><small>${fact.detail}${
-                  fact.sourceUrl
-                    ? ` · <a href="${fact.sourceUrl}" target="_blank" rel="noopener">${fact.sourceLabel}</a>`
-                    : ""
-                }</small></div>
-              </div>`,
-            )
-            .join("")}</div>`;
+        return `<div class="stat-water-split">
+          <div class="stat-water-source">
+            <p class="stat-water-lede">Withdrawals are not the same as consumption. Some water returns to rivers and is reused downstream.</p>
+            ${driverChart(data.label, data.year, data.drivers)}
+          </div>
+          <div class="stat-water-uses">
+            <div class="stat-water-facts">${data.facts
+              .map(
+                (fact) => `<div class="stat-water-row">
+                  <b>${fact.value} <small>${fact.unit}</small></b>
+                  <div><span>${fact.label}</span></div>
+                </div>`,
+              )
+              .join("")}</div>
+          </div>
+        </div>`;
       }
       if (key === "ocean") {
         const data = charts.ocean;
@@ -898,6 +955,7 @@ const derivedEveryday = [
     };
 
     const statOverlay = document.querySelector<HTMLElement>("[data-stat-overlay]");
+    const statModal = document.querySelector<HTMLElement>(".stat-modal");
     const statBody = document.querySelector<HTMLElement>("[data-stat-body]");
     const statSource = document.querySelector<HTMLElement>("[data-stat-source]");
     const statClose = document.querySelector<HTMLElement>("[data-stat-close]");
@@ -914,6 +972,7 @@ const derivedEveryday = [
         statCardHome = null;
       }
       statOverlay.hidden = true;
+      statModal?.classList.remove("is-water");
       document.body.classList.remove("stat-open");
     };
     const openStat = (id: string, card?: HTMLElement) => {
@@ -925,7 +984,15 @@ const derivedEveryday = [
           fact.body.map((paragraph) => `<p>${paragraph}</p>`).join("") +
           (fact.chart ? chartHTML(fact.chart) : "");
       }
-      if (statSource) statSource.textContent = fact.source;
+      if (statSource) {
+        const method = card?.dataset.note ?? "";
+        statSource.innerHTML = [
+          method ? escapeHtml(method) : "",
+          sourceLinksHtml(id),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+      }
       if (card && statCardSlot && card.parentElement) {
         const placeholder = document.createElement("div");
         placeholder.className = "counter-placeholder";
@@ -936,6 +1003,7 @@ const derivedEveryday = [
         statCardHome = { card, placeholder };
       }
       statOverlay.hidden = false;
+      statModal?.classList.toggle("is-water", id === "water");
       document.body.classList.add("stat-open");
       statClose?.focus();
     };

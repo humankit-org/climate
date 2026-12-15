@@ -24,25 +24,32 @@ opening its file and following the `rawUrl` / `url` to the origin.
   - `plastic-production.json` — global plastics production rate (OWID / Geyer et al.)
 - **Curated** — hand-maintained, transcribed from the cited source.
   Change only with a source in hand.
-  - `warming-attribution.json` — IPCC AR6 SPM.2 per-driver warming (grouped;
-    `rawDrivers` preserves the original rows for checking)
+  - `warming-attribution.json` — IPCC AR6 SPM.2 per-driver warming definitions,
+    uncertainty ranges and sub-source details (grouped; `rawDrivers` preserves
+    the original rows for checking). The chart's time series now comes from
+    `warming-drivers.json`.
+  - `warming-drivers.json` — annual attribution of human-induced warming
+    1850–2025, split into CO₂, CH₄, N₂O, F-gases, other warming, aerosols and
+    land use (IGCC 2025, Walsh et al. method; CC-BY 4.0). This is the source
+    for the “Warming drivers” chart.
   - `warming-current.json` — latest human-induced warming + rate (IGCC/ESSD, WMO)
   - `sector-context.json` — qualitative sector definitions and daily-life
     explanations; no new numeric claims (Climate Watch/OWID, IPCC AR6 WGIII)
   - `use-context.json` — end-use splits for fuels and gases (IEA, UNEP, FAO,
-    USGS) and daily-life labels; used by the source/gas popups
-  - `everyday.json` — everyday action footprints, material/energy/city/global
-    scale comparisons, and the US/EU/world budget method (EPA, DESNZ, OWID,
-    Ember, Apple, Carbon Trust, UNCG, EIA, IEA, IPCC, Equinor, MAN, GCCA,
-    worldsteel, IAI). Country, sector and fuel “one day of …” rows are derived
-    at build time from the fetched OWID files in `src/pages/index.astro`.
+    USGS) and tiered `dailyLife` labels; used by the source/gas popups
+  - `everyday.json` — everyday action footprints, the Daily/Large scale split,
+    material/energy/city/global comparisons, and the US/EU/world budget method
+    (EPA, DESNZ, OWID, Ember, Apple, Carbon Trust, UNCG, EIA, IEA, IPCC,
+    Equinor, MAN, GCCA, worldsteel, IAI, Craft). Country, sector and fuel
+    “one day of …” rows are derived at build time from the fetched OWID files
+    in `src/pages/index.astro`.
   - `beyond-carbon.json` — plastic, freshwater, land/biodiversity, nutrient
     boundaries, and ocean acidification (OECD, FAO, OWID, WWF/ZSL, IUCN,
     Richardson et al., GRID-Arendal, NOAA, EEA). Land/biodiversity and
     nutrient metrics are retained for a future section but are not rendered.
   - `water-facts.json` — global freshwater withdrawal rate and sourced
     everyday water comparisons (FAO AQUASTAT / World Bank, UN-Water, US EPA,
-    J. Dairy Sci., Water Footprint Network, Li et al.)
+    Water Footprint Network, UNU-INWEH, Mekonnen & Hoekstra, Nature Food).
 
   The three new curated files store `sources` as an object keyed by the source
   id used by their items, rather than as an array.

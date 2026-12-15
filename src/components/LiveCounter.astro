@@ -1,6 +1,4 @@
 ---
-import SourceNote from './SourceNote.astro';
-
 interface Props {
   label: string;
   unit: string;
@@ -9,14 +7,14 @@ interface Props {
   ratePerSecond: number;
   decimals: number;
   note: string;
-  short: string; // compact source credit
   factId?: string;
 }
-const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, short, factId } = Astro.props;
+const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, factId } = Astro.props;
 ---
 <div
   class="counter-card"
   data-fact={factId}
+  data-note={note}
   tabindex={factId ? "0" : undefined}
   role={factId ? "button" : undefined}
   aria-haspopup={factId ? "dialog" : undefined}
@@ -33,6 +31,4 @@ const { label, unit, anchorValue, anchorISO, ratePerSecond, decimals, note, shor
       data-decimals={decimals}
     >{anchorValue.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}</span><span class="counter-unit">{unit}</span>
   </div>
-  <p class="counter-note">{note}</p>
-  <SourceNote short={short} />
 </div>

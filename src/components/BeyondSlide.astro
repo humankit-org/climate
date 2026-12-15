@@ -1,4 +1,6 @@
 ---
+import { sourceAnchor } from "../lib/sources";
+
 interface Source {
   name: string;
   publisher: string;
@@ -57,20 +59,6 @@ interface Props {
 }
 const { metrics, ocean, sources, embedded = false } = Astro.props;
 const pct = (value: number) => `${(value * 100).toFixed(0)}%`;
-const sourceShort: Record<string, string> = {
-  "oecd-plastics": "OECD",
-  "fao-water": "FAO",
-  "un-water": "UN-Water",
-  "owid-land": "OWID",
-  "wwf-lpr": "WWF/ZSL",
-  iucn: "IUCN",
-  richardson: "Science Advances",
-  "grid-arenda": "GRID-Arendal",
-  "noaa-oap": "NOAA",
-  "eea-ocean": "EEA",
-};
-const sourceName = (key: string, source: Source) =>
-  `${sourceShort[key] ?? source.publisher} ${source.year}`;
 const sourceLinks = (metric: Metric | Ocean) => {
   const keys = [
     "source" in metric ? metric.source : "",
@@ -172,13 +160,14 @@ const driverTotal = (drivers: Driver[]) =>
 
         <p class="beyond-note">{metric.note}</p>
         <p class="beyond-source">
-          Source:
-          {sourceLinks(metric).map(({ key, source }, index) => (
+          {sourceLinks(metric).map(({ source }, index) => (
             <>
               {index > 0 && " · "}
-              <a href={source.url} target="_blank" rel="noopener">
-                {sourceName(key, source)}
-              </a>
+              <a
+                class="source-link"
+                href={`/about#${sourceAnchor(source.name)}`}
+                title={source.name}
+              >source</a>
             </>
           ))}
         </p>
@@ -203,13 +192,14 @@ const driverTotal = (drivers: Driver[]) =>
       {ocean.driver} {ocean.consequence}
     </p>
     <p class="beyond-source">
-      Source:
-      {sourceLinks(ocean).map(({ key, source }, index) => (
+      {sourceLinks(ocean).map(({ source }, index) => (
         <>
           {index > 0 && " · "}
-          <a href={source.url} target="_blank" rel="noopener">
-            {sourceName(key, source)}
-          </a>
+          <a
+            class="source-link"
+            href={`/about#${sourceAnchor(source.name)}`}
+            title={source.name}
+          >source</a>
         </>
       ))}
     </p>

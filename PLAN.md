@@ -173,10 +173,11 @@ Polish pass, done in isolation and screenshot-verified.
 ### Science popups
 
 - [x] **Global temperature popup** — expanded view is now a full-width chart
-      with four headline numbers (today, rate, distance to 1.5 °C, aerosol
-      cooling), a driver waterfall with end-use notes, and a “without aerosols”
-      counterfactual marker. Clicking a driver shows its likely range and, where
-      available, its source split. Removed the prose panel.
+      with the range slider inside the same bordered box, plus a warming-driver
+      stacked area from 1850–2025 (IGCC 2025, Walsh et al.), a clickable
+      legend, and a “without aerosols” counterfactual. Clicking a driver shows
+      its definition and source split. The old 2010–2019 waterfall, its
+      right-hand info box and the prose panel are gone.
 - [x] **CO₂ by source / greenhouse gases** — the point is now end use, not a
       second inventory. The panels are titled “Fuels · where they are burned”
       and “Gases · where they come from”; clicking a bar opens a 100% use split
@@ -197,17 +198,17 @@ Polish pass, done in isolation and screenshot-verified.
       formal licence) and India (stale official data) do not ship today.
 - [x] **Everyday emissions** — part of the single Stats dashboard. A fixed-height
       linear comparison chart with a zoom slider, internal row scrolling, and
-      person-day reference lines only (no years). Every row exists in the DOM;
-      a rolling window shows all fitting rows plus one too-large lookahead. The
-      maximum animates in log space so bars grow/shrink smoothly; when the
-      lookahead fits, the next row is revealed and the list eases to the new
-      bottom. Wheel-down at the bottom zooms out smoothly. A Fit button appears
-      when the visible bars are much smaller than the scale and refits to the
-      largest visible bar. Fifty-plus comparisons span a passenger-km by train
-      (0.035 kg) through a day of US emissions (13.4 Mt CO₂e), including food,
-      travel, home energy, materials, power plants, cities and countries. Data
-      in `data/everyday.json`; country/sector day items are derived at build
-      time from the fetched OWID files.
+      person-day reference lines only (no years). A Daily/Large toggle switches
+      between personal human-day items (plus 1 kWh coal/gas/solar/wind) and the
+      industrial/global rows (barrel of oil, tonne of cement, private
+      transatlantic flight, power plants, cities, countries). Every row stays
+      in the DOM; the viewport shows 15 entries and the list scrolls, so the
+      chart height and entry count stay fixed. The maximum animates in log
+      space so bars grow/shrink smoothly. Wheel-down at the bottom zooms out
+      smoothly. A Fit button appears when the visible bars are much smaller
+      than the scale and refits to the largest visible bar. Data in
+      `data/everyday.json`; country/sector day items are derived at build time
+      from the fetched OWID files.
 - [x] **Beyond carbon** — now live counters with rich popups: plastic (use
       chart), freshwater (with sourced everyday comparisons) and ocean
       acidification (H⁺ index). Drivers and consequences stay in their own

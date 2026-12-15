@@ -476,30 +476,21 @@ cooling, with uncertainty and sources.
   (1.55 °C in 2025), clearly distinguished from the human-induced trend.
 - Hover a year: tooltip with the annual value. Click: pin the year and show its
   value in the side panel.
-- No brush/zoom in v2; a range slider is a later enhancement.
+- The range slider sits directly under the line, inside the same bordered box,
+  so the two read as one control. It can extend the series back to the PAGES2k
+  proxy in 1000.
 
-**Attribution waterfall**
-- A vertical waterfall from 0 to net, using the AR6 2010–2019 assessment:
-  - CO2 +0.79
-  - CH4 +0.51
-  - N2O +0.09
-  - F-gases +0.10
-  - Other warming +0.34
-  - Aerosol cooling −0.71
-  - Land-use change −0.08
-  - Net ≈ +1.04 °C
-- Positive segments warm colours; negative segments cool colours/hatched.
-- A net bracket and label: "Net human-caused warming ≈ 1.04 °C (2010–2019)".
-- A separate "today" marker at ≈1.3 °C, with a note that the periods differ.
-- Do not draw a gross positive stack that crosses the 1.5 line without the
-  cooling segments; that is the current chart's most misleading feature.
-- Uncertainty ranges: show them in the side panel, not as overlapping whiskers
-  on every segment (ranges are not additive).
-
-**Click a driver**
-- Side panel: definition, best estimate, very likely range, sub-sources
-  (e.g., CO2 fossil vs land use; methane fossil vs agriculture/waste), and the
-  source. Highlight the segment; no layout shift.
+**Warming drivers time series**
+- A stacked area from 1850–2025, annual contributions to human-induced warming
+  (IGCC 2025, Walsh et al. method), relative to 1850–1900.
+- Positive stack: CO₂, CH₄, N₂O, F-gases, other warming agents. Negative stack:
+  aerosols and land use. Positive contributions use warm colours; cooling uses
+  cool colours.
+- A net human-influence line and a dashed “without aerosols” counterfactual.
+- Click a legend item or a band to highlight it and show its definition and
+  source in the note below. There is no info column to the right.
+- Do not return to the AR6 2010–2019 waterfall: it covered one decade and hid
+  the long-run evolution the chart now shows.
 
 **Current warming card**
 - "≈1.3 °C above 1850–1900"

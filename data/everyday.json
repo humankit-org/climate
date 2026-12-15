@@ -186,6 +186,14 @@
       "url": "https://ourworldindata.org/grapher/ghg-emissions-by-sector",
       "license": "CC BY 4.0",
       "fetchedAt": "2026-12-08"
+    },
+    "flycraft-g650": {
+      "name": "Craft, Private jet fuel burn and CO2 per hour: Gulfstream G650",
+      "publisher": "Craft",
+      "year": 2026,
+      "url": "https://www.flycraft.com/research/private-jet-fuel-burn-co2",
+      "license": "Craft; cite",
+      "fetchedAt": "2026-12-14"
     }
   },
   "actions": [
@@ -196,7 +204,7 @@
       "valueKg": 0.055,
       "category": "home",
       "source": "carbon-trust-streaming",
-      "note": "Carbon Trust 2021; the IEA global estimate is ≈0.036 kg/h."
+      "note": "European estimate; the global estimate is ≈0.036 kg/h."
     },
     {
       "id": "train-km",
@@ -254,7 +262,7 @@
     },
     {
       "id": "parcel-sea",
-      "label": "1 kg parcel from China",
+      "label": "1 kg parcel from China by ship",
       "detail": "container ship, 20,000 km",
       "valueKg": 0.4,
       "category": "goods",
@@ -290,7 +298,7 @@
     },
     {
       "id": "parcel-air",
-      "label": "1 kg parcel from China",
+      "label": "1 kg parcel from China by air",
       "detail": "air freight, 10,000 km",
       "valueKg": 9,
       "category": "goods",
@@ -350,6 +358,195 @@
       "category": "travel",
       "source": "desnz",
       "note": "Includes non-CO2 effects and well-to-tank; without them ≈1,050 kg."
+    },
+    {
+      "id": "coal-kwh",
+      "label": "1 kWh of coal electricity",
+      "detail": "lifecycle emissions · global average",
+      "valueKg": 0.82,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "Coal is the most carbon-intensive generation; mining and combustion are included."
+    },
+    {
+      "id": "gas-kwh",
+      "label": "1 kWh of gas electricity",
+      "detail": "lifecycle emissions · global average",
+      "valueKg": 0.49,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "Combined-cycle gas; methane leakage is the main uncertainty."
+    },
+    {
+      "id": "solar-kwh",
+      "label": "1 kWh of solar electricity",
+      "detail": "lifecycle emissions · global average",
+      "valueKg": 0.048,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "Utility-scale PV; manufacturing dominates the lifecycle footprint."
+    },
+    {
+      "id": "wind-kwh",
+      "label": "1 kWh of wind electricity",
+      "detail": "lifecycle emissions · global average",
+      "valueKg": 0.011,
+      "category": "energy",
+      "source": "ipcc",
+      "note": "Onshore wind; manufacturing and installation dominate."
+    },
+    {
+      "id": "apple",
+      "label": "One apple",
+      "detail": "180 g · farm to retail",
+      "valueKg": 0.08,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "0.43 kg CO2e/kg × 0.18 kg."
+    },
+    {
+      "id": "banana",
+      "label": "One banana",
+      "detail": "120 g · farm to retail",
+      "valueKg": 0.1,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "0.86 kg CO2e/kg × 0.12 kg."
+    },
+    {
+      "id": "egg",
+      "label": "One egg",
+      "detail": "60 g · farm to retail",
+      "valueKg": 0.28,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "4.67 kg CO2e/kg × 0.06 kg."
+    },
+    {
+      "id": "milk",
+      "label": "One 250 ml glass of milk",
+      "detail": "dairy milk · farm to retail",
+      "valueKg": 0.79,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "3.15 kg CO2e/kg × 0.25 kg; plant milks are lower."
+    },
+    {
+      "id": "coffee",
+      "label": "One cup of black coffee",
+      "detail": "10 g roasted coffee",
+      "valueKg": 0.29,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "28.53 kg CO2e/kg coffee × 10 g; milk and brewing energy are extra."
+    },
+    {
+      "id": "chicken",
+      "label": "150 g chicken",
+      "detail": "poultry meat · farm to retail",
+      "valueKg": 1.48,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "9.87 kg CO2e/kg × 0.15 kg."
+    },
+    {
+      "id": "tofu",
+      "label": "150 g tofu",
+      "detail": "soy-based · farm to retail",
+      "valueKg": 0.47,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "3.16 kg CO2e/kg × 0.15 kg."
+    },
+    {
+      "id": "potatoes",
+      "label": "200 g potatoes",
+      "detail": "farm to retail",
+      "valueKg": 0.09,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "0.46 kg CO2e/kg × 0.2 kg."
+    },
+    {
+      "id": "wine",
+      "label": "One 150 ml glass of wine",
+      "detail": "farm to retail",
+      "valueKg": 0.27,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "1.79 kg CO2e/kg × 0.15 kg; bottle and transport vary."
+    },
+    {
+      "id": "chocolate",
+      "label": "50 g dark chocolate",
+      "detail": "farm to retail",
+      "valueKg": 2.33,
+      "category": "food",
+      "source": "owid-food-data",
+      "note": "46.65 kg CO2e/kg × 0.05 kg; milk chocolate differs."
+    },
+    {
+      "id": "drive-10",
+      "label": "Drive 10 km",
+      "detail": "US car · 10.6 L/100 km",
+      "valueKg": 2.5,
+      "category": "travel",
+      "source": "epa",
+      "note": "Tailpipe CO2 only; EU car at 6 L/100 km ≈1.4 kg."
+    },
+    {
+      "id": "heater-hour",
+      "label": "One hour of a 2 kW electric heater",
+      "detail": "2 kWh, US grid",
+      "valueKg": 0.77,
+      "category": "home",
+      "source": "ember-data",
+      "note": "2 kWh × 384 g CO2/kWh; resistive heat only."
+    },
+    {
+      "id": "streaming-year",
+      "label": "Stream video 4 hours a day for a year",
+      "detail": "4 h/day × 365 days",
+      "valueKg": 80,
+      "category": "home",
+      "source": "carbon-trust-streaming",
+      "note": "0.055 kg CO2e/hour × 1,460 hours; European estimate."
+    },
+    {
+      "id": "coach-1000",
+      "label": "1,000 km by coach",
+      "detail": "UK local bus average",
+      "valueKg": 100,
+      "category": "travel",
+      "source": "desnz",
+      "note": "0.10 kg CO2e per passenger-km; average occupancy."
+    },
+    {
+      "id": "home-month",
+      "label": "One month of US home electricity",
+      "detail": "855 kWh · US grid",
+      "valueKg": 328,
+      "category": "home",
+      "source": "eia",
+      "note": "10,260 kWh/year × 384 g CO2/kWh ÷ 12."
+    },
+    {
+      "id": "car-month",
+      "label": "One month of average US car",
+      "detail": "1,542 km · 10.6 L/100 km",
+      "valueKg": 383,
+      "category": "travel",
+      "source": "epa",
+      "note": "18,500 km/year ÷ 12; tailpipe CO2 only."
+    },
+    {
+      "id": "train-2000",
+      "label": "2,000 km by train",
+      "detail": "UK national rail average",
+      "valueKg": 70,
+      "category": "travel",
+      "source": "desnz",
+      "note": "35 g CO2e per passenger-km; electric and diesel mix."
     }
   ],
   "scale": [
@@ -405,7 +602,7 @@
       "valueKg": 3940,
       "category": "home",
       "source": "eia",
-      "note": "EIA average household × US grid 384 g/kWh."
+      "note": "Average US household × US grid 384 g/kWh."
     },
     {
       "id": "car-year",
@@ -414,7 +611,7 @@
       "valueKg": 4600,
       "category": "travel",
       "source": "epa",
-      "note": "EPA typical passenger vehicle; tailpipe CO2 only."
+      "note": "Typical US passenger vehicle; tailpipe CO2 only."
     },
     {
       "id": "aluminium",
@@ -441,7 +638,7 @@
       "valueKg": 26400,
       "category": "energy",
       "source": "ipcc",
-      "note": "IPCC lifecycle median 11 g CO2e/kWh; full output."
+      "note": "Lifecycle median 11 g CO2e/kWh; full output."
     },
     {
       "id": "nuclear-100mw",
@@ -450,7 +647,7 @@
       "valueKg": 28800,
       "category": "energy",
       "source": "ipcc",
-      "note": "IPCC lifecycle median 12 g CO2e/kWh; full output."
+      "note": "Lifecycle median 12 g CO2e/kWh; full output."
     },
     {
       "id": "solar-100mw",
@@ -459,7 +656,7 @@
       "valueKg": 115200,
       "category": "energy",
       "source": "ipcc",
-      "note": "IPCC lifecycle median 48 g CO2e/kWh; full output."
+      "note": "Lifecycle median 48 g CO2e/kWh; full output."
     },
     {
       "id": "solar-1gw",
@@ -468,7 +665,7 @@
       "valueKg": 1152000,
       "category": "energy",
       "source": "ipcc",
-      "note": "IPCC lifecycle median 48 g CO2e/kWh; full output."
+      "note": "Lifecycle median 48 g CO2e/kWh; full output."
     },
     {
       "id": "gas-plant-half",
@@ -549,7 +746,7 @@
       "valueKg": 11760000,
       "category": "energy",
       "source": "ipcc",
-      "note": "IPCC lifecycle median 490 g CO2e/kWh; 24 GWh/day."
+      "note": "Lifecycle median 490 g CO2e/kWh; 24 GWh/day."
     },
     {
       "id": "coal-plant",
@@ -558,7 +755,7 @@
       "valueKg": 19680000,
       "category": "energy",
       "source": "ipcc",
-      "note": "IPCC lifecycle median 820 g CO2e/kWh; 24 GWh/day."
+      "note": "Lifecycle median 820 g CO2e/kWh; 24 GWh/day."
     },
     {
       "id": "war-day",
@@ -568,6 +765,15 @@
       "category": "large",
       "source": "uncg",
       "note": "≈70 kt CO2e/day, 2022–24 average. Very rough; no comparable public estimate for other conflicts."
+    },
+    {
+      "id": "private-flight",
+      "label": "One private transatlantic return flight",
+      "detail": "Gulfstream G650 · 14 flight hours",
+      "valueKg": 67900,
+      "category": "travel",
+      "source": "flycraft-g650",
+      "note": "4,850 kg CO2 per flight hour × 14 hours; a large-cabin jet. Commercial economy is about 1.6 t for the same trip."
     }
   ]
 }

@@ -53,44 +53,78 @@ explains why company-level rankings are not shipped. Sector copy lives in
 
 The Climate slide combines a taller temperature chart, shorter CO2-by-source
 and greenhouse-gas bar panels, and the cumulative ring. There is no permanent
-info panel; clicking a panel expands it. The temperature popup is full-width:
-four headline numbers, a driver waterfall with end-use notes, and an “without
-aerosols” counterfactual marker. The source and gas popups are content-height
-cards: clicking a bar opens a 100% end-use split and a daily-life line
-(`data/use-context.json`). The compact cumulative panel shows a vertically
-stacked country bar chart below the ring, with Rest of world last; the expanded
-view is a nested interactive ring (outer cumulative share, inner population
-share) with hover, click-to-toggle, and EU/Rest groups. The two rings rotate
-independently so a selected country's cumulative and population arcs both face
-right. Clicking the EU or Rest of world selects it and shows a **See members /
-See countries** button; the same arc-expansion animation then opens the member
-ring. The Rest group is built from the 159 countries with cumulative data
-(top 12 + an Other-countries bundle), keeping the group's real world share in
-the panel.
+info panel; clicking a panel expands it. The temperature popup is larger than
+the other science popups: the temperature line and its range slider share one
+bordered box, with the current-warming label parked in a right-hand gutter.
+Below it, the warming drivers are an annual 1850–2025 stacked area (IGCC 2025,
+Walsh et al. method) with a clickable legend, a dashed “without aerosols” line,
+and the net human-influence line. Hovering a band uses the same fixed tooltip
+style as the country ring and shows only the driver name and its 2025 value;
+there is no note column or text under the drivers chart. The source and gas
+popups open with a full pie chart and a legend to its right, both sorted largest
+first. A thin vertical rule separates that left panel from the right-hand
+“In daily life” panel; the daily-life items are curated and visually weighted
+(primary large/bright, secondary medium, tertiary small/faint), with the source
+bottom right (`data/use-context.json`). The compact cumulative panel shows a
+vertically stacked country bar chart below the ring,
+with Rest of world last; the expanded view is a fixed-size, larger nested ring
+(outer cumulative share, inner population share) with hover, click-to-toggle,
+and EU/Rest groups. Closing it resets the ring to the world view. Selecting a
+country shows four large stat boxes stacked vertically down the right side. The
+two rings rotate independently so a selected country's cumulative and population
+arcs both face right. Clicking the EU or Rest of world selects it and shows a
+**See members / See countries** button; the same arc-expansion animation then
+opens the member ring. The Rest group is built from the 159 countries with
+cumulative data (top 12 + an Other-countries bundle), keeping the group's real
+world share in the panel.
 
 The Stats tab is one scrollable dashboard. The first screen is five live
 counters — human-induced warming, fossil CO₂ emitted, plastic produced,
-freshwater withdrawn, ocean surface pH — followed by "Everyday emissions".
-Each counter opens a context popup: fossil CO₂ adds the atmospheric CO₂
-anchor, plastic adds the use chart, freshwater adds sourced everyday water
-comparisons, and ocean pH adds the H⁺ index. There is no per-capita strip and
-no "Beyond carbon" section; land/biodiversity and nutrients are deferred to
-`PLAN.md`. "Everyday" is a fixed-height linear comparison chart with a zoom
-slider and internal row scrolling.
-The slider sets the maximum; the list shows every fitting row plus one
-too-large lookahead, and the bars resize continuously as the scale moves. At
-the bottom of that list, further wheel-down raises the maximum smoothly; when
-the lookahead fits, the next row is revealed and the list eases to the new
-bottom. Existing bars shrink as larger entries come into view. The right-hand
-count is person-days, never years. A Fit button appears at the top right when
-the visible bars are much smaller than the scale, and refits the scale to the
-largest visible bar. The default budget is the EU; distance rows use km and
-L/100 km, not miles and mpg. The scale runs from a train passenger-km to a day
-of US emissions. The Stats minimap has one dot; the deck arrows are hidden
-for single-slide tabs. The dashboard scroll chains to the deck at the top, so
-scrolling up from the top returns to the Climate tab. Clicking a live card moves
-that actual card into a two-column overlay with its context on the right;
-closing restores it to the grid.
+freshwater withdrawn, and ocean surface pH change since 1850 — followed by
+"Everyday emissions". Cards show only the label and big counter; method and
+source live in the popup. The warming counter is shown to nine decimals and the
+freshwater counter in million litres so both visibly tick. Each counter opens a
+context popup with the large counter on the left (no card box), a thin vertical
+rule, and the info text on the right; method and source sit as small grey text
+at the bottom right. The freshwater popup is the exception: it stacks two
+full-width boxes vertically — a live counter box on top, then one box with the
+withdrawals text, source bar chart and consuming-activities list stacked
+vertically. The ocean counter is negative (−0.11 pH since 1850) and its popup
+has no H⁺ chart. There is no per-capita strip and no "Beyond carbon" section;
+land/biodiversity and nutrients are deferred to `PLAN.md`.
+
+"Everyday" has a Daily scale / Large scale toggle. Daily keeps personal,
+human-day items (including the transatlantic flight) and adds lifecycle rows for
+1 kWh of coal, gas, solar and wind electricity. Large keeps the industrial/global
+rows (including the barrel of oil and tonne of cement), adds a private
+transatlantic return flight, and starts at the flight and above. Every row stays
+in the DOM and the list scrolls; the viewport is sized for 15 visible entries,
+so changing the scale never changes the chart height or the number of entries.
+Every row is a single larger linked item name — the flavour/source line below
+it is gone; each name links to its entry on `/about#<source-anchor>`. By default
+the mouse wheel changes the scale smoothly instead of scrolling the rows. While
+the scale moves, the list follows continuously to keep exactly one too-large
+lookahead: it scrolls down when all visible bars fit, and scrolls up when two or
+more no longer fit. Using the slider explicitly disables this wheel-scale mode
+and allows native row scrolling; the Fit button (inside the bar track, clear of
+the days/kg columns) fits the visible bars and re-enables wheel-scale mode. The
+slider's maximum differs by scale (2.5 t Daily, 100 kt Large). When the whole
+chart is not visible, its own scrolling is disabled so the wheel scrolls the
+page instead. Wheel up over the chart never scrolls the page up (auto mode
+captures all wheel directions; manual rows use `overscroll-behavior: contain`).
+Clicking a legend category cycles: first click outlines the button and dims
+other rows, second click fills the button and filters to only that category,
+third click resets; clicking another category resets to the first step for the
+new category. Filtering changes chart height: `applyCategory` keeps the chart
+in view if it was fully visible before the change. The Daily/Large toggle sits
+in `.evbar` on the same row as EU/US/World. Reference lines are 4 px with
+repeated 10/5 px dashes and larger top labels; over-scale day counts are
+muted grey rather than red, and the day/kg columns use larger type and wider
+columns. The right-hand count is person-days, never years. The default budget is the EU; distance rows
+use km and L/100 km. The Stats minimap has one dot; the deck arrows are hidden
+for single-slide tabs. The dashboard scroll chains to the deck at the top.
+Clicking a live card moves that actual card into the overlay; closing restores
+it to the grid.
 
 Ring data and geometry primitives are in `src/lib/ring.ts`,
 `src/lib/country.ts`, and `src/lib/colors.ts`. The spec/rationale is
@@ -181,8 +215,102 @@ Gotchas learned (don't reintroduce):
   preserved.
 - The temperature popup needs separate wide, medium and tall SVG variants. A
   single full-width viewBox with `max-height` shrinks the chart and collides with
-  the waterfall at 1024 px; do not collapse them back to one instance, and do
-  not reintroduce a two-column `.warming-grid` rule in the 1080 px media query.
+  the drivers chart at 1024 px; do not collapse them back to one instance, and
+  do not reintroduce a two-column `.warming-grid` rule in the 1080 px media
+  query.
+- **Warming drivers are a time series, not a 2010–2019 waterfall.** The values
+  in `data/warming-drivers.json` come from IGCC 2025 (Walsh et al. method) and
+  cover 1850–2025; the AR6 file is kept for driver definitions and sub-source
+  notes only. The range slider lives inside `.temp-box` with the temperature
+  chart; the drivers chart is a stacked area with a clickable legend and a
+  fixed hover tooltip. Do not put the old note column or bottom note back.
+- **The country mix carousel remembers its tab.** `mixTab` is module state in
+  `CountryRing.astro`; `setupMixCarousel` restores the scroll position after
+  every selection, and `country:reset` clears it. Rebuilding the panel without
+  restoring `mixTab` snaps every new country back to “By sector”.
+- **Everyday wheel-scale mode owns the wheel; the window follows the scale
+  continuously.** While `autoScale` is true, the wheel changes the maximum
+  smoothly and each scale-animation frame calls `syncWindowToScale`, which
+  computes `desiredWindowRow` from the live max (last fitting row + one
+  lookahead) and sets the smooth scroll target directly. Do not go back to
+  queued one-row `adjustWindow` steps or waiting for the scale animation to
+  end: fast wheel input must glide through any number of rows in sync with the
+  bars. Fit sits inside the bar track at the top right (clear of the days/kg
+  columns), fits visible bars without auto-scrolling, and re-enables
+  `autoScale`; initial and `evx-refit` fitting also do not sync-scroll. Native row scrolling is allowed
+  only when `autoScale` is false (explicit slider). `syncPageScrollMode` allows
+  native overflow only when the whole chart is visible *and* `autoScale` is
+  false; otherwise hidden overflow lets the page scroll. `stepScroll` settles
+  within 2.5 px and uses a ~60 ms easing time constant because Chromium rounds
+  `scrollTop`.
+- **Everyday category filtering is a 3-state cycle.** `categoryMode` is
+  0 (off), 1 (`.has-category-dim`, outline the legend button), 2
+  (`.has-category-filter`, fill the button and `display:none` other rows).
+  `activeRows()` drives `desiredWindowRow()` so auto-scaling ignores hidden
+  rows. `Fit` sits inside the bar track (`right: 208px` desktop, adjusted on
+  mobile) rather than over the days/kg columns. Row detail text is removed;
+  `.evx-label > a` links item names to `/about#<sourceAnchor>`.
+- **Every visible source credit is a `source` link to `/about#<anchor>`.**
+  `src/lib/sources.ts` defines `sourceAnchor(name)`; `about.astro` gives every
+  unique source entry that `id` and includes `use-context.json` sources too.
+  Components render only the word `source` (with the full source name in
+  `title`) via `a.source-link`; do not put source names back into visible
+  credits, everyday tooltips, or science footers. Stats source links are
+  generated from the embedded `data-stat-sources` JSON in `index.astro`.
+- **About page scrolls on the whole document.** `Base.astro` adds
+  `body.is-about` when on `/about`; `body.is-about` gets `overflow-y: auto` and
+  `.page` drops its fixed height/own scroll so wheel/touch works over the side
+  margins too. Keep `scroll-margin-top` on `.src:target` for anchor jumps.
+- **Category reset must keep the chart fully visible.** `.stats-scroll`
+  clamps/jumps when filtered rows shrink and expanding them can leave the
+  chart bottom off-screen, which makes `chartFullyVisible()` false and the
+  wheel guard stops scaling. `keepChartInView()` runs on category state
+  changes, and `syncPageScrollMode` tracks both visibility and native-overflow
+  state so `.is-page-scroll`/`overscroll-behavior` stay in sync.
+- **Everyday row columns are `100px 84px` for the bigger day/kg type.**
+  Keep `.evx-axis` and `.evx-row` grids identical; parcel rows are named
+  “by ship” / “by air” — no duplicate labels within a scale.
+- **Stats page is wide for long bars.** `.stats-page` is
+  `min(1720px, 100%)` and `.slide-stats` uses `padding-left: 64px;
+  padding-right: 18px` on desktop (mobile `.slide` padding still wins), making
+  the embedded Everyday chart nearly full-width and the bar track ~980 px at
+  1600 px. Do not shrink it back to 1360 px.
+- **Stats cards are bare counters.** Do not put the method note or source back
+  under the big number. `LiveCounter` stores the method in `data-note`; the
+  popup combines it with the `data-stat-sources` source link list in the small
+  grey `.stat-source` line at the bottom right. The popup left is the moved card with its border,
+  background and padding removed; the right side has a thin vertical rule.
+- **The CO₂/gas expanded detail is a full pie.** `UseBars` computes the slices
+  in the frontmatter, sorts them largest first, and puts the legend to the right
+  of the pie. A thin vertical rule separates that left panel from the curated
+  “In daily life” panel. Daily-life items carry a `primary`/`secondary`/`tertiary`
+  tier so unequal causes are not shown at equal weight; `use-context.json`
+  stores them in `dailyLife`. Do not restore the 100% stacked bar, the old
+  inline legend, or the flat `daily` string.
+- **The cumulative popup has a fixed size.** Do not reintroduce the
+  `--ce-zoom` min-height or a content-height panel; the ring transforms inside a
+  fixed chart area. Closing the popup dispatches `cumulative:reset`, which
+  returns the explorer to the world view. Country selection adds `is-country`
+  and stacks four large stats down the right side.
+- **Ocean pH is a change since 1850, not an absolute pH.** The anchor is
+  `beyond.ocean.value − 8.15` (−0.11) and the rate is the 1850–2024 average.
+  The popup has one paragraph and no H⁺ chart.
+- **The freshwater popup stacks two full-width boxes.** `.stat-modal.is-water`
+  uses one column: a boxed live counter on top, then a second box with
+  `.stat-water-split` as a vertical flex column — withdrawals text, source bar
+  chart, then consuming activities, not side-by-side columns. The water facts
+  render value + label only, with no `detail` or per-row source. Keep the
+  combined source line at the bottom right.
+- **Closing the CO₂/gas popup clears its selected row.** `ScienceSlide.close`
+  removes `is-open`, sets `aria-expanded=false`, and hides `[data-use-detail]`
+  for every `[data-use-row]` in source/gas panels. Do not leave a selected
+  fuel/gas highlighted after exiting.
+- **Everyday axis labels and row reference lines share the same grid.** The
+  `.evx-axis` must use the row grid (`300px minmax(0,1fr) 88px 72px`), with the
+  track in column 2; otherwise the day labels drift away from the dotted lines.
+- **The Everyday legend is a category filter.** Legend entries are buttons with
+  `data-evx-category`; clicking toggles `has-category-filter` on the chart and
+  dims every row without `.is-category`. Keep the label and bar dimming together.
 - The source/gas expanded cards use `align-content: start`; without it the
   header row stretches to ~176 px and leaves a false gap. Their end-use rows
   must be scoped to the panel, or opening one panel closes the other panel's
@@ -190,24 +318,22 @@ Gotchas learned (don't reintroduce):
 - The cumulative ring/list sorts Rest of world last unconditionally. Do not
   sort purely by share again.
 - “Everyday” is a linear comparison chart with a zoom slider, not a log axis.
-  Every row exists in the DOM, but a rolling window shows all fitting rows plus
-  exactly one too-large lookahead. The chart maximum animates in log space, so
-  bars grow and shrink smoothly; when the lookahead crosses below the maximum,
-  the next row is revealed and the list eases to the new bottom. At the actual
-  bottom, further wheel-down raises the target maximum continuously. Wheel-up
-  cancels the zoom and releases the list; returning to the bottom re-enables
-  it. The target stops at the largest item, then the wheel passes through to
-  the page. The right-hand count is person-days (the selected region's
+  It has a Daily scale / Large scale toggle. Every row stays in the DOM and the
+  list scrolls; the viewport is sized for 15 visible entries. Do not reintroduce
+  a rolling window that hides rows when the scale shrinks — the chart height and
+  the entry count must stay fixed. Both scales include the transatlantic flight;
+  Daily also includes the four kWh lifecycle rows, and Large includes the
+  industrial/global rows and the private transatlantic return flight. The chart
+  maximum animates in log space, so bars grow and shrink smoothly. The slider
+  maxima differ by scale (2.5 t Daily, 100 kt Large). In auto mode the wheel
+  changes the scale and the window continuously follows it (down when all fit,
+  up when two or more are clipped); an explicit slider change enables free row
+  scrolling and shows Fit, which fits visible bars and re-enables wheel-scale
+  mode. The right-hand count is person-days (the selected region's
   fossil-CO₂ share per person per day), never years; 10,000 d means 10,000
   people for one day. The budget is an equal share of a national fossil-CO₂
   total, not a personal allowance. Action values are kg CO₂e, so day counts are
-  a comparison, not an audit. A Fit button appears at the top right when the
-  visible bars are much smaller than the scale, and refits the scale to the
-  largest visible bar. The top of the scale is a day of US emissions; larger
-  global/country rows were removed as duplicates of other slides. Do not hide
-  the outgoing rows before the upward scroll settles: hide them after the eased
-  scroll reaches the new bottom, or the browser clamps scrollTop and the list
-  jumps. The old Nationwide (US) sector view was removed.
+  a comparison, not an audit. The old Nationwide (US) sector view was removed.
 - The Stats counters keep every pressure in its own unit. Do not convert
   plastic, freshwater or ocean acidity to CO₂e; the different units are the
   point. Land/biodiversity and nitrogen/phosphorus were cut from the page and

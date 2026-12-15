@@ -1,12 +1,14 @@
 ---
 import SourceNote from "./SourceNote.astro";
+import { sourceAnchor } from "../lib/sources";
 import { arcLabelPoint, buildArcs } from "../lib/ring";
 import type { CountryData, CountryNode } from "../lib/country";
 
 interface Props {
   data: CountryData;
+  sourceName: string;
 }
-const { data } = Astro.props;
+const { data, sourceName } = Astro.props;
 
 const CX = 410;
 const CY = 410;
@@ -185,7 +187,7 @@ const screenReaderRows = data.items
       produced; production-based emissions count what is released on its
       territory.
     </p>
-    <SourceNote short="Our World in Data (CC-BY 4.0)" />
+    <SourceNote names={[sourceName]} />
   </aside>
 
   <div
@@ -234,8 +236,11 @@ const screenReaderRows = data.items
       Share and ratio follow the selected Produced/Consumed lens; Mt CO₂,
       population share, per-person and cumulative values are territorial or
       current. Per-person values are national averages. Cumulative values are
-      shown where the source provides them. Source: Our World in Data (CC-BY
-      4.0).
+      shown where available. <a
+        class="source-link"
+        href={`/about#${sourceAnchor(sourceName)}`}
+        title={sourceName}
+      >source</a>.
     </p>
   </div>
 
@@ -335,6 +340,7 @@ const screenReaderRows = data.items
     let mode: "produced" | "consumed" = "consumed";
     let expanded: Node | null = null;
     let selected: Node | null = null;
+    let mixTab = 0;
     let outerStart = START;
     let innerStart = START;
     let rotationRaf = 0;
@@ -671,16 +677,16 @@ const screenReaderRows = data.items
     const mixCarouselHTML = (detail: Detail) => `
       <div class="mix-carousel" data-mix-carousel>
         <div class="mix-tabs">
-          <button type="button" class="active" data-mix-tab="0">By sector <span>${detail.sectorYear ?? "latest"}</span></button>
-          <button type="button" data-mix-tab="1">By fuel <span>${data.year}</span></button>
+          <button type="button" class="${mixTab === 0 ? "active" : ""}" data-mix-tab="0">By sector <span>${detail.sectorYear ?? "latest"}</span></button>
+          <button type="button" class="${mixTab === 1 ? "active" : ""}" data-mix-tab="1">By fuel <span>${data.year}</span></button>
         </div>
         <div class="mix-track" data-mix-track>
           ${mixSlide("sector", detail.sectorMix)}
           ${mixSlide("fuel", detail.fuelMix)}
         </div>
         <div class="mix-dots">
-          <button type="button" class="active" data-mix-dot="0" aria-label="Sector breakdown"></button>
-          <button type="button" data-mix-dot="1" aria-label="Fuel breakdown"></button>
+          <button type="button" class="${mixTab === 0 ? "active" : ""}" data-mix-dot="0" aria-label="Sector breakdown"></button>
+          <button type="button" class="${mixTab === 1 ? "active" : ""}" data-mix-dot="1" aria-label="Fuel breakdown"></button>
         </div>
       </div>`;
 
@@ -824,13 +830,20 @@ const screenReaderRows = data.items
       const tabs = [...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-tab]")];
       const dots = [...carousel.querySelectorAll<HTMLButtonElement>("[data-mix-dot]")];
       if (!track || !tabs.length) return;
+      // Capture the chosen tab before the new carousel emits its first scroll
+      // event at position 0.
+      const initialTab = mixTab;
       const setActive = (index: number) => {
-        tabs.forEach((tab, i) => tab.classList.toggle("active", i === index));
-        dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+        mixTab = index === 1 ? 1 : 0;
+        tabs.forEach((tab, i) => tab.classList.toggle("active", i === mixTab));
+        dots.forEach((dot, i) => dot.classList.toggle("active", i === mixTab));
       };
       const go = (index: number) => {
-        track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
         setActive(index);
+        track.scrollTo({
+          left: mixTab * track.clientWidth,
+          behavior: "smooth",
+        });
       };
       tabs.forEach((tab, index) => tab.addEventListener("click", () => go(index)));
       dots.forEach((dot, index) => dot.addEventListener("click", () => go(index)));
@@ -838,6 +851,16 @@ const screenReaderRows = data.items
         const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
         setActive(index);
       });
+      setActive(initialTab);
+      // The panel is rebuilt on every selection. Restore the chosen breakdown
+      // tab so switching countries keeps the same lens instead of snapping
+      // back to "By sector".
+      const restorePosition = () => {
+        if (!track.clientWidth) return;
+        track.scrollLeft = initialTab * track.clientWidth;
+      };
+      restorePosition();
+      requestAnimationFrame(restorePosition);
     };
 
     const setupGroupSearch = () => {
@@ -1207,6 +1230,7 @@ const screenReaderRows = data.items
       selected = null;
       expanded = null;
       groupQuery = "";
+      mixTab = 0;
       render();
     });
 

@@ -7,7 +7,8 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const path = Astro.url.pathname;
-const crumb = path.startsWith("/about") ? "About & sources" : "Emissions / Countries";
+const isAbout = path.startsWith("/about");
+const crumb = isAbout ? "About & sources" : "Emissions / Countries";
 ---
 
 <!doctype html>
@@ -23,7 +24,7 @@ const crumb = path.startsWith("/about") ? "About & sources" : "Emissions / Count
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>"
     />
   </head>
-  <body>
+  <body class={isAbout ? "is-about" : undefined}>
     <header class="brandbar">
       <a class="brand" href="/">climate<span>board</span></a>
       <span class="crumb">{crumb}</span>

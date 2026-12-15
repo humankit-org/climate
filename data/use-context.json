@@ -96,7 +96,17 @@
       ],
       "daily": "electricity · steel · cement",
       "source": "iea-coal",
-      "note": "2024 data are preliminary. Industry covers cement, chemicals, paper and other heat."
+      "note": "2024 data are preliminary. Industry covers cement, chemicals, paper and other heat.",
+      "dailyLife": [
+        {
+          "label": "electricity",
+          "tier": "primary"
+        },
+        {
+          "label": "steel & cement",
+          "tier": "secondary"
+        }
+      ]
     },
     "oil": {
       "metric": "share of oil demand",
@@ -125,7 +135,25 @@
       ],
       "daily": "driving · flights · shipping · plastic",
       "source": "iea-oil",
-      "note": "Other includes heating, industry, power and rail. Petrochemical carbon is not burned immediately; it ends up in plastic and fibres."
+      "note": "Other includes heating, industry, power and rail. Petrochemical carbon is not burned immediately; it ends up in plastic and fibres.",
+      "dailyLife": [
+        {
+          "label": "driving",
+          "tier": "primary"
+        },
+        {
+          "label": "plastic",
+          "tier": "secondary"
+        },
+        {
+          "label": "flights",
+          "tier": "tertiary"
+        },
+        {
+          "label": "shipping",
+          "tier": "tertiary"
+        }
+      ]
     },
     "gas": {
       "metric": "share of gas demand",
@@ -150,7 +178,25 @@
       ],
       "daily": "heating · cooking · power · fertiliser",
       "source": "iea-gas",
-      "note": "Power and buildings are IEA headline figures; industry and other are derived by subtraction."
+      "note": "Power and buildings are headline figures; industry and other are derived by subtraction.",
+      "dailyLife": [
+        {
+          "label": "electricity",
+          "tier": "primary"
+        },
+        {
+          "label": "heating",
+          "tier": "primary"
+        },
+        {
+          "label": "cooking",
+          "tier": "secondary"
+        },
+        {
+          "label": "fertiliser",
+          "tier": "secondary"
+        }
+      ]
     },
     "cement": {
       "metric": "end use",
@@ -158,7 +204,13 @@
       "uses": [],
       "daily": "concrete · roads · buildings",
       "source": "usgs-cement",
-      "note": "Cement is an input to concrete. No global end-use split is published."
+      "note": "Cement is an input to concrete. No global end-use split is published.",
+      "dailyLife": [
+        {
+          "label": "construction",
+          "tier": "primary"
+        }
+      ]
     },
     "flaring": {
       "metric": "source",
@@ -166,7 +218,13 @@
       "uses": [],
       "daily": "oil & gas extraction",
       "source": "owid",
-      "note": "Gas burned off at wells and refineries instead of being captured."
+      "note": "Gas burned off at wells and refineries instead of being captured.",
+      "dailyLife": [
+        {
+          "label": "oil & gas extraction",
+          "tier": "primary"
+        }
+      ]
     },
     "other-industry": {
       "metric": "source",
@@ -174,7 +232,17 @@
       "uses": [],
       "daily": "chemicals · metals · minerals",
       "source": "owid",
-      "note": "Process emissions from industry that are not from fuel combustion."
+      "note": "Process emissions from industry that are not from fuel combustion.",
+      "dailyLife": [
+        {
+          "label": "chemicals",
+          "tier": "primary"
+        },
+        {
+          "label": "metals & minerals",
+          "tier": "secondary"
+        }
+      ]
     },
     "land-use-change": {
       "metric": "share of deforested area",
@@ -199,7 +267,21 @@
       ],
       "daily": "beef · soy · palm oil · timber",
       "source": "fao-fra",
-      "note": "These are shares of deforested area, not of CO₂. Oil palm is 7% and is included in cropland."
+      "note": "These are shares of deforested area, not of CO₂. Oil palm is 7% and is included in cropland.",
+      "dailyLife": [
+        {
+          "label": "beef",
+          "tier": "primary"
+        },
+        {
+          "label": "palm oil",
+          "tier": "secondary"
+        },
+        {
+          "label": "timber",
+          "tier": "tertiary"
+        }
+      ]
     }
   },
   "gas": {
@@ -209,7 +291,25 @@
       "uses": [],
       "daily": "electricity · driving · heating · cement",
       "source": "owid",
-      "note": "The fuel mix behind this gas. Land-use CO₂ is shown separately."
+      "note": "The fuel mix behind this gas. Land-use CO₂ is shown separately.",
+      "dailyLife": [
+        {
+          "label": "electricity",
+          "tier": "primary"
+        },
+        {
+          "label": "driving",
+          "tier": "primary"
+        },
+        {
+          "label": "heating",
+          "tier": "secondary"
+        },
+        {
+          "label": "cement",
+          "tier": "secondary"
+        }
+      ]
     },
     "carbon-dioxide-land-use-change": {
       "metric": "share of deforested area",
@@ -234,7 +334,21 @@
       ],
       "daily": "beef · soy · palm oil · timber",
       "source": "fao-fra",
-      "note": "These are shares of deforested area, not of CO₂."
+      "note": "These are shares of deforested area, not of CO₂.",
+      "dailyLife": [
+        {
+          "label": "beef",
+          "tier": "primary"
+        },
+        {
+          "label": "palm oil",
+          "tier": "secondary"
+        },
+        {
+          "label": "timber",
+          "tier": "tertiary"
+        }
+      ]
     },
     "methane": {
       "metric": "share of human-caused methane",
@@ -263,7 +377,25 @@
       ],
       "daily": "beef & dairy · gas leaks · landfills",
       "source": "unep-methane",
-      "note": "Anthropogenic methane only. Uncertainty is large."
+      "note": "Anthropogenic methane only. Uncertainty is large.",
+      "dailyLife": [
+        {
+          "label": "gas leaks",
+          "tier": "primary"
+        },
+        {
+          "label": "beef & dairy",
+          "tier": "primary"
+        },
+        {
+          "label": "landfills",
+          "tier": "secondary"
+        },
+        {
+          "label": "rice",
+          "tier": "tertiary"
+        }
+      ]
     },
     "nitrous-oxide": {
       "metric": "share of human-caused N₂O",
@@ -292,7 +424,21 @@
       ],
       "daily": "fertiliser · manure · food",
       "source": "unep-n2o",
-      "note": "Agriculture covers direct and indirect soil emissions. Non-agricultural slices are approximate."
+      "note": "Agriculture covers direct and indirect soil emissions. Non-agricultural slices are approximate.",
+      "dailyLife": [
+        {
+          "label": "fertiliser",
+          "tier": "primary"
+        },
+        {
+          "label": "manure",
+          "tier": "secondary"
+        },
+        {
+          "label": "industrial chemicals",
+          "tier": "tertiary"
+        }
+      ]
     },
     "fluorinated-gases-residual-estimate": {
       "metric": "share of HFC use, GWP-weighted",
@@ -321,7 +467,21 @@
       ],
       "daily": "air conditioning · fridges · heat pumps",
       "source": "unep-hfc",
-      "note": "HFC consumption, not current emissions. The Kigali phase-down is changing the mix."
+      "note": "HFC consumption, not current emissions. The Kigali phase-down is changing the mix.",
+      "dailyLife": [
+        {
+          "label": "air conditioning",
+          "tier": "primary"
+        },
+        {
+          "label": "fridges & freezers",
+          "tier": "secondary"
+        },
+        {
+          "label": "foams & aerosols",
+          "tier": "tertiary"
+        }
+      ]
     }
   }
 }

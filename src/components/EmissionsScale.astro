@@ -5,8 +5,8 @@ interface Item {
   detail: string;
   valueKg: number;
   color: string;
-  sourceLabel?: string;
-  sourceUrl?: string;
+  category?: string;
+  sourceAnchor?: string;
   note?: string;
 }
 interface Ref {
@@ -17,6 +17,7 @@ interface Ref {
 interface LegendItem {
   label: string;
   color: string;
+  category?: string;
 }
 interface Props {
   items: Item[];
@@ -28,6 +29,8 @@ interface Props {
   baseDay: number;
   axisTitle: string;
   axisUnit: string;
+  idSuffix?: string;
+  initialScroll?: "top" | "bottom";
 }
 const {
   items,
@@ -39,6 +42,8 @@ const {
   baseDay,
   axisTitle,
   axisUnit,
+  idSuffix = "",
+  initialScroll = "bottom",
 } = Astro.props;
 
 const fmtMass = (value: number) => {
@@ -70,14 +75,6 @@ const fullDays = (value: number, perDay: number) => {
   if (days < 1) return `${days.toFixed(2)} days`;
   return `${Math.round(days).toLocaleString("en-US")} days`;
 };
-const initialWindowEnd = (() => {
-  let last = -1;
-  for (let index = 0; index < items.length; index += 1) {
-    if (items[index].valueKg <= initialMax) last = index;
-    else break;
-  }
-  return Math.min(items.length - 1, last + 1);
-})();
 const refPos = (ref: Ref) => ((baseDay * ref.mult) / initialMax) * 100;
 const visibleRefs = refs
   .map((ref) => ({ ...ref, pos: refPos(ref) }))
@@ -111,63 +108,44 @@ const sliderValue =
     </div>
     <div class="evx-axis-side">
       <span class="evx-axis-unit">{axisUnit}</span>
-      <button
-        type="button"
-        class="evx-fit-current"
-        data-evx-fit-current
-        title="Fit the scale to the visible bars"
-        hidden
-      >
-        Fit
-      </button>
     </div>
   </div>
 
   {legend.length > 0 && (
     <div class="evx-legend" aria-label="Bar colour legend">
       {legend.map((entry) => (
-        <span>
+        <button
+          type="button"
+          class="evx-legend-item"
+          data-evx-category={entry.category}
+          style={`--cat-color:${entry.color}`}
+          aria-pressed="false"
+        >
           <i style={`background:${entry.color}`}></i>
           {entry.label}
-        </span>
+        </button>
       ))}
     </div>
   )}
 
-  <div class="evx-rows" data-evx-rows>
-    {items.map((item, index) => {
+  <div class="evx-plot">
+    <div class="evx-rows" data-evx-rows>
+    {items.map((item) => {
       const width = Math.min(100, (item.valueKg / initialMax) * 100);
       return (
         <div
           class:list={["evx-row", item.valueKg > initialMax && "is-over"]}
           data-value={item.valueKg}
-          hidden={index > initialWindowEnd}
+          data-category={item.category}
         >
           <div class="evx-label">
-            <span>
-              <i style={`background:${item.color}`}></i>
-              {item.label}
-            </span>
-            <small
-              title={[
-                item.label,
-                item.detail,
-                item.note,
-                item.sourceLabel ? `Source: ${item.sourceLabel}` : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+            <a
+              href={item.sourceAnchor ? `/about#${item.sourceAnchor}` : "/about"}
+              title={[item.detail, item.note].filter(Boolean).join(" · ")}
             >
-              {item.detail}
-              {item.sourceUrl && item.sourceLabel && (
-                <>
-                  {" · "}
-                  <a href={item.sourceUrl} target="_blank" rel="noopener">
-                    {item.sourceLabel}
-                  </a>
-                </>
-              )}
-            </small>
+              <i style={`background:${item.color}`}></i>
+              <span>{item.label}</span>
+            </a>
           </div>
           <div class="evx-track">
             <span
@@ -195,12 +173,22 @@ const sliderValue =
         </div>
       );
     })}
+    </div>
+    <button
+      type="button"
+      class="evx-fit-current"
+      data-evx-fit-current
+      title="Fit the visible bars and re-enable auto-scale"
+      hidden
+    >
+      Fit
+    </button>
   </div>
 
   <div class="evx-zoom">
-    <label for="zoom-everyday">Scale</label>
+    <label for={`zoom-everyday${idSuffix}`}>Scale</label>
     <input
-      id="zoom-everyday"
+      id={`zoom-everyday${idSuffix}`}
       type="range"
       min="0"
       max="100"
@@ -217,6 +205,8 @@ const sliderValue =
     set:html={JSON.stringify({
       refs,
       baseDay,
+      initialMax,
+      initialScroll,
       minMax,
       maxMax,
     })}
@@ -228,10 +218,12 @@ const sliderValue =
   type Config = {
     refs: Ref[];
     baseDay: number;
+    initialMax: number;
+    initialScroll: "top" | "bottom";
     minMax: number;
     maxMax: number;
   };
-  const fmtMass = (value: number) => {
+    const fmtMass = (value: number) => {
     const trim = (n: number, digits: number) =>
       digits === 0
         ? Math.round(n).toLocaleString("en-US")
@@ -274,6 +266,51 @@ const sliderValue =
       root.querySelector<HTMLButtonElement>("[data-evx-fit-current]");
     if (!axis || !slider || !output) return;
 
+    let activeCategory: string | null = null;
+    let categoryMode = 0; // 0 = off, 1 = dim, 2 = filter to category
+    const legendButtons = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-evx-category]"),
+    ];
+    const activeRows = () =>
+      categoryMode === 2 && activeCategory != null
+        ? rows.filter((row) => row.dataset.category === activeCategory)
+        : rows;
+    const applyCategory = (category: string | null) => {
+      const wasVisible = chartFullyVisible();
+      if (!category) {
+        activeCategory = null;
+        categoryMode = 0;
+      } else if (category === activeCategory) {
+        categoryMode = (categoryMode + 1) % 3;
+        if (categoryMode === 0) activeCategory = null;
+      } else {
+        activeCategory = category;
+        categoryMode = 1;
+      }
+      legendButtons.forEach((button) => {
+        const active = button.dataset.evxCategory === activeCategory;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      root.classList.toggle("has-category-dim", categoryMode === 1);
+      root.classList.toggle("has-category-filter", categoryMode === 2);
+      rows.forEach((row) => {
+        row.classList.toggle(
+          "is-category",
+          row.dataset.category === activeCategory,
+        );
+      });
+      syncPageScrollMode();
+      if (wasVisible) keepChartInView();
+      syncPageScrollMode();
+      if (autoScale) syncWindowToScale();
+    };
+    legendButtons.forEach((button) => {
+      button.addEventListener("click", () =>
+        applyCategory(button.dataset.evxCategory || null),
+      );
+    });
+
     let baseDay = config.baseDay;
     const maxForSlider = (t: number) =>
       config.minMax * Math.pow(config.maxMax / config.minMax, t / 100);
@@ -281,26 +318,93 @@ const sliderValue =
       (Math.log(value / config.minMax) /
         Math.log(config.maxMax / config.minMax)) *
       100;
-    const maxItem = rows.reduce(
-      (largest, row) => Math.max(largest, Number(row.dataset.value) || 0),
-      0,
-    );
-    let max = maxForSlider(Number(slider.value));
+    let max = config.initialMax;
     let targetMax = max;
-    let windowEnd = -1;
-    let followBottom = false;
+    let autoScale = true;
     let animation = 0;
     let scrollTarget = 0;
     let scrollAnimation = 0;
     let autoScrolling = false;
     let lastRefSig = "";
-    let pendingWindowEnd = -1;
     let lastScrollTime = 0;
-    let hideTimer = 0;
+    let visibilityFrame = 0;
+    let lastScrollable: boolean | null = null;
+    let lastVisible: boolean | null = null;
 
-    const atBottom = () =>
-      rowsEl != null &&
-      rowsEl.scrollTop + rowsEl.clientHeight >= rowsEl.scrollHeight - 2;
+    // When the chart is partly above or below the viewport, disable its own
+    // scrolling so the wheel/touch scrolls the page to reveal the chart.
+    const chartFullyVisible = () => {
+      const rect = root.getBoundingClientRect();
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.top >= -1 &&
+        rect.bottom <= window.innerHeight + 1
+      );
+    };
+
+    const syncPageScrollMode = () => {
+      const visible = chartFullyVisible();
+      const allowNative = visible && !autoScale;
+      if (visible === lastVisible && allowNative === lastScrollable) return;
+      lastVisible = visible;
+      lastScrollable = allowNative;
+      root.classList.toggle("is-page-scroll", !visible);
+      if (rowsEl) {
+        // Auto mode owns the wheel/scroll position; manual mode only gets the
+        // native list scroll once the whole chart is on screen.
+        rowsEl.style.overflowY = allowNative ? "" : "hidden";
+      }
+    };
+
+    const scrollParent = () => {
+      let el = root.parentElement;
+      while (el && el !== document.body) {
+        const style = getComputedStyle(el);
+        if (
+          /(auto|scroll)/.test(style.overflowY) &&
+          el.scrollHeight > el.clientHeight + 1
+        ) {
+          return el;
+        }
+        el = el.parentElement;
+      }
+      return null;
+    };
+
+    // Category filtering/expanding changes the chart height. Keep the full
+    // chart in view if it was visible before the layout change, so the
+    // fully-visible wheel guard does not lock the chart out.
+    const keepChartInView = () => {
+      const rect = root.getBoundingClientRect();
+      if (rect.height <= 0 || rect.height > window.innerHeight) return;
+      const scroller = scrollParent();
+      if (!scroller) return;
+      const bottomOverflow = rect.bottom - (window.innerHeight - 4);
+      if (bottomOverflow > 0) {
+        scroller.scrollTop += bottomOverflow;
+        return;
+      }
+      const topOverflow = 4 - rect.top;
+      if (topOverflow > 0) scroller.scrollTop -= topOverflow;
+    };
+
+    const scheduleVisibility = () => {
+      if (visibilityFrame) return;
+      visibilityFrame = requestAnimationFrame(() => {
+        visibilityFrame = 0;
+        syncPageScrollMode();
+      });
+    };
+
+    document.addEventListener("scroll", scheduleVisibility, {
+      capture: true,
+      passive: true,
+    });
+    addEventListener("resize", scheduleVisibility);
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(scheduleVisibility).observe(root);
+    }
 
     const updateScrollMask = () => {
       if (!rowsEl) return;
@@ -330,17 +434,12 @@ const sliderValue =
 
     const updateFitButton = () => {
       if (!fitCurrent) return;
-      const largest = visibleLargest();
-      const show =
-        largest > 0 && max > largest * 1.05 && largest / max < 0.55;
-      fitCurrent.hidden = !show;
+      fitCurrent.hidden = autoScale;
     };
 
     const onRowsScroll = () => {
       updateScrollMask();
       if (autoScrolling) return;
-      applyPendingWindow();
-      followBottom = atBottom();
       updateFitButton();
     };
 
@@ -380,46 +479,15 @@ const sliderValue =
       );
     };
 
-    const targetForWindowEnd = (index: number) => {
-      if (!rowsEl) return 0;
-      const row = rows[index];
-      if (!row) return 0;
+    const targetForRow = (row: HTMLElement | null | undefined) => {
+      if (!rowsEl || !row) return 0;
       return Math.max(
         0,
         Math.min(
           rowsEl.scrollHeight - rowsEl.clientHeight,
-          rowContentBottom(row) - rowsEl.clientHeight + 10,
+          rowContentBottom(row) - rowsEl.clientHeight,
         ),
       );
-    };
-
-    const setWindowEnd = (end: number) => {
-      windowEnd = end;
-      rows.forEach((row, index) => {
-        row.hidden = index > windowEnd;
-      });
-      updateScrollMask();
-    };
-
-    const applyPendingWindow = () => {
-      if (hideTimer) {
-        clearTimeout(hideTimer);
-        hideTimer = 0;
-      }
-      if (pendingWindowEnd < 0) return;
-      setWindowEnd(pendingWindowEnd);
-      pendingWindowEnd = -1;
-    };
-
-    const scheduleApplyPending = () => {
-      if (hideTimer) clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => {
-        hideTimer = 0;
-        applyPendingWindow();
-        followBottom = true;
-        updateScrollMask();
-        updateFitButton();
-      }, 120);
     };
 
     const stepScroll = (now: number) => {
@@ -433,13 +501,11 @@ const sliderValue =
       lastScrollTime = now;
       const current = rowsEl.scrollTop;
       const delta = scrollTarget - current;
-      if (Math.abs(delta) < 2) {
+      if (Math.abs(delta) < 2.5) {
         rowsEl.scrollTop = scrollTarget;
         autoScrolling = false;
         scrollAnimation = 0;
         lastScrollTime = 0;
-        if (pendingWindowEnd >= 0) scheduleApplyPending();
-        followBottom = true;
         updateScrollMask();
         updateFitButton();
         return;
@@ -461,55 +527,30 @@ const sliderValue =
       }
     };
 
-    const updateWindow = () => {
+    // Keep exactly one too-large lookahead row at the bottom of the window.
+    // This is recomputed from the live scale on every scaling frame: when all
+    // bars fit, the window advances; when two or more no longer fit, it pulls
+    // back. Driving the scroll target directly lets the graph glide through
+    // any number of rows in sync with fast scale changes, instead of queueing
+    // one-row steps after the scale stops.
+    const desiredWindowRow = () => {
+      const visible = activeRows();
       let lastFitting = -1;
-      for (let index = 0; index < rows.length; index += 1) {
-        if (Number(rows[index].dataset.value) <= max) lastFitting = index;
-        else break;
-      }
-      const nextEnd = Math.min(rows.length - 1, lastFitting + 1);
-
-      if (pendingWindowEnd >= 0 && nextEnd > windowEnd) {
-        pendingWindowEnd = -1;
-      }
-
-      if (nextEnd > windowEnd) {
-        if (hideTimer) {
-          clearTimeout(hideTimer);
-          hideTimer = 0;
+      for (let index = 0; index < visible.length; index += 1) {
+        if (Number(visible[index].dataset.value) <= max * 1.001) {
+          lastFitting = index;
+        } else {
+          break;
         }
-        pendingWindowEnd = -1;
-        setWindowEnd(nextEnd);
-        if (followBottom) setScrollTarget(targetForWindowEnd(windowEnd));
-        updateFitButton();
-        return;
       }
+      return visible[Math.min(visible.length - 1, lastFitting + 1)] ?? null;
+    };
 
-      if (nextEnd === windowEnd) {
-        if (pendingWindowEnd >= 0) {
-          if (hideTimer) {
-            clearTimeout(hideTimer);
-            hideTimer = 0;
-          }
-          pendingWindowEnd = -1;
-          if (followBottom) setScrollTarget(targetForWindowEnd(windowEnd));
-        }
-        return;
-      }
-
-      if (followBottom) {
-        if (hideTimer) {
-          clearTimeout(hideTimer);
-          hideTimer = 0;
-        }
-        pendingWindowEnd = nextEnd;
-        setScrollTarget(targetForWindowEnd(nextEnd));
-        return;
-      }
-
-      pendingWindowEnd = -1;
-      setWindowEnd(nextEnd);
-      updateFitButton();
+    const syncWindowToScale = () => {
+      if (!autoScale || !rowsEl) return;
+      const row = desiredWindowRow();
+      if (!row) return;
+      setScrollTarget(targetForRow(row));
     };
 
     const renderScale = () => {
@@ -543,7 +584,8 @@ const sliderValue =
       });
       renderAxis();
       output.textContent = `Max ${fmtMass(max)}`;
-      updateWindow();
+      updateFitButton();
+      scheduleVisibility();
     };
 
     const renderBudget = () => {
@@ -558,7 +600,7 @@ const sliderValue =
       renderScale();
     };
 
-    const animateTo = (target: number) => {
+    const animateTo = (target: number, syncScroll = false) => {
       if (animation) cancelAnimationFrame(animation);
       animation = 0;
       targetMax = Math.min(config.maxMax, Math.max(config.minMax, target));
@@ -568,6 +610,7 @@ const sliderValue =
         syncSlider();
         renderScale();
         updateFitButton();
+        if (syncScroll) syncWindowToScale();
         return;
       }
       const distance = Math.abs(Math.log(targetMax / start));
@@ -579,6 +622,7 @@ const sliderValue =
         max = start * Math.pow(targetMax / start, eased);
         syncSlider();
         renderScale();
+        if (syncScroll) syncWindowToScale();
         if (t < 1) {
           animation = requestAnimationFrame(tick);
         } else {
@@ -587,78 +631,113 @@ const sliderValue =
           syncSlider();
           renderScale();
           updateFitButton();
+          if (syncScroll) syncWindowToScale();
         }
       };
       animation = requestAnimationFrame(tick);
     };
 
-    const scrollToInitialBottom = () => {
+    function fitToVisible(animate = true) {
+      if (!autoScale) return;
+      const largest = visibleLargest();
+      if (!largest) return;
+      const target = Math.min(
+        config.maxMax,
+        Math.max(config.minMax, largest * 1.05),
+      );
+      if (!animate) {
+        if (animation) cancelAnimationFrame(animation);
+        animation = 0;
+        targetMax = target;
+        max = target;
+        syncSlider();
+        renderScale();
+        updateFitButton();
+        return;
+      }
+      if (Math.abs(Math.log(target / max)) < 0.0005) return;
+      animateTo(target);
+    }
+
+    const scrollToInitial = () => {
       if (!rowsEl) return;
-      pendingWindowEnd = -1;
-      updateWindow();
-      rowsEl.scrollTop = rowsEl.scrollHeight - rowsEl.clientHeight;
-      followBottom = true;
+      rowsEl.scrollTop =
+        config.initialScroll === "top"
+          ? 0
+          : rowsEl.scrollHeight - rowsEl.clientHeight;
       updateScrollMask();
       updateFitButton();
+      if (autoScale) fitToVisible(false);
     };
+
+    root.addEventListener("evx-refit", () => {
+      if (autoScale) fitToVisible(true);
+    });
 
     rowsEl?.addEventListener(
       "wheel",
       (event) => {
         if (!rowsEl) return;
-        if (event.deltaY < 0) {
-          if (animation) cancelAnimationFrame(animation);
-          animation = 0;
-          targetMax = max;
-          followBottom = false;
-          if (scrollAnimation) {
-            cancelAnimationFrame(scrollAnimation);
-            scrollAnimation = 0;
-            autoScrolling = false;
-            lastScrollTime = 0;
-          }
-          applyPendingWindow();
-          return;
-        }
-        if (event.deltaY <= 0) return;
-        if (!atBottom() && !followBottom) return;
-        if (targetMax >= maxItem * 0.999) return;
+        syncPageScrollMode();
+        if (!chartFullyVisible()) return;
+        if (!autoScale) return;
+        if (!event.deltaY) return;
+        // The fully visible chart owns every wheel direction, including at
+        // the scale limits, so a wheel up at the top never leaks to the page.
         event.preventDefault();
-        followBottom = true;
-        const exponent = Math.max(0.06, Math.min(1.6, event.deltaY * 0.0035));
-        targetMax = Math.min(maxItem, targetMax * Math.exp(exponent));
-        animateTo(targetMax);
+        const dy =
+          event.deltaMode === 1
+            ? event.deltaY * 33
+            : event.deltaMode === 2
+              ? event.deltaY * window.innerHeight
+              : event.deltaY;
+        const raw = Math.max(-1.6, Math.min(1.6, dy * 0.0035));
+        const exponent =
+          raw >= 0 ? Math.max(0.06, raw) : Math.min(-0.06, raw);
+        const next = Math.min(
+          config.maxMax,
+          Math.max(config.minMax, targetMax * Math.exp(exponent)),
+        );
+        if (Math.abs(next - targetMax) < 1e-6) return;
+        targetMax = next;
+        animateTo(targetMax, true);
       },
       { passive: false },
     );
 
     slider.addEventListener("input", () => {
+      autoScale = false;
       if (animation) cancelAnimationFrame(animation);
       animation = 0;
-      followBottom = atBottom() || followBottom;
+      if (scrollAnimation) {
+        cancelAnimationFrame(scrollAnimation);
+        scrollAnimation = 0;
+        autoScrolling = false;
+        lastScrollTime = 0;
+      }
       targetMax = maxForSlider(Number(slider.value));
       max = targetMax;
       renderScale();
       updateScrollMask();
       updateFitButton();
+      syncPageScrollMode();
     });
 
     fitCurrent?.addEventListener("click", () => {
       const largest = visibleLargest();
       if (!largest) return;
-      followBottom = false;
+      autoScale = true;
+      syncPageScrollMode();
+      updateFitButton();
       if (animation) cancelAnimationFrame(animation);
       animation = 0;
-      if (hideTimer) {
-        clearTimeout(hideTimer);
-        hideTimer = 0;
-      }
       if (scrollAnimation) {
         cancelAnimationFrame(scrollAnimation);
         scrollAnimation = 0;
         autoScrolling = false;
+        lastScrollTime = 0;
       }
-      animateTo(Math.min(config.maxMax, largest * 1.05));
+      fitToVisible(true);
     });
 
     addEventListener("ev-budget", (event) => {
@@ -669,6 +748,7 @@ const sliderValue =
     });
 
     renderBudget();
-    requestAnimationFrame(scrollToInitialBottom);
+    requestAnimationFrame(scrollToInitial);
+    scheduleVisibility();
   });
 </script>

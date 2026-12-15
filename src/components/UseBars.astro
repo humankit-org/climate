@@ -1,10 +1,13 @@
 ---
+import { sourceAnchor } from "../lib/sources";
+
 interface UseEntry {
   metric: string;
   year: number | string;
   uses: { label: string; share: number; color: string }[];
   daily: string;
-  source: { publisher: string; year: number } | null;
+  dailyLife?: { label: string; tier: "primary" | "secondary" | "tertiary" }[];
+  source: { name: string; publisher: string; year: number } | null;
   note: string;
 }
 interface BarItem {
@@ -21,21 +24,50 @@ interface Props {
 }
 const { items, max, hint } = Astro.props;
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-const sourceShort: Record<string, string> = {
-  "International Energy Agency": "IEA",
-  "United Nations Environment Programme": "UNEP",
-  "Food and Agriculture Organization": "FAO",
-  "United States Geological Survey": "USGS",
-  "Our World in Data": "OWID",
-};
 const useTotal = (use: UseEntry) =>
   use.uses.reduce((sum, item) => sum + item.share, 0) || 1;
+
+const polar = (cx: number, cy: number, radius: number, angle: number) => {
+  const rad = ((angle - 90) * Math.PI) / 180;
+  return {
+    x: cx + radius * Math.cos(rad),
+    y: cy + radius * Math.sin(rad),
+  };
+};
+
+const pieSlice = (
+  cx: number,
+  cy: number,
+  radius: number,
+  startAngle: number,
+  endAngle: number,
+) => {
+  const start = polar(cx, cy, radius, startAngle);
+  const end = polar(cx, cy, radius, endAngle);
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
+};
+
+const pieSlices = (use: UseEntry) => {
+  const total = useTotal(use);
+  let angle = 0;
+  return [...use.uses]
+    .filter((part) => part.share > 0)
+    .sort((a, b) => b.share - a.share)
+    .map((part) => {
+      const start = angle;
+      const end = angle + (part.share / total) * 360;
+      angle = end;
+      return { ...part, path: pieSlice(50, 50, 48, start, end) };
+    });
+};
 ---
 
 <div class="sp-bars sp-use-bars">
   {items.map((item, index) => {
     const use = item.use;
     const metric = use && !/demand/i.test(use.metric) ? use.metric : "";
+    const parts = use ? pieSlices(use) : [];
     const open = index === 0 && use != null;
     return (
       <div
@@ -52,36 +84,77 @@ const useTotal = (use: UseEntry) =>
         </span>
         <span class="sp-bar-value">{pct(item.share)}</span>
         {use && (
-          <div class="sp-use-detail" data-use-detail hidden={!open}>
+          <div
+            class:list={[
+              "sp-use-detail",
+              use.uses.length === 0 && "is-text-only",
+            ]}
+            data-use-detail
+            hidden={!open}
+          >
             {use.uses.length > 0 && (
-              <>
-                <div class="sp-use-track" aria-hidden="true">
-                  {use.uses.map((part) => (
-                    <span
-                      style={`width:${(part.share / useTotal(use)) * 100}%;background:${part.color}`}
-                      title={`${part.label}: ${pct(part.share)}`}
-                    />
-                  ))}
+              <div class="sp-use-left">
+                <div class="sp-use-pie-row">
+                  <svg
+                    class="sp-use-pie"
+                    viewBox="0 0 100 100"
+                    role="img"
+                    aria-label={`${use.metric}: end-use shares`}
+                  >
+                    {parts.length === 1 ? (
+                      <circle cx="50" cy="50" r="48" fill={parts[0].color} />
+                    ) : (
+                      parts.map((part) => (
+                        <path
+                          d={part.path}
+                          fill={part.color}
+                          stroke="var(--bg-panel)"
+                          stroke-width="1"
+                        >
+                          <title>{`${part.label}: ${pct(part.share)}`}</title>
+                        </path>
+                      ))
+                    )}
+                  </svg>
+                  <div class="sp-use-legend">
+                    {parts.map((part) => (
+                      <span>
+                        <i style={`background:${part.color}`}></i>
+                        {part.label} <b>{pct(part.share)}</b>
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div class="sp-use-legend">
-                  {use.uses.map((part) => (
-                    <span>
-                      <i style={`background:${part.color}`}></i>
-                      {part.label} <b>{pct(part.share)}</b>
+              </div>
+            )}
+            <div class="sp-use-copy">
+              <p class="sp-use-daily"><span>In daily life</span></p>
+              {use.dailyLife?.length ? (
+                <div class="sp-daily-items">
+                  {use.dailyLife.map((entry) => (
+                    <span class={`sp-daily-item is-${entry.tier}`}>
+                      {entry.label}
                     </span>
                   ))}
                 </div>
-              </>
-            )}
-            <p class="sp-use-daily">
-              <span>In daily life</span>
-              {use.daily}
-            </p>
-            <p class="sp-use-meta">
-              {metric ? `${metric} · ` : ""}{use.year}
-              {use.source ? ` · ${sourceShort[use.source.publisher] ?? use.source.publisher} ${use.source.year}` : ""}
-            </p>
-            {use.note && <p class="sp-use-note">{use.note}</p>}
+              ) : (
+                <p class="sp-daily-fallback">{use.daily}</p>
+              )}
+              {use.note && <p class="sp-use-note">{use.note}</p>}
+              <p class="sp-use-meta">
+                {metric ? `${metric} · ` : ""}{use.year}
+                {use.source && (
+                  <>
+                    {" · "}
+                    <a
+                      class="source-link"
+                      href={`/about#${sourceAnchor(use.source.name)}`}
+                      title={use.source.name}
+                    >source</a>
+                  </>
+                )}
+              </p>
+            </div>
           </div>
         )}
       </div>

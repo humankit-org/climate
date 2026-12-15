@@ -1,5 +1,6 @@
 ---
 import EmissionsScale from "./EmissionsScale.astro";
+import { sourceAnchor } from "../lib/sources";
 
 interface Source {
   name: string;
@@ -32,8 +33,7 @@ interface DerivedItem {
   detail: string;
   valueKg: number;
   category: string;
-  sourceLabel: string;
-  sourceUrl: string;
+  sourceAnchor: string;
   note?: string;
 }
 interface Budget {
@@ -60,37 +60,6 @@ const {
   embedded = false,
 } = Astro.props;
 
-const sourceShort: Record<string, string> = {
-  desnz: "UK DESNZ",
-  epa: "US EPA",
-  "epa-equivalencies": "US EPA",
-  "owid-food": "OWID",
-  "owid-food-data": "OWID",
-  "owid-co2": "OWID",
-  "owid-sector": "OWID / Climate Watch",
-  ember: "Ember",
-  "ember-data": "Ember",
-  apple: "Apple",
-  "carbon-trust": "Carbon Trust",
-  "carbon-trust-streaming": "Carbon Trust",
-  bosch: "Bosch",
-  uncg: "UNCG",
-  spacex: "SpaceX",
-  eia: "US EIA",
-  ipcc: "IPCC",
-  iea: "IEA",
-  equinor: "Equinor",
-  man: "MAN",
-  gcca: "GCCA",
-  worldsteel: "worldsteel",
-  iai: "IAI",
-};
-const sourceLabel = (key: string) => {
-  const source = sources[key];
-  return source
-    ? `${sourceShort[key] ?? source.publisher} ${source.year}`
-    : "";
-};
 const categoryColor: Record<string, string> = {
   travel: "#ef6a5b",
   goods: "#b083f0",
@@ -117,38 +86,69 @@ const everydayLegend = [
   { label: "World", color: categoryColor.world },
   { label: "Conflict & space", color: categoryColor.large },
 ];
-const everydayItems = [
-  ...actions.map((action) => ({
-    id: action.id,
-    label: action.label,
-    detail: action.detail,
-    valueKg: action.valueKg,
-    color: colorFor(action.category),
-    sourceLabel: sourceLabel(action.source),
-    sourceUrl: sources[action.source]?.url,
-    note: action.note,
-  })),
-  ...scale.map((item) => ({
-    id: item.id,
-    label: item.label,
-    detail: item.detail,
-    valueKg: item.valueKg,
-    color: colorFor(item.category),
-    sourceLabel: sourceLabel(item.source),
-    sourceUrl: sources[item.source]?.url,
-    note: item.note,
-  })),
-  ...derived.map((item) => ({
-    id: item.id,
-    label: item.label,
-    detail: item.detail,
-    valueKg: item.valueKg,
-    color: colorFor(item.category),
-    sourceLabel: item.sourceLabel,
-    sourceUrl: item.sourceUrl,
-    note: item.note,
-  })),
+const legendKey: Record<string, string> = {
+  Travel: "travel",
+  Food: "food",
+  Home: "home",
+  Goods: "goods",
+  Energy: "energy",
+  Industry: "industry",
+  People: "people",
+  Places: "places",
+  World: "world",
+  "Conflict & space": "large",
+};
+const actionItems = actions.map((action) => ({
+  id: action.id,
+  label: action.label,
+  detail: action.detail,
+  valueKg: action.valueKg,
+  category: action.category,
+  color: colorFor(action.category),
+  sourceAnchor: sources[action.source]
+    ? sourceAnchor(sources[action.source].name)
+    : "",
+  note: action.note,
+}));
+const scaleItems = scale.map((item) => ({
+  id: item.id,
+  label: item.label,
+  detail: item.detail,
+  valueKg: item.valueKg,
+  category: item.category,
+  color: colorFor(item.category),
+  sourceAnchor: sources[item.source]
+    ? sourceAnchor(sources[item.source].name)
+    : "",
+  note: item.note,
+}));
+const derivedItems = derived.map((item) => ({
+  id: item.id,
+  label: item.label,
+  detail: item.detail,
+  valueKg: item.valueKg,
+  category: item.category,
+  color: colorFor(item.category),
+  sourceAnchor: item.sourceAnchor,
+  note: item.note,
+}));
+const personDayItems = derivedItems.filter((item) =>
+  item.id.startsWith("person-day-"),
+);
+const dailyItems = [...actionItems, ...personDayItems].sort(
+  (a, b) => a.valueKg - b.valueKg,
+);
+const largeItems = [
+  ...scaleItems,
+  ...derivedItems.filter((item) => !item.id.startsWith("person-day-")),
+  ...actionItems.filter((item) => item.id === "flight"),
 ].sort((a, b) => a.valueKg - b.valueKg);
+const legendFor = (items: typeof dailyItems) =>
+  everydayLegend
+    .map((entry) => ({ ...entry, category: legendKey[entry.label] }))
+    .filter((entry) =>
+      items.some((item) => item.category === entry.category),
+    );
 
 const everydayRefs = [
   { key: "0.01d", label: "0.01 day", mult: 0.01 },
@@ -196,19 +196,51 @@ const initial = budgets[0];
           <span>per person per day</span>
         </div>
       </div>
+      <div class="ev-scale-toggle" role="group" aria-label="Everyday emissions scale">
+        <button
+          type="button"
+          class="is-active"
+          data-ev-scale="daily"
+          aria-pressed="true"
+        >
+          Daily scale
+        </button>
+        <button type="button" data-ev-scale="large" aria-pressed="false">
+          Large scale
+        </button>
+      </div>
     </div>
 
-    <EmissionsScale
-      items={everydayItems}
-      refs={everydayRefs}
-      legend={everydayLegend}
-      initialMax={100}
-      minMax={0.035}
-      maxMax={1e12}
-      baseDay={initial.perDay}
-      axisTitle="Item"
-      axisUnit="= person-days"
-    />
+    <div class="ev-scale-panel" data-ev-scale-panel="daily">
+      <EmissionsScale
+        items={dailyItems}
+        refs={everydayRefs}
+        legend={legendFor(dailyItems)}
+        initialMax={100}
+        minMax={0.035}
+        maxMax={2500}
+        baseDay={initial.perDay}
+        axisTitle="Item"
+        axisUnit="= person-days"
+        idSuffix="-daily"
+        initialScroll="top"
+      />
+    </div>
+
+    <div class="ev-scale-panel" data-ev-scale-panel="large" hidden>
+      <EmissionsScale
+        items={largeItems}
+        refs={everydayRefs}
+        legend={legendFor(largeItems)}
+        initialMax={100000}
+        minMax={100}
+        maxMax={1e8}
+        baseDay={initial.perDay}
+        axisTitle="Item"
+        axisUnit="= person-days"
+        idSuffix="-large"
+      />
+    </div>
   </section>
 
   <script type="application/json" data-everyday-budgets set:html={JSON.stringify(budgets)} />
@@ -247,6 +279,40 @@ const initial = budgets[0];
       button.addEventListener("click", () => {
         const budget = budgets.find((item) => item.id === button.dataset.region);
         if (budget) apply(budget);
+      });
+    });
+
+    const scaleButtons = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-ev-scale]"),
+    ];
+    const scalePanels = [
+      ...root.querySelectorAll<HTMLElement>("[data-ev-scale-panel]"),
+    ];
+    scaleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.evScale;
+        scaleButtons.forEach((candidate) => {
+          const active = candidate.dataset.evScale === mode;
+          candidate.classList.toggle("is-active", active);
+          candidate.setAttribute("aria-pressed", String(active));
+        });
+        scalePanels.forEach((panel) => {
+          panel.hidden = panel.dataset.evScalePanel !== mode;
+        });
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event("resize"));
+          if (mode !== "large") return;
+          const panel = scalePanels.find(
+            (candidate) => candidate.dataset.evScalePanel === "large",
+          );
+          const rows = panel?.querySelector<HTMLElement>("[data-evx-rows]");
+          const flight = panel?.querySelector<HTMLElement>('[data-value="1580"]');
+          if (!rows || !flight) return;
+          const rowsRect = rows.getBoundingClientRect();
+          const flightRect = flight.getBoundingClientRect();
+          rows.scrollTop += flightRect.top - rowsRect.top;
+          rows.dispatchEvent(new CustomEvent("evx-refit", { bubbles: true }));
+        });
       });
     });
 

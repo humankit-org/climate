@@ -1,7 +1,20 @@
 ---
+import { sourceAnchor } from "../lib/sources";
+
 interface Props {
-  short: string; // e.g. "Our World in Data (CC-BY 4.0)"
+  names: string[];
 }
-const { short } = Astro.props;
+const { names } = Astro.props;
 ---
-<p class="source-note">Source: {short} · <a href="/about">all sources &amp; accuracy notes</a></p>
+<p class="source-note">
+  {names.map((name, index) => (
+    <>
+      {index > 0 && " · "}
+      <a
+        class="source-link"
+        href={`/about#${sourceAnchor(name)}`}
+        title={name}
+      >source</a>
+    </>
+  ))}
+</p>

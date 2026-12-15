@@ -1,5 +1,6 @@
 ---
 import { arcLabelPoint, buildArcs } from "../lib/ring";
+import { sourceAnchor } from "../lib/sources";
 
 interface Item {
   id: string;
@@ -17,8 +18,10 @@ interface Item {
 interface Props {
   items: Item[];
   year: number;
+  sourceName: string;
 }
-const { items, year } = Astro.props;
+const { items, year, sourceName } = Astro.props;
+const sourceAnchorId = sourceAnchor(sourceName);
 const CX = 380;
 const CY = 380;
 const OUTER_R = 316;
@@ -136,7 +139,11 @@ const compactBars = [...items].sort(
     <div class="ce-body" data-ce-body></div>
   </aside>
 
-  <script type="application/json" data-ce-data set:html={JSON.stringify({ items, year })} />
+  <script
+    type="application/json"
+    data-ce-data
+    set:html={JSON.stringify({ items, year, sourceName, sourceAnchorId })}
+  />
 </div>
 
 <script>
@@ -173,7 +180,12 @@ const compactBars = [...items].sort(
   document.querySelectorAll<HTMLElement>("[data-cumulative-explorer]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-ce-data]");
     if (!dataEl) return;
-    const data: { items: Item[]; year: number } = JSON.parse(dataEl.textContent || "{}");
+    const data: {
+      items: Item[];
+      year: number;
+      sourceName: string;
+      sourceAnchorId: string;
+    } = JSON.parse(dataEl.textContent || "{}");
     const svg = root.querySelector<SVGSVGElement>(".ce-ring svg");
     const body = root.querySelector<HTMLElement>("[data-ce-body]");
     const back = root.querySelector<HTMLButtonElement>("[data-ce-back]");
@@ -461,7 +473,7 @@ const compactBars = [...items].sort(
           )
           .join("")}
       </div>
-      <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
+      <p class="ce-source"><a class="source-link" href="/about#${data.sourceAnchorId}" title="${escape(data.sourceName)}">source</a></p>
     `;
 
     const groupHTML = (group: Item) => {
@@ -493,7 +505,7 @@ const compactBars = [...items].sort(
         )
         .join("")}</div>
       <p class="ce-note">Click a member, or press ← to return to the world.</p>
-      <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
+      <p class="ce-source"><a class="source-link" href="/about#${data.sourceAnchorId}" title="${escape(data.sourceName)}">source</a></p>
     `;
     };
 
@@ -515,7 +527,7 @@ const compactBars = [...items].sort(
             ? '<p class="ce-note">Rest of world bundles the remaining countries, including international aviation and shipping.</p>'
             : ""
         }
-        <p class="ce-source">Source: Our World in Data (CC-BY 4.0)</p>
+        <p class="ce-source"><a class="source-link" href="/about#${data.sourceAnchorId}" title="${escape(data.sourceName)}">source</a></p>
       `;
     };
 
@@ -535,6 +547,7 @@ const compactBars = [...items].sort(
       root.style.setProperty("--ce-zoom", zoom.toFixed(3));
       root.style.setProperty("--ce-shift", `${shift.toFixed(1)}%`);
       root.classList.toggle("has-selection", selected != null);
+      root.classList.toggle("is-country", selected != null);
       root.classList.toggle("is-group", expanded != null);
       renderRing();
       renderPanel();
@@ -647,6 +660,14 @@ const compactBars = [...items].sort(
     });
 
     back?.addEventListener("click", backAction);
+
+    window.addEventListener("cumulative:reset", () => {
+      if (morphAnimating) cancelMorph(false);
+      selected = null;
+      expanded = null;
+      render();
+    });
+
     render();
   });
 </script>

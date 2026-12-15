@@ -1,5 +1,6 @@
 ---
 import SourceNote from "./SourceNote.astro";
+import { sourceAnchor } from "../lib/sources";
 import { arcLabelPoint, buildArcs } from "../lib/ring";
 
 interface Detail {
@@ -35,8 +36,13 @@ interface Props {
   items: Item[];
   total: number;
   year: number;
+  sourceNames: string[];
 }
-const { items, total, year } = Astro.props;
+const { items, total, year, sourceNames } = Astro.props;
+const sourceLinks = [...new Set(sourceNames)].map((name) => ({
+  name,
+  anchor: sourceAnchor(name),
+}));
 const CX = 380;
 const CY = 380;
 const OUTER_R = 330;
@@ -129,10 +135,10 @@ const labels = arcs
         where it touches daily life.
       </p>
     </div>
-    <SourceNote short="Our World in Data / Climate Watch (CC-BY 4.0) · IPCC AR6 WGIII" />
+    <SourceNote names={sourceNames} />
   </aside>
 
-  <script type="application/json" data-sector-data set:html={JSON.stringify({ items, year })} />
+  <script type="application/json" data-sector-data set:html={JSON.stringify({ items, year, sourceLinks })} />
 </div>
 
 <script>
@@ -185,7 +191,11 @@ const labels = arcs
   document.querySelectorAll<HTMLElement>("[data-sector-root]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-sector-data]");
     if (!dataEl) return;
-    const data: { items: Item[]; year: number } = JSON.parse(dataEl.textContent || "{}");
+    const data: {
+    items: Item[];
+    year: number;
+    sourceLinks: { name: string; anchor: string }[];
+  } = JSON.parse(dataEl.textContent || "{}");
     const svg = root.querySelector<SVGSVGElement>(".sector-svg");
     const panel = root.querySelector<HTMLElement>("[data-sector-panel]");
     if (!svg || !panel) return;
@@ -311,7 +321,16 @@ const labels = arcs
       <h4 class="sector-list-head">Least concentrated in this sector</h4>
       <p class="sector-list-sub">Countries with at least 5 Mt CO₂e in this sector.</p>
       ${contributorRows(item.contributors.bottomRelative, "relative", relativeMax)}
-      <p class="sector-source">${escape(item.detail.source)}</p>
+      <p class="sector-source">${data.sourceLinks
+        .filter(
+          (_, index) =>
+            index === 0 || /ipcc/i.test(item.detail.source),
+        )
+        .map(
+          (link) =>
+            `<a class="source-link" href="/about#${link.anchor}" title="${escape(link.name)}">source</a>`,
+        )
+        .join(" · ")}</p>
     `;
     };
 

@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { sourceAnchor } from "../lib/sources";
 import byCountry from "../../data/emissions-by-country.json";
 import breakdowns from "../../data/country-breakdowns.json";
 import cumulative from "../../data/cumulative-by-country.json";
@@ -8,12 +9,14 @@ import byFuel from "../../data/emissions-by-fuel.json";
 import byGas from "../../data/emissions-by-gas.json";
 import bySector from "../../data/emissions-by-sector.json";
 import sectorContext from "../../data/sector-context.json";
+import useData from "../../data/use-context.json";
 import emissionsRate from "../../data/emissions-rate.json";
 import co2conc from "../../data/co2-concentration.json";
 import plastic from "../../data/plastic-production.json";
 import tempSeries from "../../data/temperature-series.json";
 import temperatureReconstruction from "../../data/temperature-reconstruction.json";
 import attribution from "../../data/warming-attribution.json";
+import warmingDrivers from "../../data/warming-drivers.json";
 import warmingCurrent from "../../data/warming-current.json";
 import everyday from "../../data/everyday.json";
 import beyond from "../../data/beyond-carbon.json";
@@ -28,12 +31,14 @@ const files = [
 	byGas,
 	bySector,
 	sectorContext,
+	useData,
 	emissionsRate,
 	co2conc,
 	plastic,
 	tempSeries,
 	temperatureReconstruction,
 	attribution,
+	warmingDrivers,
 	warmingCurrent,
 	everyday,
 	beyond,
@@ -47,7 +52,8 @@ for (const f of files) {
 		? f.sources
 		: Object.values((f.sources ?? {}) as Record<string, any>);
 	for (const s of rawSources as any[]) {
-		if (!seen.has(s.name)) seen.set(s.name, s);
+		const anchor = sourceAnchor(s.name);
+		if (!seen.has(anchor)) seen.set(anchor, s);
 	}
 }
 const sources = [...seen.values()];
@@ -60,14 +66,14 @@ const caveats = [
   "Territorial emissions are for 2024 while trade-adjusted (consumption) emissions are for 2023 — the datasets update on different schedules, so the two views are not exactly comparable year-on-year.",
   "The all-GHG sector inventory totals about 52 Gt CO2e (2023); the by-gas view totals about 59 Gt CO2e (2024). They use different inventories and years. Do not add them together.",
   "Country sector and fuel breakdowns can use different years by country; the panel shows the year where the data provides one.",
-  "Warming attribution by driver is assessed for 2010–2019 (IPCC AR6). The \"today\" marker uses a newer assessment (Indicators of Global Climate Change, 2025). The periods differ by design and are labeled.",
-  "Uncertainty ranges on warming contributions are per-driver and are not additive.",
+  "Warming drivers are annual contributions from 1850–2025 (Indicators of Global Climate Change 2025, Walsh et al. method). The chart's net for 2025 is 1.33 °C; IGCC's multi-method headline is 1.37 °C, which is the value used by the live warming counter. The small difference comes from the attribution method, not from different emissions.",
+  "The stacked warming contributions are best estimates; uncertainty ranges are not drawn. The source's per-driver ranges are not additive.",
   "The temperature series is re-baselined from its native 1961–1990 reference to 1850–1900 by subtracting its own 1850–1900 mean — the standard pre-industrial method.",
   "The temperature popup can extend back to 1000 using the PAGES2k proxy reconstruction. Proxy uncertainty is larger than the instrumental record, and the two segments are spliced at 1850.",
   "The plastic counter tracks production (~460 Mt/year, 2019), not waste or pollution; most plastic ever produced has never been recycled.",
   "Everyday action values are in kg CO2e; the one-day comparison uses fossil CO2 per person from the country data. Food and flights include non-CO2 gases, so the day count is an order-of-magnitude comparison, not a personal audit.",
   "The everyday budget is an equal share of a national emissions total, not a personal allowance; it includes industry, government and exported production.",
-  "The everyday chart is linear, not logarithmic. The slider changes the maximum; the list shows every fitting row plus the next too-large bar, and the bars resize as the scale animates. When that lookahead fits, the next bar is added. Scrolling down at the bottom raises the scale smoothly. The dashed reference lines are person-days and change with the selected US/EU/world average.",
+  "The everyday chart is linear, not logarithmic, and has a Daily/Large scale toggle. The slider changes the maximum; every row stays in the list and scrolls, with 15 visible at a time. The bars resize as the scale animates. Scrolling down at the bottom raises the scale smoothly. The dashed reference lines are person-days and change with the selected US/EU/world average.",
   "The one-day war and per-shell figures are rough estimates from a single study of the war in Ukraine; they are not measurements and there is no comparable public estimate for other conflicts.",
   "The Stats counters and popups keep plastic, freshwater and ocean acidity in their own units; they are not converted to CO2e. Plastic leakage covers all environments, not just the ocean. Freshwater figures are withdrawals, not consumption. Ocean pH is a surface estimate, and a small pH change means a large change in hydrogen ions.",
   "Per-person values are national averages, not individual measurements; they ignore within-country inequality.",
@@ -129,7 +135,7 @@ const caveats = [
 		<h2>Sources</h2>
 		{
 			sources.map((s) => (
-				<div class="src">
+				<div class="src" id={sourceAnchor(s.name)}>
 					<h3>{s.url ? <a href={s.url}>{s.name}</a> : s.name}</h3>
 					<p>{s.publisher}</p>
 					<p class="meta">

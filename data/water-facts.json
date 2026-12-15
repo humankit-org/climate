@@ -9,19 +9,35 @@
   "facts": [
     {
       "id": "ai",
-      "label": "Training GPT-3",
-      "value": "700,000",
+      "label": "Training a GPT-5-class model",
+      "value": "≈1 billion",
       "unit": "L",
-      "detail": "on-site freshwater evaporated while training GPT-3 in Microsoft's US data centres",
-      "source": "li-ai"
+      "detail": "estimated water footprint of a next-generation frontier model's training, including electricity-related water use",
+      "source": "unu-ai"
     },
     {
-      "id": "cow",
-      "label": "One dairy cow, drinking",
-      "value": "up to 100",
+      "id": "feed-animals",
+      "label": "Watering crops for animal feed",
+      "value": "≈2.2 trillion",
       "unit": "L/day",
-      "detail": "high-yielding dairy cows can drink this much; intake rises with milk yield and heat",
-      "source": "jensen-cow"
+      "detail": "rough split: animal production is 29% of agriculture's water footprint, applied here to the 72% of freshwater withdrawals used by agriculture",
+      "source": "mekonnen-livestock"
+    },
+    {
+      "id": "feed-humans",
+      "label": "Watering crops for people",
+      "value": "≈5.4 trillion",
+      "unit": "L/day",
+      "detail": "the remaining 71% of agricultural withdrawals, for crops for human food and other non-feed uses",
+      "source": "mekonnen-livestock"
+    },
+    {
+      "id": "rice",
+      "label": "Watering the world's rice",
+      "value": "≈0.9 trillion",
+      "unit": "L/day",
+      "detail": "blue-water footprint of the rice crop (328 km³/year; 477 km³ with paddy flooding); total green+blue use is 1,035 km³/year, the largest of any crop",
+      "source": "chukalla-rice"
     },
     {
       "id": "lawn",
@@ -61,21 +77,29 @@
       "license": "CC BY 4.0",
       "fetchedAt": "2026-12-08"
     },
-    "li-ai": {
-      "name": "Li et al., Making AI Less “Thirsty”: Uncovering and Addressing the Secret Water Footprint of AI Models (2023)",
-      "publisher": "arXiv",
-      "year": 2023,
-      "url": "https://arxiv.org/abs/2304.03271",
-      "license": "arXiv non-exclusive licence; cite",
-      "fetchedAt": "2026-12-08"
+    "unu-ai": {
+      "name": "Aczel et al., Environmental Cost of AI's Energy Use: Carbon, Water and Land Footprints (UNU-INWEH, 2026)",
+      "publisher": "United Nations University Institute for Water, Environment and Health",
+      "year": 2026,
+      "url": "https://unu.edu/inweh/collection/environmental-cost-of-AIs-Enrgy-Use-Carbon-water-and-land-footprints",
+      "license": "UNU-INWEH; cite",
+      "fetchedAt": "2026-12-14"
     },
-    "jensen-cow": {
-      "name": "Jensen et al., Invited review: Freedom from thirst — Do dairy cows and calves have sufficient access to drinking water? Journal of Dairy Science (2021)",
-      "publisher": "Journal of Dairy Science",
-      "year": 2021,
-      "url": "https://pubmed.ncbi.nlm.nih.gov/34389150/",
-      "license": "Elsevier; cite",
-      "fetchedAt": "2026-12-08"
+    "mekonnen-livestock": {
+      "name": "Mekonnen & Hoekstra, A global assessment of the water footprint of farm animal products, Ecosystems (2012)",
+      "publisher": "Water Footprint Network / Ecosystems",
+      "year": 2012,
+      "url": "https://doi.org/10.1007/s10021-011-9517-8",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-14"
+    },
+    "chukalla-rice": {
+      "name": "Chukalla et al., Global spatially explicit crop water consumption shows an overall increase of 9% for 46 agricultural crops from 2010 to 2020, Nature Food (2025)",
+      "publisher": "Nature Food",
+      "year": 2025,
+      "url": "https://www.nature.com/articles/s43016-025-01231-x",
+      "license": "CC BY 4.0",
+      "fetchedAt": "2026-12-14"
     },
     "epa-lawn": {
       "name": "US EPA WaterSense, Watering tips",

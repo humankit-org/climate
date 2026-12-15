@@ -2,6 +2,7 @@
 import WarmingChart from "./WarmingChart.astro";
 import CumulativeExplorer from "./CumulativeExplorer.astro";
 import UseBars from "./UseBars.astro";
+import { sourceAnchor } from "../lib/sources";
 
 interface FuelItem {
   label: string;
@@ -24,7 +25,7 @@ interface UseEntry {
   year: number | string;
   uses: { label: string; share: number; color: string }[];
   daily: string;
-  source: { publisher: string; year: number; license: string } | null;
+  source: { name: string; publisher: string; year: number; license: string } | null;
   note: string;
 }
 
@@ -46,6 +47,18 @@ interface Props {
     detail: string;
   }[];
   cumulativeYear: number;
+  cumulativeSourceName: string;
+  chartSources: {
+    drivers: string;
+    current: string;
+    wmo: string;
+    attribution: string;
+    methane: string;
+    temperature: string;
+    reconstruction: string;
+    fuel: string;
+    gas: string;
+  };
   tempSeries: { year: number; anomalyC: number }[];
   attribution: {
     segments: {
@@ -54,11 +67,35 @@ interface Props {
       warmingC: number;
       low?: number;
       high?: number;
+      detail?: {
+        label: string;
+        warmingC?: number;
+        shareOfGas?: number;
+        low?: number;
+        high?: number;
+      }[];
+      detailNote?: string;
+      detailSource?: { name: string; url?: string };
     }[];
     referencePeriod: string;
     totalHumanInfluenceC: { value: number };
     observedWarmingC: { value: number };
   };
+  warmingDrivers: {
+    year: number;
+    co2: number;
+    ch4: number;
+    n2o: number;
+    fgases: number;
+    other: number;
+    aerosol: number;
+    landUse: number;
+    net: number;
+    netLow?: number;
+    netHigh?: number;
+    ghg?: number;
+    natural?: number;
+  }[];
   warmingCurrent: {
     humanInducedWarming: { valueC: number; period: string };
     warmingRate: { perDecadeC: number };
@@ -74,8 +111,11 @@ const {
   gasTotal,
   cumulativeExplorer,
   cumulativeYear,
+  cumulativeSourceName,
+  chartSources,
   tempSeries,
   attribution,
+  warmingDrivers,
   warmingCurrent,
 } = Astro.props;
 
@@ -99,13 +139,14 @@ const gasMax = Math.max(...gas.map((item) => item.share));
         </div>
       </header>
       <div class="sp-chart sp-chart-compact">
-        <WarmingChart data={attribution} current={warmingCurrent} series={tempSeries} compact />
+        <WarmingChart data={attribution} current={warmingCurrent} series={tempSeries} drivers={warmingDrivers} compact />
       </div>
       <div class="sp-chart sp-chart-wide">
         <WarmingChart
           data={attribution}
           current={warmingCurrent}
           series={tempSeries}
+          drivers={warmingDrivers}
           variant="wide"
           rangeSlider
         />
@@ -115,6 +156,7 @@ const gasMax = Math.max(...gas.map((item) => item.share));
           data={attribution}
           current={warmingCurrent}
           series={tempSeries}
+          drivers={warmingDrivers}
           variant="medium"
           rangeSlider
         />
@@ -124,13 +166,50 @@ const gasMax = Math.max(...gas.map((item) => item.share));
           data={attribution}
           current={warmingCurrent}
           series={tempSeries}
+          drivers={warmingDrivers}
           variant="tall"
           rangeSlider
         />
       </div>
       <footer class="sp-src">
-        Source: IPCC AR6 WGI Fig. SPM.2 (CC-BY 4.0) · HadCRUT5 (OGL) · IGCC/ESSD ·
-        WMO. The “without aerosols” line adds aerosol cooling back to the net.
+        Annual driver history and 2025 net:
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.drivers)}`}
+          title={chartSources.drivers}
+        >source</a>. Multi-method 2025 headline:
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.current)}`}
+          title={chartSources.current}
+        >source</a>. Driver definitions:
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.attribution)}`}
+          title={chartSources.attribution}
+        >source</a> ·
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.methane)}`}
+          title={chartSources.methane}
+        >source</a>. Temperature series:
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.temperature)}`}
+          title={chartSources.temperature}
+        >source</a> ·
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.wmo)}`}
+          title={chartSources.wmo}
+        >source</a>; earlier reconstruction:
+        <a
+          class="source-link"
+          href={`/about#${sourceAnchor(chartSources.reconstruction)}`}
+          title={chartSources.reconstruction}
+        >source</a>. The dashed line adds aerosol cooling back to the net. The
+        annual split uses the attribution method; its 2025 net is 1.33 °C
+        versus the 1.37 °C multi-method headline.
       </footer>
       <button type="button" class="sp-close" data-science-close aria-label="Close chart">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -160,8 +239,12 @@ const gasMax = Math.max(...gas.map((item) => item.share));
           />
         </div>
         <footer class="sp-src">
-          Shares are of each fuel, not of global CO₂. Sources: IEA (CC BY 4.0) ·
-          UNEP · FAO · USGS · Our World in Data (CC BY 4.0).
+          Shares are of each fuel, not of global CO₂.
+          <a
+            class="source-link"
+            href={`/about#${sourceAnchor(chartSources.fuel)}`}
+            title={chartSources.fuel}
+          >source</a>.
         </footer>
         <button type="button" class="sp-close" data-science-close aria-label="Close chart">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -191,8 +274,12 @@ const gasMax = Math.max(...gas.map((item) => item.share));
         </div>
         <footer class="sp-src">
           CO₂e uses 100-year global warming potentials. Shares are of each gas,
-          not of global CO₂e. Sources: UNEP · FAO · IEA · Our World in Data
-          (CC BY 4.0).
+          not of global CO₂e.
+          <a
+            class="source-link"
+            href={`/about#${sourceAnchor(chartSources.gas)}`}
+            title={chartSources.gas}
+          >source</a>.
         </footer>
         <button type="button" class="sp-close" data-science-close aria-label="Close chart">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -215,7 +302,11 @@ const gasMax = Math.max(...gas.map((item) => item.share));
         </div>
       </header>
       <div class="sp-chart">
-        <CumulativeExplorer items={cumulativeExplorer} year={cumulativeYear} />
+        <CumulativeExplorer
+          items={cumulativeExplorer}
+          year={cumulativeYear}
+          sourceName={cumulativeSourceName}
+        />
       </div>
       <button type="button" class="sp-close" data-science-close aria-label="Close chart">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -243,10 +334,28 @@ const gasMax = Math.max(...gas.map((item) => item.share));
     };
 
     const close = () => {
-      expanded?.classList.remove("is-expanded");
+      const closing = expanded;
+      const wasCumulative = closing?.dataset.sciencePanel === "cumulative";
+      const wasUsePanel =
+        closing?.dataset.sciencePanel === "source" ||
+        closing?.dataset.sciencePanel === "gas";
+      closing?.classList.remove("is-expanded");
       expanded = null;
       if (backdrop) backdrop.hidden = true;
       document.body.classList.remove("science-open");
+      if (wasCumulative) {
+        window.dispatchEvent(new CustomEvent("cumulative:reset"));
+      }
+      if (wasUsePanel) {
+        closing
+          ?.querySelectorAll<HTMLElement>("[data-use-row]")
+          .forEach((row) => {
+            row.classList.remove("is-open");
+            row.setAttribute("aria-expanded", "false");
+            const detail = row.querySelector<HTMLElement>("[data-use-detail]");
+            if (detail) detail.hidden = true;
+          });
+      }
     };
 
     panels.forEach((panel) => {
