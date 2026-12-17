@@ -39,9 +39,7 @@ interface DerivedItem {
 interface Budget {
   id: string;
   label: string;
-  t: number;
   perDay: number;
-  region: string;
 }
 interface Props {
   actions: Action[];
@@ -250,9 +248,7 @@ const initial = budgets[0];
   type Budget = {
     id: string;
     label: string;
-    t: number;
     perDay: number;
-    region: string;
   };
 
   document.querySelectorAll<HTMLElement>("[data-everyday-root]").forEach((root) => {

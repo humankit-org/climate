@@ -11,7 +11,6 @@ opening its file and following the `rawUrl` / `url` to the origin.
   Re-run ~yearly (or when a dataset updates), review the diff, commit.
   - `emissions-by-country.json` — territorial fossil CO2 by country + population share (OWID)
   - `country-breakdowns.json` — per-country sector and fuel mixes, plus the country total GHG used to compute sector contributions (OWID / Climate Watch)
-  - `emissions-per-capita.json` — fossil CO2 per person (OWID)
   - `cumulative-by-country.json` — all-time CO2 incl. land-use change (OWID)
   - `consumption-by-country.json` — trade-adjusted CO2 (OWID; lags ~1 year)
   - `emissions-by-fuel.json` — global CO2 by fuel/source (OWID)

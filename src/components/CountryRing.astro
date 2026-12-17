@@ -1,5 +1,4 @@
 ---
-import SourceNote from "./SourceNote.astro";
 import { sourceAnchor } from "../lib/sources";
 import { arcLabelPoint, buildArcs } from "../lib/ring";
 import type { CountryData, CountryNode } from "../lib/country";
@@ -48,8 +47,6 @@ const arcsInner = buildArcs(
 );
 
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
-const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
 const ratioWidth = (ratio: number) =>
 	`${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
 const displayValue = (node: CountryNode) => node.trade ?? node.share;
@@ -314,6 +311,7 @@ const screenReaderRows = data.items
 
 <script>
 	import { annularPath, arcLabelPoint, buildArcs } from "../lib/ring";
+	import { escape, pct, fmtInt, gt, slug, sum, ratioWidth } from "../lib/format";
 
 	type Node = {
 		id: string;
@@ -339,7 +337,6 @@ const screenReaderRows = data.items
 	type CountryRow = {
 		id: string;
 		label: string;
-		iso?: string;
 		group?: "EU" | "ROW";
 		color: string;
 		share: number;
@@ -369,25 +366,6 @@ const screenReaderRows = data.items
 	const INNER_INNER = 134;
 	const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 
-	const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-	const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
-	const gt = (mt: number) => `${(mt / 1000).toFixed(1)} Gt`;
-	const escape = (value: string) =>
-		value.replace(
-			/[&<>"]/g,
-			(char) =>
-				({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ??
-				char,
-		);
-	const slug = (value: string) =>
-		value
-			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/(^-|-$)/g, "");
-	const sum = (values: number[]) =>
-		values.reduce((total, value) => total + value, 0);
-	const ratioWidth = (ratio: number) =>
-		`${Math.min(100, (ratio / 4) * 100).toFixed(1)}%`;
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 	document

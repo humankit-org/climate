@@ -8,7 +8,6 @@
   "shareAgriculture": 0.72,
   "facts": [
     {
-      "id": "ai",
       "label": "Training a GPT-5-class model",
       "value": "≈1 billion",
       "unit": "L",
@@ -16,7 +15,6 @@
       "source": "unu-ai"
     },
     {
-      "id": "feed-animals",
       "label": "Watering crops for animal feed",
       "value": "≈2.2 trillion",
       "unit": "L/day",
@@ -24,7 +22,6 @@
       "source": "mekonnen-livestock"
     },
     {
-      "id": "feed-humans",
       "label": "Watering crops for people",
       "value": "≈5.4 trillion",
       "unit": "L/day",
@@ -32,7 +29,6 @@
       "source": "mekonnen-livestock"
     },
     {
-      "id": "rice",
       "label": "Watering the world's rice",
       "value": "≈0.9 trillion",
       "unit": "L/day",
@@ -40,7 +36,6 @@
       "source": "chukalla-rice"
     },
     {
-      "id": "lawn",
       "label": "Watering 100 m² of lawn",
       "value": "≈2,500",
       "unit": "L/week",
@@ -48,7 +43,6 @@
       "source": "epa-lawn"
     },
     {
-      "id": "beef",
       "label": "Producing 1 kg of beef",
       "value": "15,400",
       "unit": "L",
@@ -56,7 +50,6 @@
       "source": "hoekstra-beef"
     },
     {
-      "id": "drinking",
       "label": "One person, drinking",
       "value": "2–4",
       "unit": "L/day",

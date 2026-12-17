@@ -8,31 +8,26 @@
     {
       "label": "Carbon dioxide — fossil fuels & industry",
       "valueMtCO2e": 38599,
-      "residual": false,
       "share": 0.6540036170782292
     },
     {
       "label": "Carbon dioxide — land-use change",
       "valueMtCO2e": 4586,
-      "residual": false,
       "share": 0.07769557775266114
     },
     {
       "label": "Methane",
       "valueMtCO2e": 9499,
-      "residual": false,
       "share": 0.16094696841720516
     },
     {
       "label": "Nitrous oxide",
       "valueMtCO2e": 2936,
-      "residual": false,
       "share": 0.049743026412587175
     },
     {
       "label": "Fluorinated gases (residual estimate)",
       "valueMtCO2e": 3400,
-      "residual": true,
       "share": 0.05761081033931735
     }
   ],

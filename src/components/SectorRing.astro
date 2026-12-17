@@ -1,19 +1,15 @@
 ---
 import SourceNote from "./SourceNote.astro";
-import { sourceAnchor } from "../lib/sources";
 import { arcLabelPoint, buildArcs } from "../lib/ring";
 
 interface Detail {
 	includes: string;
 	excludes: string;
 	daily: string;
-	why: string;
-	source: string;
 }
 interface Contributor {
 	label: string;
 	share: number;
-	valueMt: number;
 	mix: number;
 	relative: number;
 	color: string;
@@ -39,17 +35,12 @@ interface Props {
 	sourceNames: string[];
 }
 const { items, total, year, sourceNames } = Astro.props;
-const sourceLinks = [...new Set(sourceNames)].map((name) => ({
-	name,
-	anchor: sourceAnchor(name),
-}));
 const CX = 380;
 const CY = 380;
 const OUTER_R = 330;
 const OUTER_INNER = 215;
 const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
 
 const arcs = buildArcs(
@@ -155,24 +146,22 @@ const labels = arcs
 	<script
 		type="application/json"
 		data-sector-data
-		set:html={JSON.stringify({ items, year, sourceLinks })}
+		set:html={JSON.stringify({ items, year })}
 	/>
 </div>
 
 <script>
 	import { arcLabelPoint, buildArcs } from "../lib/ring";
+	import { escape, pct, fmtInt } from "../lib/format";
 
 	type Detail = {
 		includes: string;
 		excludes: string;
 		daily: string;
-		why: string;
-		source: string;
 	};
 	type Contributor = {
 		label: string;
 		share: number;
-		valueMt: number;
 		mix: number;
 		relative: number;
 		color: string;
@@ -199,15 +188,6 @@ const labels = arcs
 	const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
 	const START = -Math.PI / 2;
 	const TAU = Math.PI * 2;
-	const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-	const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
-	const escape = (value: string) =>
-		value.replace(
-			/[&<>"]/g,
-			(char) =>
-				({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ??
-				char,
-		);
 
 	document
 		.querySelectorAll<HTMLElement>("[data-sector-root]")
@@ -218,7 +198,6 @@ const labels = arcs
 			const data: {
 				items: Item[];
 				year: number;
-				sourceLinks: { name: string; anchor: string }[];
 			} = JSON.parse(dataEl.textContent || "{}");
 			const svg = root.querySelector<SVGSVGElement>(".sector-svg");
 			const panel = root.querySelector<HTMLElement>("[data-sector-panel]");
@@ -322,7 +301,6 @@ const labels = arcs
 					...item.contributors.topRelative.map((row) => row.relative),
 					0.0001,
 				);
-				// <h4>Why it matters</h4><p>${escape(item.detail.why)}</p>
 				return `
       <div class="panel-breadcrumb">
         <button type="button" class="crumb-back" data-sector-back>←</button>

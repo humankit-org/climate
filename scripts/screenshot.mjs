@@ -104,7 +104,9 @@ for (const id of ["temperature", "source", "gas", "cumulative"]) {
     await page.locator('[data-cumulative-explorer] .arc.outer[data-id="bulgaria"]').dispatchEvent("click");
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${out}/science-cumulative-eu-member.png` });
-    await page.locator("[data-ce-back]").click();
+    await page.locator("[data-ce-back]:visible").click();
+    await page.waitForTimeout(600);
+    await page.locator("[data-ce-back]:visible").click();
     await page.waitForTimeout(600);
     await page.locator('[data-cumulative-explorer] .arc.outer[data-id="ROW"]').dispatchEvent("click");
     await page.waitForTimeout(350);
@@ -117,7 +119,7 @@ for (const id of ["temperature", "source", "gas", "cumulative"]) {
 }
 
 await go("stats");
-await page.locator('[data-fact="co2"]').click();
+await page.locator('[data-fact="emitted"]').click();
 await page.waitForTimeout(250);
 await page.screenshot({ path: `${out}/stats-co2.png` });
 

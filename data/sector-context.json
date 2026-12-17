@@ -5,79 +5,57 @@
     "Electricity and heat": {
       "includes": "Power plants and heat generation: electricity for homes, industry, transport and commercial buildings, plus district heat.",
       "excludes": "Fuel burned directly in cars, homes or factories, which instead count as Transport, Buildings or Industry.",
-      "daily": "Lights, appliances, electric heating/cooling and the electricity embedded in the goods you buy.",
-      "why": "It is the largest single sector. Cleaner electricity lowers emissions from buildings, transport and industry at the same time.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII energy systems."
+      "daily": "Lights, appliances, electric heating/cooling and the electricity embedded in the goods you buy."
     },
     "Transport": {
       "includes": "Road vehicles (freight trucks and personal cars), rail, aviation and shipping.",
       "excludes": "Emissions from making vehicles or fuels, which count as Industry/Electricity. International aviation and shipping may be reported separately in other inventories.",
-      "daily": "Your commute, flights and deliveries. Freight is a large part, so the sector total is not just your drive to school.",
-      "why": "Modern transport currently mostly runs on oil. Efficiency, public transport, EVs and cleaner fuels are all ways to improve.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII transport chapter."
+      "daily": "Your commute, flights and deliveries. Freight is a large part, so the sector total is not just your drive to school."
     },
     "Agriculture": {
       "includes": "Livestock digestion and manure, rice paddies, synthetic fertilizer, soil management and agricultural burning.",
       "excludes": "Deforestation and land-use change are a separate category. Processing the food from raw ingredients to e.g. protein bar and transport are counted in other sectors.",
-      "daily": "Diet, especially beef, dairy and rice, and food waste. Vegetarian diets are significantly less emissive",
-      "why": "Methane and N2O are potent greenhouse gases.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII AFOLU chapter."
+      "daily": "Diet, especially beef, dairy and rice, and food waste. Vegetarian diets are significantly less emissive"
     },
     "Manufacturing and construction": {
       "includes": "Direct emissions from making steel, cement, chemicals, plastics and other materials, plus construction activities and on-site fuel use.",
       "excludes": "Electricity used by factories is counted under Electricity and heat. Mining may appear under Industry or Fugitive emissions.",
-      "daily": "The goods you buy and the buildings you use.",
-      "why": "Many industrial processes are hard to electrify. Material efficiency, clean heat, recycling and carbon capture are the main options.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII industry chapter."
+      "daily": "The goods you buy and the buildings you use."
     },
     "Fugitive emissions": {
       "includes": "Methane leaks and venting from coal, oil and gas extraction, processing and transport.",
       "excludes": "CO2 from burning the fuel, that is counted in Electricity, Transport, Buildings or Industry.",
-      "daily": "Indirectly through gas use and the products you buy. It is the emissions in the process of making usable oil/coal/gas",
-      "why": "Methane is a potent short-lived greenhouse gas. Fixing leaks and reducing venting is one of the fastest mitigation options.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII energy systems."
+      "daily": "Indirectly through gas use and the products you buy. It is the emissions in the process of making usable oil/coal/gas"
     },
     "Buildings": {
       "includes": "Direct fuel combustion for heating, cooking and hot water in homes and commercial buildings.",
       "excludes": "Electricity used in buildings is counted under Electricity and heat, building materials sit in Manufacturing and construction.",
-      "daily": "Gas heating, cooking and hot water. Insulation, heat pumps and efficient appliances can help reduce emissions.",
-      "why": "Electrification and efficiency can cut direct fossil use in buildings.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII buildings chapter."
+      "daily": "Gas heating, cooking and hot water. Insulation, heat pumps and efficient appliances can help reduce emissions."
     },
     "Industry": {
       "includes": "Direct fuel use in mining, construction and manufacturing activities which are otherwise not classified elsewhere, including some process emissions.",
       "excludes": "Electricity is counted under Electricity and heat, material production may overlap with Manufacturing and construction, depending on the specific product.",
-      "daily": "Indirectly through infrastructure and goods.",
-      "why": "Industry needs high-temperature heat and process redesign; efficiency and clean fuels are central.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII industry chapter."
+      "daily": "Indirectly through infrastructure and goods."
     },
     "Waste": {
       "includes": "Landfills, wastewater and waste incineration, mainly methane and nitrous oxide from decomposition.",
       "excludes": "Plastic production is in Manufacturing, marine plastic pollution is a separate environmental problem not a greenhouse gas emission.",
-      "daily": "Food waste and landfill waste. Separating organics and reducing waste lowers methane. Sorting your trash in general helps as well.",
-      "why": "Methane from waste is a short-lived but potent climate forcer; better waste management is a relatively cheap lever.",
-      "source": "Climate Watch/OWID sector inventory; IPCC waste guidance."
+      "daily": "Food waste and landfill waste. Separating organics and reducing waste lowers methane. Sorting your trash in general helps as well."
     },
     "Aviation and shipping": {
       "includes": "Fuels for aviation and shipping internationally.",
       "excludes": "Domestic road transport and rail are in Transport, aircraft and ship manufacturing are in Industry.",
-      "daily": "Flights and the sea freight behind imported goods.",
-      "why": "These are hard-to-electrify, energy-dense uses; efficiency, sustainable fuels and demand reduction are the main options.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII transport chapter."
+      "daily": "Flights and the sea freight behind imported goods."
     },
     "Other fuel combustion": {
       "includes": "Fuel burned in sectors not classified elsewhere, such as agriculture, fishing and off-road uses.",
       "excludes": "Everything else which has it's own category.",
-      "daily": "Hard to classify, this category mostly covers activities outside the main household energy categories.",
-      "why": "A small residual category; electrification and efficiency can still reduce it.",
-      "source": "Climate Watch/OWID sector inventory."
+      "daily": "Hard to classify, this category mostly covers activities outside the main household energy categories."
     },
     "Land-use change and forestry": {
       "includes": "CO2 from deforestation, forest degradation and land conversion.",
       "excludes": "Agricultural methane and N2O are in Agriculture. Forest regrowth can remove carbon, but this chart shows the positive emissions accounted here.",
-      "daily": "Food and wood products, protecting forests and reducing conversion helps.",
-      "why": "Forests store carbon. Stopping deforestation is a fast, large-scale mitigation option.",
-      "source": "Climate Watch/OWID sector inventory; IPCC AR6 WGIII AFOLU chapter."
+      "daily": "Food and wood products, protecting forests and reducing conversion helps."
     }
   },
   "notes": [

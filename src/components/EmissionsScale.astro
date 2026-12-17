@@ -95,7 +95,6 @@ const sliderValue =
         <span
           class:list={[
             "evx-axis-label",
-            ref.key === "1d" && "is-day",
             ref.pos < 8 && "is-left",
             ref.pos > 92 && "is-right",
           ]}
@@ -154,8 +153,7 @@ const sliderValue =
             />
             {refs.map((ref, refIndex) => (
               <i
-                class:list={["evx-ref", ref.key === "1d" && "is-day"]}
-                data-ref={ref.key}
+                class="evx-ref"
                 data-ref-index={refIndex}
                 style={`left:var(--evx-ref-${refIndex}, ${refPos(ref)}%)`}
                 hidden={refPos(ref) < 0.8 || refPos(ref) > 100}
@@ -457,8 +455,7 @@ const sliderValue =
         .map((ref) => {
           const side =
             ref.pos < 8 ? " is-left" : ref.pos > 92 ? " is-right" : "";
-          const day = ref.key === "1d" ? " is-day" : "";
-          return `<span class="evx-axis-label${side}${day}" style="left:${ref.pos}%"><b>${ref.label}</b><small>${fmtMass(baseDay * ref.mult)}</small></span>`;
+          return `<span class="evx-axis-label${side}" style="left:${ref.pos}%"><b>${ref.label}</b><small>${fmtMass(baseDay * ref.mult)}</small></span>`;
         })
         .join("");
     };

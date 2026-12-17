@@ -8,7 +8,6 @@ interface UseEntry {
 	daily: string;
 	dailyLife?: { label: string; tier: "primary" | "secondary" | "tertiary" }[];
 	source: { name: string; publisher: string; year: number } | null;
-	note: string;
 }
 interface BarItem {
 	label: string;
@@ -66,7 +65,6 @@ const pieSlices = (use: UseEntry) => {
 <div class="sp-bars sp-use-bars">
 	{items.map((item, index) => {
 		const use = item.use;
-		const metric = use && !/demand/i.test(use.metric) ? use.metric : "";
 		const parts = use ? pieSlices(use) : [];
 		const open = index === 0 && use != null;
 		return (
@@ -144,9 +142,7 @@ const pieSlices = (use: UseEntry) => {
 							) : (
 								<p class="sp-daily-fallback">{use.daily}</p>
 							)}
-							<!-- {use.note && <p class="sp-use-note">{use.note}</p>} -->
 							<p class="sp-use-meta">
-								<!-- {metric ? `${metric} · ` : ""} -->
 								{use.year}
 								{use.source && (
 									<>

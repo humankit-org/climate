@@ -13,1050 +13,770 @@
       "co2": -0.0365,
       "ch4": -0.0136,
       "n2o": -0.005,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0096,
       "aerosol": 0.0305,
       "landUse": 0.0111,
-      "net": -0.0217,
-      "netLow": -0.0391,
-      "netHigh": 0.026,
-      "ghg": -0.0551,
-      "natural": 0.0206
+      "net": -0.0217
     },
     {
       "year": 1851,
       "co2": -0.0356,
       "ch4": -0.0133,
       "n2o": -0.0049,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0094,
       "aerosol": 0.0302,
       "landUse": 0.0108,
-      "net": -0.0211,
-      "netLow": -0.0382,
-      "netHigh": 0.0251,
-      "ghg": -0.054,
-      "natural": 0.0278
+      "net": -0.0211
     },
     {
       "year": 1852,
       "co2": -0.0347,
       "ch4": -0.0131,
       "n2o": -0.0048,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0094,
       "aerosol": 0.0305,
       "landUse": 0.0104,
-      "net": -0.02,
-      "netLow": -0.0371,
-      "netHigh": 0.0265,
-      "ghg": -0.0527,
-      "natural": 0.0335
+      "net": -0.02
     },
     {
       "year": 1853,
       "co2": -0.0337,
       "ch4": -0.0129,
       "n2o": -0.0048,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0094,
       "aerosol": 0.0304,
       "landUse": 0.01,
-      "net": -0.019,
-      "netLow": -0.0359,
-      "netHigh": 0.027,
-      "ghg": -0.0514,
-      "natural": 0.0302
+      "net": -0.019
     },
     {
       "year": 1854,
       "co2": -0.0327,
       "ch4": -0.0126,
       "n2o": -0.0046,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0091,
       "aerosol": 0.0292,
       "landUse": 0.0096,
-      "net": -0.019,
-      "netLow": -0.0349,
-      "netHigh": 0.0234,
-      "ghg": -0.05,
-      "natural": 0.0134
+      "net": -0.019
     },
     {
       "year": 1855,
       "co2": -0.0318,
       "ch4": -0.0122,
       "n2o": -0.0045,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0087,
       "aerosol": 0.028,
       "landUse": 0.0092,
-      "net": -0.0189,
-      "netLow": -0.0339,
-      "netHigh": 0.0198,
-      "ghg": -0.0486,
-      "natural": 0.0085
+      "net": -0.0189
     },
     {
       "year": 1856,
       "co2": -0.0308,
       "ch4": -0.0119,
       "n2o": -0.0044,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0085,
       "aerosol": 0.0275,
       "landUse": 0.0088,
-      "net": -0.0183,
-      "netLow": -0.0328,
-      "netHigh": 0.0188,
-      "ghg": -0.0471,
-      "natural": 0.0163
+      "net": -0.0183
     },
     {
       "year": 1857,
       "co2": -0.0298,
       "ch4": -0.0115,
       "n2o": -0.0042,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0082,
       "aerosol": 0.0265,
       "landUse": 0.0084,
-      "net": -0.0178,
-      "netLow": -0.0317,
-      "netHigh": 0.0166,
-      "ghg": -0.0456,
-      "natural": -0.0017
+      "net": -0.0178
     },
     {
       "year": 1858,
       "co2": -0.0287,
       "ch4": -0.0111,
       "n2o": -0.0041,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0077,
       "aerosol": 0.0252,
       "landUse": 0.008,
-      "net": -0.0174,
-      "netLow": -0.0303,
-      "netHigh": 0.0131,
-      "ghg": -0.0439,
-      "natural": -0.027
+      "net": -0.0174
     },
     {
       "year": 1859,
       "co2": -0.0275,
       "ch4": -0.0106,
       "n2o": -0.004,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0073,
       "aerosol": 0.0241,
       "landUse": 0.0076,
-      "net": -0.0169,
-      "netLow": -0.0289,
-      "netHigh": 0.0104,
-      "ghg": -0.0421,
-      "natural": -0.0128
+      "net": -0.0169
     },
     {
       "year": 1860,
       "co2": -0.0262,
       "ch4": -0.0102,
       "n2o": -0.0038,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0069,
       "aerosol": 0.0228,
       "landUse": 0.0071,
-      "net": -0.0164,
-      "netLow": -0.0275,
-      "netHigh": 0.0086,
-      "ghg": -0.0402,
-      "natural": 0.0094
+      "net": -0.0164
     },
     {
       "year": 1861,
       "co2": -0.0248,
       "ch4": -0.0097,
       "n2o": -0.0036,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0066,
       "aerosol": 0.0218,
       "landUse": 0.0067,
-      "net": -0.0155,
-      "netLow": -0.0259,
-      "netHigh": 0.0073,
-      "ghg": -0.0381,
-      "natural": 0.0251
+      "net": -0.0155
     },
     {
       "year": 1862,
       "co2": -0.0234,
       "ch4": -0.0092,
       "n2o": -0.0034,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0063,
       "aerosol": 0.0211,
       "landUse": 0.0064,
-      "net": -0.0142,
-      "netLow": -0.0241,
-      "netHigh": 0.007,
-      "ghg": -0.036,
-      "natural": -0.0073
+      "net": -0.0142
     },
     {
       "year": 1863,
       "co2": -0.022,
       "ch4": -0.0086,
       "n2o": -0.0031,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0061,
       "aerosol": 0.0206,
       "landUse": 0.006,
-      "net": -0.0126,
-      "netLow": -0.0223,
-      "netHigh": 0.0082,
-      "ghg": -0.0338,
-      "natural": -0.0664
+      "net": -0.0126
     },
     {
       "year": 1864,
       "co2": -0.0206,
       "ch4": -0.0079,
       "n2o": -0.0029,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0058,
       "aerosol": 0.0202,
       "landUse": 0.0056,
-      "net": -0.0108,
-      "netLow": -0.0204,
-      "netHigh": 0.0098,
-      "ghg": -0.0315,
-      "natural": -0.0656
+      "net": -0.0108
     },
     {
       "year": 1865,
       "co2": -0.0192,
       "ch4": -0.0072,
       "n2o": -0.0027,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0053,
       "aerosol": 0.0189,
       "landUse": 0.0053,
-      "net": -0.0097,
-      "netLow": -0.0185,
-      "netHigh": 0.0087,
-      "ghg": -0.0291,
-      "natural": -0.0293
+      "net": -0.0097
     },
     {
       "year": 1866,
       "co2": -0.0178,
       "ch4": -0.0064,
       "n2o": -0.0024,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0048,
       "aerosol": 0.0175,
       "landUse": 0.0049,
-      "net": -0.0085,
-      "netLow": -0.0165,
-      "netHigh": 0.0073,
-      "ghg": -0.0267,
-      "natural": -0.0044
+      "net": -0.0085
     },
     {
       "year": 1867,
       "co2": -0.0164,
       "ch4": -0.0057,
       "n2o": -0.0022,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0042,
       "aerosol": 0.0162,
       "landUse": 0.0046,
-      "net": -0.0073,
-      "netLow": -0.0146,
-      "netHigh": 0.0064,
-      "ghg": -0.0242,
-      "natural": 0.0087
+      "net": -0.0073
     },
     {
       "year": 1868,
       "co2": -0.015,
       "ch4": -0.0048,
       "n2o": -0.0019,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0035,
       "aerosol": 0.0138,
       "landUse": 0.0042,
-      "net": -0.0067,
-      "netLow": -0.0127,
-      "netHigh": 0.0037,
-      "ghg": -0.0217,
-      "natural": 0.0197
+      "net": -0.0067
     },
     {
       "year": 1869,
       "co2": -0.0136,
       "ch4": -0.004,
       "n2o": -0.0016,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0029,
       "aerosol": 0.0119,
       "landUse": 0.0039,
-      "net": -0.0061,
-      "netLow": -0.0111,
-      "netHigh": 0.0027,
-      "ghg": -0.0193,
-      "natural": 0.0222
+      "net": -0.0061
     },
     {
       "year": 1870,
       "co2": -0.0123,
       "ch4": -0.0033,
       "n2o": -0.0014,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0024,
       "aerosol": 0.0104,
       "landUse": 0.0035,
-      "net": -0.0053,
-      "netLow": -0.0098,
-      "netHigh": 0.0025,
-      "ghg": -0.017,
-      "natural": 0.0255
+      "net": -0.0053
     },
     {
       "year": 1871,
       "co2": -0.011,
       "ch4": -0.0026,
       "n2o": -0.0011,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0019,
       "aerosol": 0.0089,
       "landUse": 0.003,
-      "net": -0.0044,
-      "netLow": -0.0085,
-      "netHigh": 0.0024,
-      "ghg": -0.0147,
-      "natural": 0.0363
+      "net": -0.0044
     },
     {
       "year": 1872,
       "co2": -0.0097,
       "ch4": -0.002,
       "n2o": -0.0008,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0016,
       "aerosol": 0.0083,
       "landUse": 0.0025,
-      "net": -0.0031,
-      "netLow": -0.0063,
-      "netHigh": 0.0026,
-      "ghg": -0.0125,
-      "natural": 0.0224
+      "net": -0.0031
     },
     {
       "year": 1873,
       "co2": -0.0082,
       "ch4": -0.0014,
       "n2o": -0.0006,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0012,
       "aerosol": 0.0067,
       "landUse": 0.002,
-      "net": -0.0026,
-      "netLow": -0.0051,
-      "netHigh": 0.0021,
-      "ghg": -0.0102,
-      "natural": -0.0079
+      "net": -0.0026
     },
     {
       "year": 1874,
       "co2": -0.0067,
       "ch4": -0.0009,
       "n2o": -0.0003,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": -0.0007,
       "aerosol": 0.0042,
       "landUse": 0.0015,
-      "net": -0.0026,
-      "netLow": -0.006,
-      "netHigh": 0.0016,
-      "ghg": -0.0079,
-      "natural": -0.0115
+      "net": -0.0026
     },
     {
       "year": 1875,
       "co2": -0.0051,
       "ch4": -0.0003,
-      "n2o": 0.0,
-      "fgases": 0.0,
+      "n2o": 0,
+      "fgases": 0,
       "other": -0.0002,
       "aerosol": 0.003,
       "landUse": 0.0009,
-      "net": -0.0016,
-      "netLow": -0.0065,
-      "netHigh": 0.002,
-      "ghg": -0.0055,
-      "natural": 0.0035
+      "net": -0.0016
     },
     {
       "year": 1876,
       "co2": -0.0034,
       "ch4": 0.0002,
       "n2o": 0.0003,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0001,
       "aerosol": 0.0022,
       "landUse": 0.0003,
-      "net": -0.0003,
-      "netLow": -0.0057,
-      "netHigh": 0.0024,
-      "ghg": -0.0029,
-      "natural": 0.0133
+      "net": -0.0003
     },
     {
       "year": 1877,
       "co2": -0.0017,
       "ch4": 0.0007,
       "n2o": 0.0005,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0005,
       "aerosol": 0.001,
       "landUse": -0.0003,
-      "net": 0.0008,
-      "netLow": -0.0066,
-      "netHigh": 0.0032,
-      "ghg": -0.0004,
-      "natural": 0.0226
+      "net": 0.0008
     },
     {
       "year": 1878,
       "co2": 0.0002,
       "ch4": 0.0013,
       "n2o": 0.0008,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0011,
       "aerosol": -0.0004,
       "landUse": -0.0009,
-      "net": 0.002,
-      "netLow": -0.008,
-      "netHigh": 0.0046,
-      "ghg": 0.0022,
-      "natural": 0.0304
+      "net": 0.002
     },
     {
       "year": 1879,
       "co2": 0.002,
       "ch4": 0.0018,
       "n2o": 0.0011,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0015,
       "aerosol": -0.0021,
       "landUse": -0.0015,
-      "net": 0.0027,
-      "netLow": -0.0102,
-      "netHigh": 0.006,
-      "ghg": 0.0049,
-      "natural": 0.036
+      "net": 0.0027
     },
     {
       "year": 1880,
       "co2": 0.0039,
       "ch4": 0.0024,
       "n2o": 0.0013,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0019,
       "aerosol": -0.0042,
       "landUse": -0.0022,
-      "net": 0.0029,
-      "netLow": -0.0122,
-      "netHigh": 0.0071,
-      "ghg": 0.0076,
-      "natural": 0.0381
+      "net": 0.0029
     },
     {
       "year": 1881,
       "co2": 0.0059,
       "ch4": 0.003,
       "n2o": 0.0016,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0024,
       "aerosol": -0.0064,
       "landUse": -0.0028,
-      "net": 0.0034,
-      "netLow": -0.0131,
-      "netHigh": 0.0084,
-      "ghg": 0.0105,
-      "natural": 0.0352
+      "net": 0.0034
     },
     {
       "year": 1882,
       "co2": 0.008,
       "ch4": 0.0036,
       "n2o": 0.0018,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0028,
       "aerosol": -0.0083,
       "landUse": -0.0033,
-      "net": 0.0042,
-      "netLow": -0.0132,
-      "netHigh": 0.01,
-      "ghg": 0.0134,
-      "natural": 0.0368
+      "net": 0.0042
     },
     {
       "year": 1883,
       "co2": 0.0101,
       "ch4": 0.0043,
       "n2o": 0.002,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0031,
       "aerosol": -0.0099,
       "landUse": -0.0039,
-      "net": 0.0052,
-      "netLow": -0.0114,
-      "netHigh": 0.0115,
-      "ghg": 0.0164,
-      "natural": 0.0345
+      "net": 0.0052
     },
     {
       "year": 1884,
       "co2": 0.0122,
       "ch4": 0.0049,
       "n2o": 0.0023,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0035,
       "aerosol": -0.0114,
       "landUse": -0.0044,
-      "net": 0.0065,
-      "netLow": -0.0102,
-      "netHigh": 0.0132,
-      "ghg": 0.0194,
-      "natural": -0.0327
+      "net": 0.0065
     },
     {
       "year": 1885,
       "co2": 0.0143,
       "ch4": 0.0056,
       "n2o": 0.0025,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0039,
       "aerosol": -0.0131,
       "landUse": -0.005,
-      "net": 0.0076,
-      "netLow": -0.0107,
-      "netHigh": 0.0152,
-      "ghg": 0.0224,
-      "natural": -0.1107
+      "net": 0.0076
     },
     {
       "year": 1886,
       "co2": 0.0165,
       "ch4": 0.0063,
       "n2o": 0.0027,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0044,
       "aerosol": -0.0146,
       "landUse": -0.0055,
-      "net": 0.0092,
-      "netLow": -0.0105,
-      "netHigh": 0.0175,
-      "ghg": 0.0256,
-      "natural": -0.1302
+      "net": 0.0092
     },
     {
       "year": 1887,
       "co2": 0.0189,
       "ch4": 0.007,
       "n2o": 0.0029,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.005,
       "aerosol": -0.0162,
       "landUse": -0.006,
-      "net": 0.0109,
-      "netLow": -0.0104,
-      "netHigh": 0.0198,
-      "ghg": 0.0289,
-      "natural": -0.1189
+      "net": 0.0109
     },
     {
       "year": 1888,
       "co2": 0.0214,
       "ch4": 0.0078,
       "n2o": 0.0031,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0056,
       "aerosol": -0.019,
       "landUse": -0.0066,
-      "net": 0.0116,
-      "netLow": -0.0127,
-      "netHigh": 0.0218,
-      "ghg": 0.0323,
-      "natural": -0.076
+      "net": 0.0116
     },
     {
       "year": 1889,
       "co2": 0.0239,
       "ch4": 0.0086,
       "n2o": 0.0033,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0063,
       "aerosol": -0.0218,
       "landUse": -0.0071,
-      "net": 0.0125,
-      "netLow": -0.0143,
-      "netHigh": 0.0239,
-      "ghg": 0.0359,
-      "natural": -0.0383
+      "net": 0.0125
     },
     {
       "year": 1890,
       "co2": 0.0266,
       "ch4": 0.0094,
       "n2o": 0.0036,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0069,
       "aerosol": -0.0243,
       "landUse": -0.0076,
-      "net": 0.0137,
-      "netLow": -0.0149,
-      "netHigh": 0.0261,
-      "ghg": 0.0396,
-      "natural": -0.0216
+      "net": 0.0137
     },
     {
       "year": 1891,
       "co2": 0.0293,
       "ch4": 0.0102,
       "n2o": 0.0038,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0075,
       "aerosol": -0.0266,
       "landUse": -0.0082,
-      "net": 0.015,
-      "netLow": -0.0143,
-      "netHigh": 0.0281,
-      "ghg": 0.0433,
-      "natural": -0.0106
+      "net": 0.015
     },
     {
       "year": 1892,
       "co2": 0.0321,
       "ch4": 0.0111,
       "n2o": 0.0039,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0079,
       "aerosol": -0.0282,
       "landUse": -0.0087,
-      "net": 0.0171,
-      "netLow": -0.0114,
-      "netHigh": 0.0306,
-      "ghg": 0.0472,
-      "natural": -0.0009
+      "net": 0.0171
     },
     {
       "year": 1893,
       "co2": 0.0349,
       "ch4": 0.012,
       "n2o": 0.0041,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0082,
       "aerosol": -0.0295,
       "landUse": -0.0092,
-      "net": 0.0196,
-      "netLow": -0.0091,
-      "netHigh": 0.0334,
-      "ghg": 0.051,
-      "natural": 0.0083
+      "net": 0.0196
     },
     {
       "year": 1894,
       "co2": 0.0376,
       "ch4": 0.0129,
       "n2o": 0.0044,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0089,
       "aerosol": -0.0318,
       "landUse": -0.0097,
-      "net": 0.0212,
-      "netLow": -0.0093,
-      "netHigh": 0.036,
-      "ghg": 0.0549,
-      "natural": 0.0199
+      "net": 0.0212
     },
     {
       "year": 1895,
       "co2": 0.0403,
       "ch4": 0.0137,
       "n2o": 0.0046,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0096,
       "aerosol": -0.0345,
       "landUse": -0.0103,
-      "net": 0.0224,
-      "netLow": -0.0102,
-      "netHigh": 0.0383,
-      "ghg": 0.0587,
-      "natural": 0.02
+      "net": 0.0224
     },
     {
       "year": 1896,
       "co2": 0.0429,
       "ch4": 0.0145,
       "n2o": 0.0048,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0101,
       "aerosol": -0.0366,
       "landUse": -0.0108,
-      "net": 0.0239,
-      "netLow": -0.009,
-      "netHigh": 0.0403,
-      "ghg": 0.0624,
-      "natural": 0.017
+      "net": 0.0239
     },
     {
       "year": 1897,
       "co2": 0.0455,
       "ch4": 0.0153,
       "n2o": 0.005,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0106,
       "aerosol": -0.039,
       "landUse": -0.0113,
-      "net": 0.025,
-      "netLow": -0.0085,
-      "netHigh": 0.0421,
-      "ghg": 0.0659,
-      "natural": 0.0238
+      "net": 0.025
     },
     {
       "year": 1898,
       "co2": 0.0482,
       "ch4": 0.016,
       "n2o": 0.0053,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0113,
       "aerosol": -0.0421,
       "landUse": -0.0118,
-      "net": 0.0256,
-      "netLow": -0.0095,
-      "netHigh": 0.0438,
-      "ghg": 0.0695,
-      "natural": 0.0313
+      "net": 0.0256
     },
     {
       "year": 1899,
       "co2": 0.0509,
       "ch4": 0.0167,
       "n2o": 0.0055,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0119,
       "aerosol": -0.0459,
       "landUse": -0.0123,
-      "net": 0.0255,
-      "netLow": -0.0112,
-      "netHigh": 0.045,
-      "ghg": 0.0732,
-      "natural": 0.0369
+      "net": 0.0255
     },
     {
       "year": 1900,
       "co2": 0.0537,
       "ch4": 0.0176,
       "n2o": 0.0057,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0127,
       "aerosol": -0.0502,
       "landUse": -0.0129,
-      "net": 0.0252,
-      "netLow": -0.0131,
-      "netHigh": 0.046,
-      "ghg": 0.0771,
-      "natural": 0.0403
+      "net": 0.0252
     },
     {
       "year": 1901,
       "co2": 0.0566,
       "ch4": 0.0184,
       "n2o": 0.006,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0132,
       "aerosol": -0.0537,
       "landUse": -0.0134,
-      "net": 0.0257,
-      "netLow": -0.0133,
-      "netHigh": 0.0475,
-      "ghg": 0.0811,
-      "natural": 0.0426
+      "net": 0.0257
     },
     {
       "year": 1902,
       "co2": 0.0595,
       "ch4": 0.0193,
       "n2o": 0.0063,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0138,
       "aerosol": -0.0566,
       "landUse": -0.014,
-      "net": 0.0268,
-      "netLow": -0.0126,
-      "netHigh": 0.0493,
-      "ghg": 0.0851,
-      "natural": 0.0435
+      "net": 0.0268
     },
     {
       "year": 1903,
       "co2": 0.0623,
       "ch4": 0.0202,
       "n2o": 0.0066,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0143,
       "aerosol": -0.0597,
       "landUse": -0.0146,
-      "net": 0.0278,
-      "netLow": -0.0118,
-      "netHigh": 0.0509,
-      "ghg": 0.0892,
-      "natural": 0.035
+      "net": 0.0278
     },
     {
       "year": 1904,
       "co2": 0.0652,
       "ch4": 0.0212,
       "n2o": 0.007,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0151,
       "aerosol": -0.0635,
       "landUse": -0.0152,
-      "net": 0.0283,
-      "netLow": -0.0123,
-      "netHigh": 0.0523,
-      "ghg": 0.0934,
-      "natural": 0.0294
+      "net": 0.0283
     },
     {
       "year": 1905,
       "co2": 0.068,
       "ch4": 0.0223,
       "n2o": 0.0073,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.016,
       "aerosol": -0.068,
       "landUse": -0.0158,
-      "net": 0.0284,
-      "netLow": -0.0138,
-      "netHigh": 0.0539,
-      "ghg": 0.0978,
-      "natural": 0.037
+      "net": 0.0284
     },
     {
       "year": 1906,
       "co2": 0.0709,
       "ch4": 0.0235,
       "n2o": 0.0077,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.017,
       "aerosol": -0.0727,
       "landUse": -0.0165,
-      "net": 0.0285,
-      "netLow": -0.0152,
-      "netHigh": 0.0552,
-      "ghg": 0.1023,
-      "natural": 0.0454
+      "net": 0.0285
     },
     {
       "year": 1907,
       "co2": 0.074,
       "ch4": 0.0248,
       "n2o": 0.0081,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0182,
       "aerosol": -0.0787,
       "landUse": -0.0171,
-      "net": 0.0276,
-      "netLow": -0.0179,
-      "netHigh": 0.0561,
-      "ghg": 0.107,
-      "natural": 0.0395
+      "net": 0.0276
     },
     {
       "year": 1908,
       "co2": 0.0773,
       "ch4": 0.026,
       "n2o": 0.0086,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0193,
       "aerosol": -0.0844,
       "landUse": -0.0178,
-      "net": 0.0275,
-      "netLow": -0.0203,
-      "netHigh": 0.0577,
-      "ghg": 0.112,
-      "natural": 0.0273
+      "net": 0.0275
     },
     {
       "year": 1909,
       "co2": 0.0806,
       "ch4": 0.0273,
       "n2o": 0.009,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0204,
       "aerosol": -0.0882,
       "landUse": -0.0184,
-      "net": 0.029,
-      "netLow": -0.0203,
-      "netHigh": 0.0603,
-      "ghg": 0.1171,
-      "natural": 0.0308
+      "net": 0.029
     },
     {
       "year": 1910,
       "co2": 0.084,
       "ch4": 0.0286,
       "n2o": 0.0095,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0215,
       "aerosol": -0.093,
       "landUse": -0.019,
-      "net": 0.0298,
-      "netLow": -0.0211,
-      "netHigh": 0.0624,
-      "ghg": 0.1223,
-      "natural": 0.0404
+      "net": 0.0298
     },
     {
       "year": 1911,
       "co2": 0.0875,
       "ch4": 0.0298,
       "n2o": 0.01,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0226,
       "aerosol": -0.0973,
       "landUse": -0.0196,
-      "net": 0.0313,
-      "netLow": -0.0208,
-      "netHigh": 0.065,
-      "ghg": 0.1276,
-      "natural": 0.0455
+      "net": 0.0313
     },
     {
       "year": 1912,
       "co2": 0.0912,
       "ch4": 0.0311,
       "n2o": 0.0106,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0234,
       "aerosol": -0.1004,
       "landUse": -0.0201,
-      "net": 0.0341,
-      "netLow": -0.0182,
-      "netHigh": 0.0681,
-      "ghg": 0.133,
-      "natural": 0.0269
+      "net": 0.0341
     },
     {
       "year": 1913,
       "co2": 0.0951,
       "ch4": 0.0322,
       "n2o": 0.0111,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0244,
       "aerosol": -0.1043,
       "landUse": -0.0205,
-      "net": 0.0362,
-      "netLow": -0.0168,
-      "netHigh": 0.071,
-      "ghg": 0.1386,
-      "natural": -0.0036
+      "net": 0.0362
     },
     {
       "year": 1914,
       "co2": 0.0991,
       "ch4": 0.0333,
       "n2o": 0.0116,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0253,
       "aerosol": -0.1073,
       "landUse": -0.0209,
-      "net": 0.0393,
-      "netLow": -0.015,
-      "netHigh": 0.075,
-      "ghg": 0.1442,
-      "natural": -0.0067
+      "net": 0.0393
     },
     {
       "year": 1915,
       "co2": 0.1032,
       "ch4": 0.0342,
       "n2o": 0.0122,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0261,
       "aerosol": -0.1081,
       "landUse": -0.0213,
-      "net": 0.0446,
-      "netLow": -0.0107,
-      "netHigh": 0.0804,
-      "ghg": 0.1498,
-      "natural": 0.0134
+      "net": 0.0446
     },
     {
       "year": 1916,
       "co2": 0.1073,
       "ch4": 0.0353,
       "n2o": 0.0127,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0269,
       "aerosol": -0.1101,
       "landUse": -0.0217,
-      "net": 0.0488,
-      "netLow": -0.0066,
-      "netHigh": 0.0848,
-      "ghg": 0.1556,
-      "natural": 0.0318
+      "net": 0.0488
     },
     {
       "year": 1917,
       "co2": 0.1116,
       "ch4": 0.0366,
       "n2o": 0.0132,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0279,
       "aerosol": -0.1142,
       "landUse": -0.0221,
-      "net": 0.0514,
-      "netLow": -0.0047,
-      "netHigh": 0.0881,
-      "ghg": 0.1616,
-      "natural": 0.0441
+      "net": 0.0514
     },
     {
       "year": 1918,
       "co2": 0.1157,
       "ch4": 0.0379,
       "n2o": 0.0137,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0292,
       "aerosol": -0.1181,
       "landUse": -0.0224,
-      "net": 0.0544,
-      "netLow": -0.0027,
-      "netHigh": 0.0919,
-      "ghg": 0.1675,
-      "natural": 0.0505
+      "net": 0.0544
     },
     {
       "year": 1919,
       "co2": 0.1197,
       "ch4": 0.0393,
       "n2o": 0.0141,
-      "fgases": 0.0,
+      "fgases": 0,
       "other": 0.0301,
       "aerosol": -0.1179,
       "landUse": -0.0228,
-      "net": 0.061,
-      "netLow": 0.0038,
-      "netHigh": 0.0984,
-      "ghg": 0.1733,
-      "natural": 0.0457
+      "net": 0.061
     },
     {
       "year": 1920,
@@ -1067,11 +787,7 @@
       "other": 0.0311,
       "aerosol": -0.1175,
       "landUse": -0.0231,
-      "net": 0.0678,
-      "netLow": 0.0104,
-      "netHigh": 0.1049,
-      "ghg": 0.1791,
-      "natural": 0.0425
+      "net": 0.0678
     },
     {
       "year": 1921,
@@ -1082,11 +798,7 @@
       "other": 0.032,
       "aerosol": -0.1166,
       "landUse": -0.0235,
-      "net": 0.0751,
-      "netLow": 0.0178,
-      "netHigh": 0.1117,
-      "ghg": 0.1848,
-      "natural": 0.0477
+      "net": 0.0751
     },
     {
       "year": 1922,
@@ -1097,11 +809,7 @@
       "other": 0.0328,
       "aerosol": -0.1137,
       "landUse": -0.024,
-      "net": 0.084,
-      "netLow": 0.0274,
-      "netHigh": 0.1197,
-      "ghg": 0.1903,
-      "natural": 0.0513
+      "net": 0.084
     },
     {
       "year": 1923,
@@ -1112,11 +820,7 @@
       "other": 0.0341,
       "aerosol": -0.1157,
       "landUse": -0.0244,
-      "net": 0.0884,
-      "netLow": 0.0309,
-      "netHigh": 0.1244,
-      "ghg": 0.1958,
-      "natural": 0.0532
+      "net": 0.0884
     },
     {
       "year": 1924,
@@ -1127,11 +831,7 @@
       "other": 0.0355,
       "aerosol": -0.1191,
       "landUse": -0.0248,
-      "net": 0.0914,
-      "netLow": 0.0325,
-      "netHigh": 0.1282,
-      "ghg": 0.2011,
-      "natural": 0.0493
+      "net": 0.0914
     },
     {
       "year": 1925,
@@ -1142,11 +842,7 @@
       "other": 0.0365,
       "aerosol": -0.1206,
       "landUse": -0.0253,
-      "net": 0.0954,
-      "netLow": 0.036,
-      "netHigh": 0.1324,
-      "ghg": 0.2061,
-      "natural": 0.0465
+      "net": 0.0954
     },
     {
       "year": 1926,
@@ -1157,11 +853,7 @@
       "other": 0.0373,
       "aerosol": -0.1223,
       "landUse": -0.0258,
-      "net": 0.0985,
-      "netLow": 0.0388,
-      "netHigh": 0.1357,
-      "ghg": 0.2104,
-      "natural": 0.0433
+      "net": 0.0985
     },
     {
       "year": 1927,
@@ -1172,11 +864,7 @@
       "other": 0.0383,
       "aerosol": -0.1253,
       "landUse": -0.0262,
-      "net": 0.1001,
-      "netLow": 0.0403,
-      "netHigh": 0.1377,
-      "ghg": 0.2144,
-      "natural": 0.0411
+      "net": 0.1001
     },
     {
       "year": 1928,
@@ -1187,11 +875,7 @@
       "other": 0.0393,
       "aerosol": -0.1287,
       "landUse": -0.0267,
-      "net": 0.1012,
-      "netLow": 0.0415,
-      "netHigh": 0.1394,
-      "ghg": 0.2184,
-      "natural": 0.0492
+      "net": 0.1012
     },
     {
       "year": 1929,
@@ -1202,11 +886,7 @@
       "other": 0.0404,
       "aerosol": -0.1327,
       "landUse": -0.0272,
-      "net": 0.1018,
-      "netLow": 0.0423,
-      "netHigh": 0.1406,
-      "ghg": 0.2223,
-      "natural": 0.0563
+      "net": 0.1018
     },
     {
       "year": 1930,
@@ -1217,11 +897,7 @@
       "other": 0.0416,
       "aerosol": -0.1359,
       "landUse": -0.0277,
-      "net": 0.103,
-      "netLow": 0.0436,
-      "netHigh": 0.1425,
-      "ghg": 0.2262,
-      "natural": 0.0597
+      "net": 0.103
     },
     {
       "year": 1931,
@@ -1232,11 +908,7 @@
       "other": 0.0421,
       "aerosol": -0.1337,
       "landUse": -0.0281,
-      "net": 0.1092,
-      "netLow": 0.0503,
-      "netHigh": 0.1482,
-      "ghg": 0.2301,
-      "natural": 0.0608
+      "net": 0.1092
     },
     {
       "year": 1932,
@@ -1247,11 +919,7 @@
       "other": 0.0422,
       "aerosol": -0.1282,
       "landUse": -0.0286,
-      "net": 0.1187,
-      "netLow": 0.0604,
-      "netHigh": 0.1565,
-      "ghg": 0.2341,
-      "natural": 0.0576
+      "net": 0.1187
     },
     {
       "year": 1933,
@@ -1262,11 +930,7 @@
       "other": 0.0426,
       "aerosol": -0.1248,
       "landUse": -0.029,
-      "net": 0.1262,
-      "netLow": 0.0682,
-      "netHigh": 0.1634,
-      "ghg": 0.2383,
-      "natural": 0.044
+      "net": 0.1262
     },
     {
       "year": 1934,
@@ -1277,11 +941,7 @@
       "other": 0.0435,
       "aerosol": -0.1263,
       "landUse": -0.0295,
-      "net": 0.1295,
-      "netLow": 0.0715,
-      "netHigh": 0.167,
-      "ghg": 0.2426,
-      "natural": 0.0366
+      "net": 0.1295
     },
     {
       "year": 1935,
@@ -1292,11 +952,7 @@
       "other": 0.0446,
       "aerosol": -0.1306,
       "landUse": -0.03,
-      "net": 0.1306,
-      "netLow": 0.0724,
-      "netHigh": 0.1689,
-      "ghg": 0.2473,
-      "natural": 0.0454
+      "net": 0.1306
     },
     {
       "year": 1936,
@@ -1307,11 +963,7 @@
       "other": 0.046,
       "aerosol": -0.136,
       "landUse": -0.0304,
-      "net": 0.1312,
-      "netLow": 0.0725,
-      "netHigh": 0.1706,
-      "ghg": 0.2526,
-      "natural": 0.056
+      "net": 0.1312
     },
     {
       "year": 1937,
@@ -1322,11 +974,7 @@
       "other": 0.0474,
       "aerosol": -0.1424,
       "landUse": -0.0309,
-      "net": 0.1317,
-      "netLow": 0.0724,
-      "netHigh": 0.1723,
-      "ghg": 0.2587,
-      "natural": 0.0644
+      "net": 0.1317
     },
     {
       "year": 1938,
@@ -1337,11 +985,7 @@
       "other": 0.0483,
       "aerosol": -0.1454,
       "landUse": -0.0314,
-      "net": 0.1355,
-      "netLow": 0.0762,
-      "netHigh": 0.1763,
-      "ghg": 0.2648,
-      "natural": 0.0694
+      "net": 0.1355
     },
     {
       "year": 1939,
@@ -1352,11 +996,7 @@
       "other": 0.0492,
       "aerosol": -0.1476,
       "landUse": -0.0318,
-      "net": 0.1399,
-      "netLow": 0.0804,
-      "netHigh": 0.181,
-      "ghg": 0.2709,
-      "natural": 0.0722
+      "net": 0.1399
     },
     {
       "year": 1940,
@@ -1367,11 +1007,7 @@
       "other": 0.0505,
       "aerosol": -0.1533,
       "landUse": -0.0323,
-      "net": 0.1411,
-      "netLow": 0.0816,
-      "netHigh": 0.183,
-      "ghg": 0.277,
-      "natural": 0.0735
+      "net": 0.1411
     },
     {
       "year": 1941,
@@ -1382,11 +1018,7 @@
       "other": 0.0516,
       "aerosol": -0.1593,
       "landUse": -0.0326,
-      "net": 0.1419,
-      "netLow": 0.0825,
-      "netHigh": 0.1845,
-      "ghg": 0.2829,
-      "natural": 0.0738
+      "net": 0.1419
     },
     {
       "year": 1942,
@@ -1397,11 +1029,7 @@
       "other": 0.0527,
       "aerosol": -0.1651,
       "landUse": -0.0328,
-      "net": 0.1427,
-      "netLow": 0.0831,
-      "netHigh": 0.1862,
-      "ghg": 0.2886,
-      "natural": 0.0732
+      "net": 0.1427
     },
     {
       "year": 1943,
@@ -1412,11 +1040,7 @@
       "other": 0.054,
       "aerosol": -0.1702,
       "landUse": -0.033,
-      "net": 0.1441,
-      "netLow": 0.0841,
-      "netHigh": 0.1884,
-      "ghg": 0.2942,
-      "natural": 0.066
+      "net": 0.1441
     },
     {
       "year": 1944,
@@ -1427,11 +1051,7 @@
       "other": 0.0551,
       "aerosol": -0.1736,
       "landUse": -0.0332,
-      "net": 0.1469,
-      "netLow": 0.0868,
-      "netHigh": 0.1915,
-      "ghg": 0.2991,
-      "natural": 0.0578
+      "net": 0.1469
     },
     {
       "year": 1945,
@@ -1442,11 +1062,7 @@
       "other": 0.056,
       "aerosol": -0.1721,
       "landUse": -0.0333,
-      "net": 0.1535,
-      "netLow": 0.0937,
-      "netHigh": 0.1975,
-      "ghg": 0.3034,
-      "natural": 0.0593
+      "net": 0.1535
     },
     {
       "year": 1946,
@@ -1457,11 +1073,7 @@
       "other": 0.0564,
       "aerosol": -0.1678,
       "landUse": -0.0334,
-      "net": 0.1623,
-      "netLow": 0.1029,
-      "netHigh": 0.2054,
-      "ghg": 0.3073,
-      "natural": 0.0659
+      "net": 0.1623
     },
     {
       "year": 1947,
@@ -1472,11 +1084,7 @@
       "other": 0.0572,
       "aerosol": -0.1674,
       "landUse": -0.0335,
-      "net": 0.1674,
-      "netLow": 0.1087,
-      "netHigh": 0.2102,
-      "ghg": 0.3111,
-      "natural": 0.069
+      "net": 0.1674
     },
     {
       "year": 1948,
@@ -1487,11 +1095,7 @@
       "other": 0.0585,
       "aerosol": -0.1709,
       "landUse": -0.0336,
-      "net": 0.1691,
-      "netLow": 0.1111,
-      "netHigh": 0.2122,
-      "ghg": 0.3149,
-      "natural": 0.0702
+      "net": 0.1691
     },
     {
       "year": 1949,
@@ -1502,11 +1106,7 @@
       "other": 0.0598,
       "aerosol": -0.174,
       "landUse": -0.0336,
-      "net": 0.1709,
-      "netLow": 0.1134,
-      "netHigh": 0.2142,
-      "ghg": 0.3187,
-      "natural": 0.074
+      "net": 0.1709
     },
     {
       "year": 1950,
@@ -1517,11 +1117,7 @@
       "other": 0.0611,
       "aerosol": -0.1784,
       "landUse": -0.0337,
-      "net": 0.1715,
-      "netLow": 0.1141,
-      "netHigh": 0.2155,
-      "ghg": 0.3225,
-      "natural": 0.0767
+      "net": 0.1715
     },
     {
       "year": 1951,
@@ -1532,11 +1128,7 @@
       "other": 0.0624,
       "aerosol": -0.1835,
       "landUse": -0.034,
-      "net": 0.1716,
-      "netLow": 0.1145,
-      "netHigh": 0.2161,
-      "ghg": 0.3264,
-      "natural": 0.0759
+      "net": 0.1716
     },
     {
       "year": 1952,
@@ -1547,11 +1139,7 @@
       "other": 0.0635,
       "aerosol": -0.1875,
       "landUse": -0.0343,
-      "net": 0.1728,
-      "netLow": 0.1158,
-      "netHigh": 0.2176,
-      "ghg": 0.3306,
-      "natural": 0.0736
+      "net": 0.1728
     },
     {
       "year": 1953,
@@ -1562,11 +1150,7 @@
       "other": 0.0649,
       "aerosol": -0.1924,
       "landUse": -0.0347,
-      "net": 0.1737,
-      "netLow": 0.1166,
-      "netHigh": 0.2191,
-      "ghg": 0.3354,
-      "natural": 0.0718
+      "net": 0.1737
     },
     {
       "year": 1954,
@@ -1577,11 +1161,7 @@
       "other": 0.0665,
       "aerosol": -0.1976,
       "landUse": -0.0351,
-      "net": 0.1751,
-      "netLow": 0.1178,
-      "netHigh": 0.2212,
-      "ghg": 0.3407,
-      "natural": 0.0709
+      "net": 0.1751
     },
     {
       "year": 1955,
@@ -1592,11 +1172,7 @@
       "other": 0.0684,
       "aerosol": -0.204,
       "landUse": -0.0356,
-      "net": 0.176,
-      "netLow": 0.1185,
-      "netHigh": 0.2229,
-      "ghg": 0.3464,
-      "natural": 0.0711
+      "net": 0.176
     },
     {
       "year": 1956,
@@ -1607,11 +1183,7 @@
       "other": 0.0709,
       "aerosol": -0.2134,
       "landUse": -0.0361,
-      "net": 0.1747,
-      "netLow": 0.117,
-      "netHigh": 0.2229,
-      "ghg": 0.3524,
-      "natural": 0.0697
+      "net": 0.1747
     },
     {
       "year": 1957,
@@ -1622,11 +1194,7 @@
       "other": 0.0738,
       "aerosol": -0.2238,
       "landUse": -0.0366,
-      "net": 0.1729,
-      "netLow": 0.1141,
-      "netHigh": 0.2229,
-      "ghg": 0.3587,
-      "natural": 0.0689
+      "net": 0.1729
     },
     {
       "year": 1958,
@@ -1637,11 +1205,7 @@
       "other": 0.0762,
       "aerosol": -0.2313,
       "landUse": -0.0371,
-      "net": 0.1738,
-      "netLow": 0.1145,
-      "netHigh": 0.2248,
-      "ghg": 0.3652,
-      "natural": 0.0735
+      "net": 0.1738
     },
     {
       "year": 1959,
@@ -1652,11 +1216,7 @@
       "other": 0.0779,
       "aerosol": -0.2373,
       "landUse": -0.0375,
-      "net": 0.1761,
-      "netLow": 0.117,
-      "netHigh": 0.2275,
-      "ghg": 0.3718,
-      "natural": 0.0787
+      "net": 0.1761
     },
     {
       "year": 1960,
@@ -1667,11 +1227,7 @@
       "other": 0.0799,
       "aerosol": -0.245,
       "landUse": -0.0379,
-      "net": 0.1775,
-      "netLow": 0.118,
-      "netHigh": 0.2298,
-      "ghg": 0.379,
-      "natural": 0.0807
+      "net": 0.1775
     },
     {
       "year": 1961,
@@ -1682,11 +1238,7 @@
       "other": 0.0822,
       "aerosol": -0.2538,
       "landUse": -0.0383,
-      "net": 0.1782,
-      "netLow": 0.1181,
-      "netHigh": 0.2318,
-      "ghg": 0.3867,
-      "natural": 0.0802
+      "net": 0.1782
     },
     {
       "year": 1962,
@@ -1697,11 +1249,7 @@
       "other": 0.0844,
       "aerosol": -0.2619,
       "landUse": -0.0386,
-      "net": 0.1803,
-      "netLow": 0.1195,
-      "netHigh": 0.2349,
-      "ghg": 0.3949,
-      "natural": 0.078
+      "net": 0.1803
     },
     {
       "year": 1963,
@@ -1712,11 +1260,7 @@
       "other": 0.0871,
       "aerosol": -0.2714,
       "landUse": -0.039,
-      "net": 0.1822,
-      "netLow": 0.1204,
-      "netHigh": 0.2381,
-      "ghg": 0.4038,
-      "natural": 0.0484
+      "net": 0.1822
     },
     {
       "year": 1964,
@@ -1727,11 +1271,7 @@
       "other": 0.09,
       "aerosol": -0.281,
       "landUse": -0.0394,
-      "net": 0.1846,
-      "netLow": 0.1218,
-      "netHigh": 0.242,
-      "ghg": 0.4132,
-      "natural": 0.0109
+      "net": 0.1846
     },
     {
       "year": 1965,
@@ -1742,11 +1282,7 @@
       "other": 0.0923,
       "aerosol": -0.2888,
       "landUse": -0.0397,
-      "net": 0.189,
-      "netLow": 0.1254,
-      "netHigh": 0.2475,
-      "ghg": 0.4229,
-      "natural": 0.0101
+      "net": 0.189
     },
     {
       "year": 1966,
@@ -1757,11 +1293,7 @@
       "other": 0.0948,
       "aerosol": -0.2966,
       "landUse": -0.0401,
-      "net": 0.1939,
-      "netLow": 0.1292,
-      "netHigh": 0.2537,
-      "ghg": 0.433,
-      "natural": 0.0299
+      "net": 0.1939
     },
     {
       "year": 1967,
@@ -1772,11 +1304,7 @@
       "other": 0.0976,
       "aerosol": -0.3044,
       "landUse": -0.0404,
-      "net": 0.1996,
-      "netLow": 0.1338,
-      "netHigh": 0.2606,
-      "ghg": 0.4437,
-      "natural": 0.0451
+      "net": 0.1996
     },
     {
       "year": 1968,
@@ -1787,11 +1315,7 @@
       "other": 0.1008,
       "aerosol": -0.3124,
       "landUse": -0.041,
-      "net": 0.2055,
-      "netLow": 0.1386,
-      "netHigh": 0.2678,
-      "ghg": 0.4548,
-      "natural": 0.0515
+      "net": 0.2055
     },
     {
       "year": 1969,
@@ -1802,11 +1326,7 @@
       "other": 0.1037,
       "aerosol": -0.3204,
       "landUse": -0.0416,
-      "net": 0.2122,
-      "netLow": 0.1437,
-      "netHigh": 0.2764,
-      "ghg": 0.4668,
-      "natural": 0.0502
+      "net": 0.2122
     },
     {
       "year": 1970,
@@ -1817,11 +1337,7 @@
       "other": 0.1069,
       "aerosol": -0.3306,
       "landUse": -0.0422,
-      "net": 0.2186,
-      "netLow": 0.1481,
-      "netHigh": 0.2853,
-      "ghg": 0.4803,
-      "natural": 0.0525
+      "net": 0.2186
     },
     {
       "year": 1971,
@@ -1832,11 +1348,7 @@
       "other": 0.1107,
       "aerosol": -0.3413,
       "landUse": -0.0427,
-      "net": 0.2255,
-      "netLow": 0.1534,
-      "netHigh": 0.2943,
-      "ghg": 0.4946,
-      "natural": 0.0587
+      "net": 0.2255
     },
     {
       "year": 1972,
@@ -1847,11 +1359,7 @@
       "other": 0.115,
       "aerosol": -0.3525,
       "landUse": -0.0432,
-      "net": 0.2336,
-      "netLow": 0.1607,
-      "netHigh": 0.3034,
-      "ghg": 0.5099,
-      "natural": 0.0631
+      "net": 0.2336
     },
     {
       "year": 1973,
@@ -1862,11 +1370,7 @@
       "other": 0.1189,
       "aerosol": -0.3638,
       "landUse": -0.0436,
-      "net": 0.244,
-      "netLow": 0.1695,
-      "netHigh": 0.3155,
-      "ghg": 0.5279,
-      "natural": 0.0654
+      "net": 0.244
     },
     {
       "year": 1974,
@@ -1877,11 +1381,7 @@
       "other": 0.1219,
       "aerosol": -0.3717,
       "landUse": -0.0441,
-      "net": 0.2572,
-      "netLow": 0.1811,
-      "netHigh": 0.3305,
-      "ghg": 0.5463,
-      "natural": 0.0658
+      "net": 0.2572
     },
     {
       "year": 1975,
@@ -1892,11 +1392,7 @@
       "other": 0.1243,
       "aerosol": -0.3767,
       "landUse": -0.0445,
-      "net": 0.2707,
-      "netLow": 0.1937,
-      "netHigh": 0.3448,
-      "ghg": 0.5625,
-      "natural": 0.0656
+      "net": 0.2707
     },
     {
       "year": 1976,
@@ -1907,11 +1403,7 @@
       "other": 0.127,
       "aerosol": -0.3836,
       "landUse": -0.0449,
-      "net": 0.2816,
-      "netLow": 0.2039,
-      "netHigh": 0.3565,
-      "ghg": 0.5779,
-      "natural": 0.0652
+      "net": 0.2816
     },
     {
       "year": 1977,
@@ -1922,11 +1414,7 @@
       "other": 0.1305,
       "aerosol": -0.3927,
       "landUse": -0.0454,
-      "net": 0.2925,
-      "netLow": 0.2141,
-      "netHigh": 0.3681,
-      "ghg": 0.5947,
-      "natural": 0.0664
+      "net": 0.2925
     },
     {
       "year": 1978,
@@ -1937,11 +1425,7 @@
       "other": 0.1341,
       "aerosol": -0.4004,
       "landUse": -0.0459,
-      "net": 0.3066,
-      "netLow": 0.2275,
-      "netHigh": 0.3828,
-      "ghg": 0.6134,
-      "natural": 0.07
+      "net": 0.3066
     },
     {
       "year": 1979,
@@ -1952,11 +1436,7 @@
       "other": 0.1376,
       "aerosol": -0.4083,
       "landUse": -0.0464,
-      "net": 0.3214,
-      "netLow": 0.2416,
-      "netHigh": 0.3983,
-      "ghg": 0.6329,
-      "natural": 0.0745
+      "net": 0.3214
     },
     {
       "year": 1980,
@@ -1967,11 +1447,7 @@
       "other": 0.1404,
       "aerosol": -0.415,
       "landUse": -0.0468,
-      "net": 0.3377,
-      "netLow": 0.2568,
-      "netHigh": 0.4153,
-      "ghg": 0.6534,
-      "natural": 0.0765
+      "net": 0.3377
     },
     {
       "year": 1981,
@@ -1982,11 +1458,7 @@
       "other": 0.1425,
       "aerosol": -0.4181,
       "landUse": -0.0473,
-      "net": 0.3571,
-      "netLow": 0.2751,
-      "netHigh": 0.4348,
-      "ghg": 0.674,
-      "natural": 0.0759
+      "net": 0.3571
     },
     {
       "year": 1982,
@@ -1997,11 +1469,7 @@
       "other": 0.1451,
       "aerosol": -0.4211,
       "landUse": -0.0478,
-      "net": 0.3755,
-      "netLow": 0.2936,
-      "netHigh": 0.4519,
-      "ghg": 0.6934,
-      "natural": 0.0633
+      "net": 0.3755
     },
     {
       "year": 1983,
@@ -2012,11 +1480,7 @@
       "other": 0.147,
       "aerosol": -0.422,
       "landUse": -0.0482,
-      "net": 0.3956,
-      "netLow": 0.3135,
-      "netHigh": 0.471,
-      "ghg": 0.7126,
-      "natural": 0.032
+      "net": 0.3956
     },
     {
       "year": 1984,
@@ -2027,11 +1491,7 @@
       "other": 0.1484,
       "aerosol": -0.4212,
       "landUse": -0.0487,
-      "net": 0.4174,
-      "netLow": 0.3345,
-      "netHigh": 0.4931,
-      "ghg": 0.7324,
-      "natural": 0.0134
+      "net": 0.4174
     },
     {
       "year": 1985,
@@ -2042,11 +1502,7 @@
       "other": 0.1507,
       "aerosol": -0.4239,
       "landUse": -0.0491,
-      "net": 0.4366,
-      "netLow": 0.3534,
-      "netHigh": 0.512,
-      "ghg": 0.7523,
-      "natural": 0.0185
+      "net": 0.4366
     },
     {
       "year": 1986,
@@ -2057,11 +1513,7 @@
       "other": 0.1531,
       "aerosol": -0.4269,
       "landUse": -0.0496,
-      "net": 0.4561,
-      "netLow": 0.3726,
-      "netHigh": 0.5312,
-      "ghg": 0.7725,
-      "natural": 0.027
+      "net": 0.4561
     },
     {
       "year": 1987,
@@ -2072,11 +1524,7 @@
       "other": 0.1561,
       "aerosol": -0.4313,
       "landUse": -0.05,
-      "net": 0.4749,
-      "netLow": 0.3912,
-      "netHigh": 0.5493,
-      "ghg": 0.7931,
-      "natural": 0.0332
+      "net": 0.4749
     },
     {
       "year": 1988,
@@ -2087,11 +1535,7 @@
       "other": 0.1592,
       "aerosol": -0.4368,
       "landUse": -0.0504,
-      "net": 0.4942,
-      "netLow": 0.4101,
-      "netHigh": 0.5684,
-      "ghg": 0.8151,
-      "natural": 0.042
+      "net": 0.4942
     },
     {
       "year": 1989,
@@ -2102,11 +1546,7 @@
       "other": 0.1623,
       "aerosol": -0.4403,
       "landUse": -0.0508,
-      "net": 0.5164,
-      "netLow": 0.4314,
-      "netHigh": 0.5911,
-      "ghg": 0.8381,
-      "natural": 0.0527
+      "net": 0.5164
     },
     {
       "year": 1990,
@@ -2117,11 +1557,7 @@
       "other": 0.1648,
       "aerosol": -0.4431,
       "landUse": -0.0511,
-      "net": 0.5379,
-      "netLow": 0.4523,
-      "netHigh": 0.6128,
-      "ghg": 0.86,
-      "natural": 0.0612
+      "net": 0.5379
     },
     {
       "year": 1991,
@@ -2132,11 +1568,7 @@
       "other": 0.1688,
       "aerosol": -0.4506,
       "landUse": -0.0513,
-      "net": 0.5547,
-      "netLow": 0.4695,
-      "netHigh": 0.6274,
-      "ghg": 0.8808,
-      "natural": 0.0429
+      "net": 0.5547
     },
     {
       "year": 1992,
@@ -2147,11 +1579,7 @@
       "other": 0.1718,
       "aerosol": -0.4521,
       "landUse": -0.0514,
-      "net": 0.5751,
-      "netLow": 0.4897,
-      "netHigh": 0.6471,
-      "ghg": 0.9002,
-      "natural": -0.015
+      "net": 0.5751
     },
     {
       "year": 1993,
@@ -2162,11 +1590,7 @@
       "other": 0.1729,
       "aerosol": -0.4469,
       "landUse": -0.0516,
-      "net": 0.5991,
-      "netLow": 0.5141,
-      "netHigh": 0.6703,
-      "ghg": 0.9175,
-      "natural": -0.0597
+      "net": 0.5991
     },
     {
       "year": 1994,
@@ -2177,11 +1601,7 @@
       "other": 0.1759,
       "aerosol": -0.4481,
       "landUse": -0.0517,
-      "net": 0.6172,
-      "netLow": 0.5327,
-      "netHigh": 0.6868,
-      "ghg": 0.9341,
-      "natural": -0.0386
+      "net": 0.6172
     },
     {
       "year": 1995,
@@ -2192,11 +1612,7 @@
       "other": 0.1792,
       "aerosol": -0.4483,
       "landUse": -0.0518,
-      "net": 0.6369,
-      "netLow": 0.552,
-      "netHigh": 0.7065,
-      "ghg": 0.9515,
-      "natural": -0.0073
+      "net": 0.6369
     },
     {
       "year": 1996,
@@ -2207,11 +1623,7 @@
       "other": 0.1811,
       "aerosol": -0.4437,
       "landUse": -0.052,
-      "net": 0.6613,
-      "netLow": 0.5764,
-      "netHigh": 0.7305,
-      "ghg": 0.9693,
-      "natural": 0.0094
+      "net": 0.6613
     },
     {
       "year": 1997,
@@ -2222,11 +1634,7 @@
       "other": 0.1852,
       "aerosol": -0.4468,
       "landUse": -0.0522,
-      "net": 0.6782,
-      "netLow": 0.5927,
-      "netHigh": 0.7478,
-      "ghg": 0.9864,
-      "natural": 0.0228
+      "net": 0.6782
     },
     {
       "year": 1998,
@@ -2237,11 +1645,7 @@
       "other": 0.1901,
       "aerosol": -0.4534,
       "landUse": -0.0524,
-      "net": 0.6924,
-      "netLow": 0.5981,
-      "netHigh": 0.7656,
-      "ghg": 1.0042,
-      "natural": 0.0344
+      "net": 0.6924
     },
     {
       "year": 1999,
@@ -2252,11 +1656,7 @@
       "other": 0.1917,
       "aerosol": -0.4497,
       "landUse": -0.0526,
-      "net": 0.7166,
-      "netLow": 0.6238,
-      "netHigh": 0.7892,
-      "ghg": 1.0234,
-      "natural": 0.0448
+      "net": 0.7166
     },
     {
       "year": 2000,
@@ -2267,11 +1667,7 @@
       "other": 0.1919,
       "aerosol": -0.4402,
       "landUse": -0.0528,
-      "net": 0.7456,
-      "netLow": 0.6601,
-      "netHigh": 0.8145,
-      "ghg": 1.0416,
-      "natural": 0.0543
+      "net": 0.7456
     },
     {
       "year": 2001,
@@ -2282,11 +1678,7 @@
       "other": 0.1925,
       "aerosol": -0.4337,
       "landUse": -0.053,
-      "net": 0.771,
-      "netLow": 0.6878,
-      "netHigh": 0.8385,
-      "ghg": 1.0586,
-      "natural": 0.061
+      "net": 0.771
     },
     {
       "year": 2002,
@@ -2297,11 +1689,7 @@
       "other": 0.1945,
       "aerosol": -0.434,
       "landUse": -0.0532,
-      "net": 0.7897,
-      "netLow": 0.707,
-      "netHigh": 0.8565,
-      "ghg": 1.0758,
-      "natural": 0.0658
+      "net": 0.7897
     },
     {
       "year": 2003,
@@ -2312,11 +1700,7 @@
       "other": 0.1972,
       "aerosol": -0.4393,
       "landUse": -0.0533,
-      "net": 0.804,
-      "netLow": 0.7204,
-      "netHigh": 0.8718,
-      "ghg": 1.0939,
-      "natural": 0.0678
+      "net": 0.804
     },
     {
       "year": 2004,
@@ -2327,11 +1711,7 @@
       "other": 0.2002,
       "aerosol": -0.4441,
       "landUse": -0.0534,
-      "net": 0.8204,
-      "netLow": 0.7362,
-      "netHigh": 0.8886,
-      "ghg": 1.1122,
-      "natural": 0.0669
+      "net": 0.8204
     },
     {
       "year": 2005,
@@ -2342,11 +1722,7 @@
       "other": 0.2034,
       "aerosol": -0.4495,
       "landUse": -0.0536,
-      "net": 0.8367,
-      "netLow": 0.7526,
-      "netHigh": 0.905,
-      "ghg": 1.1301,
-      "natural": 0.0652
+      "net": 0.8367
     },
     {
       "year": 2006,
@@ -2357,11 +1733,7 @@
       "other": 0.2066,
       "aerosol": -0.4561,
       "landUse": -0.0537,
-      "net": 0.8514,
-      "netLow": 0.7668,
-      "netHigh": 0.9205,
-      "ghg": 1.1481,
-      "natural": 0.0623
+      "net": 0.8514
     },
     {
       "year": 2007,
@@ -2372,11 +1744,7 @@
       "other": 0.2097,
       "aerosol": -0.4601,
       "landUse": -0.0536,
-      "net": 0.8689,
-      "netLow": 0.7838,
-      "netHigh": 0.9387,
-      "ghg": 1.1661,
-      "natural": 0.0598
+      "net": 0.8689
     },
     {
       "year": 2008,
@@ -2387,11 +1755,7 @@
       "other": 0.2121,
       "aerosol": -0.4593,
       "landUse": -0.0534,
-      "net": 0.8912,
-      "netLow": 0.8059,
-      "netHigh": 0.9615,
-      "ghg": 1.1843,
-      "natural": 0.0587
+      "net": 0.8912
     },
     {
       "year": 2009,
@@ -2402,11 +1766,7 @@
       "other": 0.2131,
       "aerosol": -0.4533,
       "landUse": -0.0534,
-      "net": 0.9165,
-      "netLow": 0.8306,
-      "netHigh": 0.988,
-      "ghg": 1.2022,
-      "natural": 0.0579
+      "net": 0.9165
     },
     {
       "year": 2010,
@@ -2417,11 +1777,7 @@
       "other": 0.2147,
       "aerosol": -0.4475,
       "landUse": -0.0535,
-      "net": 0.9411,
-      "netLow": 0.8546,
-      "netHigh": 1.0139,
-      "ghg": 1.2201,
-      "natural": 0.0582
+      "net": 0.9411
     },
     {
       "year": 2011,
@@ -2432,11 +1788,7 @@
       "other": 0.2169,
       "aerosol": -0.445,
       "landUse": -0.0534,
-      "net": 0.9642,
-      "netLow": 0.8771,
-      "netHigh": 1.0385,
-      "ghg": 1.2384,
-      "natural": 0.0599
+      "net": 0.9642
     },
     {
       "year": 2012,
@@ -2447,11 +1799,7 @@
       "other": 0.2191,
       "aerosol": -0.4441,
       "landUse": -0.0533,
-      "net": 0.9858,
-      "netLow": 0.8982,
-      "netHigh": 1.0612,
-      "ghg": 1.2566,
-      "natural": 0.0625
+      "net": 0.9858
     },
     {
       "year": 2013,
@@ -2462,11 +1810,7 @@
       "other": 0.2207,
       "aerosol": -0.4406,
       "landUse": -0.0532,
-      "net": 1.0097,
-      "netLow": 0.9213,
-      "netHigh": 1.0868,
-      "ghg": 1.2757,
-      "natural": 0.0672
+      "net": 1.0097
     },
     {
       "year": 2014,
@@ -2477,11 +1821,7 @@
       "other": 0.2222,
       "aerosol": -0.4353,
       "landUse": -0.0532,
-      "net": 1.0357,
-      "netLow": 0.9461,
-      "netHigh": 1.1149,
-      "ghg": 1.2952,
-      "natural": 0.0703
+      "net": 1.0357
     },
     {
       "year": 2015,
@@ -2492,11 +1832,7 @@
       "other": 0.2247,
       "aerosol": -0.432,
       "landUse": -0.0532,
-      "net": 1.06,
-      "netLow": 0.9695,
-      "netHigh": 1.1404,
-      "ghg": 1.3148,
-      "natural": 0.0705
+      "net": 1.06
     },
     {
       "year": 2016,
@@ -2507,11 +1843,7 @@
       "other": 0.2264,
       "aerosol": -0.4247,
       "landUse": -0.0533,
-      "net": 1.0893,
-      "netLow": 0.9967,
-      "netHigh": 1.1727,
-      "ghg": 1.3356,
-      "natural": 0.0692
+      "net": 1.0893
     },
     {
       "year": 2017,
@@ -2522,11 +1854,7 @@
       "other": 0.2271,
       "aerosol": -0.4149,
       "landUse": -0.0534,
-      "net": 1.1213,
-      "netLow": 1.0258,
-      "netHigh": 1.2094,
-      "ghg": 1.357,
-      "natural": 0.068
+      "net": 1.1213
     },
     {
       "year": 2018,
@@ -2537,11 +1865,7 @@
       "other": 0.2284,
       "aerosol": -0.4075,
       "landUse": -0.0535,
-      "net": 1.1506,
-      "netLow": 1.0522,
-      "netHigh": 1.2429,
-      "ghg": 1.3778,
-      "natural": 0.0669
+      "net": 1.1506
     },
     {
       "year": 2019,
@@ -2552,11 +1876,7 @@
       "other": 0.2305,
       "aerosol": -0.4047,
       "landUse": -0.0536,
-      "net": 1.1755,
-      "netLow": 1.075,
-      "netHigh": 1.2696,
-      "ghg": 1.3988,
-      "natural": 0.0622
+      "net": 1.1755
     },
     {
       "year": 2020,
@@ -2567,11 +1887,7 @@
       "other": 0.2303,
       "aerosol": -0.3975,
       "landUse": -0.0537,
-      "net": 1.2018,
-      "netLow": 1.0977,
-      "netHigh": 1.2992,
-      "ghg": 1.4197,
-      "natural": 0.0555
+      "net": 1.2018
     },
     {
       "year": 2021,
@@ -2582,11 +1898,7 @@
       "other": 0.2293,
       "aerosol": -0.3897,
       "landUse": -0.0538,
-      "net": 1.228,
-      "netLow": 1.119,
-      "netHigh": 1.3292,
-      "ghg": 1.4408,
-      "natural": 0.0544
+      "net": 1.228
     },
     {
       "year": 2022,
@@ -2597,11 +1909,7 @@
       "other": 0.2304,
       "aerosol": -0.3835,
       "landUse": -0.054,
-      "net": 1.2566,
-      "netLow": 1.1441,
-      "netHigh": 1.3619,
-      "ghg": 1.4621,
-      "natural": 0.0539
+      "net": 1.2566
     },
     {
       "year": 2023,
@@ -2612,11 +1920,7 @@
       "other": 0.234,
       "aerosol": -0.3844,
       "landUse": -0.0541,
-      "net": 1.2792,
-      "netLow": 1.163,
-      "netHigh": 1.3876,
-      "ghg": 1.4833,
-      "natural": 0.059
+      "net": 1.2792
     },
     {
       "year": 2024,
@@ -2627,11 +1931,7 @@
       "other": 0.2394,
       "aerosol": -0.3904,
       "landUse": -0.0543,
-      "net": 1.2978,
-      "netLow": 1.1714,
-      "netHigh": 1.4101,
-      "ghg": 1.5051,
-      "natural": 0.0701
+      "net": 1.2978
     },
     {
       "year": 2025,
@@ -2642,11 +1942,7 @@
       "other": 0.2412,
       "aerosol": -0.3843,
       "landUse": -0.0545,
-      "net": 1.3289,
-      "netLow": 1.2026,
-      "netHigh": 1.4448,
-      "ghg": 1.5278,
-      "natural": 0.0753
+      "net": 1.3289
     }
   ],
   "summary": {

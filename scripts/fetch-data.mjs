@@ -79,10 +79,10 @@ const owidSource = {
 };
 
 const COLS = [
-  'country', 'year', 'iso_code', 'population', 'gdp', 'co2', 'co2_per_capita',
+  'country', 'year', 'iso_code', 'population', 'co2',
   'coal_co2', 'oil_co2', 'gas_co2', 'cement_co2', 'flaring_co2',
-  'other_industry_co2', 'land_use_change_co2', 'co2_including_luc',
-  'consumption_co2', 'cumulative_co2', 'cumulative_co2_including_luc',
+  'other_industry_co2', 'land_use_change_co2',
+  'consumption_co2', 'cumulative_co2_including_luc',
   'methane', 'nitrous_oxide', 'total_ghg',
 ];
 
@@ -91,8 +91,6 @@ const COLS = [
 async function parseOwidCo2() {
   const latest = new Map(); // iso -> latest row with co2
   const latestConsumption = new Map(); // iso -> latest row with consumption_co2
-  const latestGdp = new Map(); // iso -> latest row with co2 AND gdp
-  const worldByYear = new Map(); // year -> World row (for year-consistent shares)
   let world = null;
   let header = null;
   for await (const line of linesOf(OWID_CO2_URL)) {
@@ -102,17 +100,14 @@ async function parseOwidCo2() {
     const iso = get('iso_code');
     const row = {};
     for (const c of COLS) row[c] = c === 'country' || c === 'iso_code' ? get(c) : num(get(c));
-    if (get('country') === 'World') { world = row; if (row.year >= 2000) worldByYear.set(row.year, row); continue; }
+    if (get('country') === 'World') { world = row; continue; }
     if (!/^[A-Z]{3}$/.test(iso) || iso.startsWith('OWID')) continue; // skip aggregates
     if (row.co2 != null && (!latest.get(iso) || row.year > latest.get(iso).year)) latest.set(iso, row);
     if (row.consumption_co2 != null && (!latestConsumption.get(iso) || row.year > latestConsumption.get(iso).year)) {
       latestConsumption.set(iso, row);
     }
-    if (row.co2 != null && row.gdp != null && (!latestGdp.get(iso) || row.year > latestGdp.get(iso).year)) {
-      latestGdp.set(iso, row);
-    }
   }
-  return { latest, latestConsumption, latestGdp, worldByYear, world };
+  return { latest, latestConsumption, world };
 }
 
 const top9PlusRest = (items, valueFn) => {
@@ -202,7 +197,7 @@ async function parseNoaa() {
 /* ------------------------------------------------------------------ main */
 
 console.log('Fetching OWID CO2 dataset…');
-const { latest, latestConsumption, latestGdp, worldByYear, world } = await parseOwidCo2();
+const { latest, latestConsumption, world } = await parseOwidCo2();
 if (!world) throw new Error('World row not found in OWID dataset');
 const year = world.year;
 const Mt = 1e6; // dataset CO2 values are in million tonnes
@@ -330,71 +325,6 @@ const EU27 = new Set([
   globalThis.__breakdowns = { items, fuelYear: year };
 }
 
-// — by country vs GDP (PPP) — GDP data lags emissions by ~2 years (Maddison),
-//   so this file is year-consistent: both shares from the latest GDP year.
-{
-  const rows = [...latestGdp.values()].sort((a, b) => b.co2 - a.co2);
-  const gdpYear = Math.max(...rows.map((r) => r.year));
-  const worldG = worldByYear.get(gdpYear);
-  if (!worldG?.gdp || !worldG?.co2) throw new Error(`World row missing gdp/co2 for ${gdpYear}`);
-  const rowsY = rows.filter((r) => r.year === gdpYear);
-  const top = rowsY.slice(0, 9);
-  const rest = rowsY.slice(9);
-  const restCo2 = rest.reduce((s, r) => s + r.co2, 0);
-  const restGdp = rest.reduce((s, r) => s + r.gdp, 0);
-  const unattributed = worldG.co2 - rowsY.reduce((s, r) => s + r.co2, 0);
-  const mk = (r) => ({
-    label: r.country,
-    iso: r.iso_code,
-    emissionsShare: r.co2 / worldG.co2,
-    gdpShare: r.gdp / worldG.gdp,
-  });
-  await writeData('emissions-vs-gdp.json', {
-    title: 'CO2 emissions vs economic output, by country',
-    metric: 'Territorial fossil CO2 share vs share of world GDP (PPP, inflation- and living-cost-adjusted, 2011 international-$, Maddison Project)',
-    unit: 'share of global total',
-    referenceYear: gdpYear,
-    worldTotalMt: Math.round(worldG.co2),
-    worldGdpInternationalDollars2011: worldG.gdp,
-    notes: [
-      `GDP data lags emissions data; this chart uses ${gdpYear} for both measures.`,
-      `International aviation & shipping (~${Math.round(unattributed)} Mt) is not attributed to any country and is counted under "Rest of world".`,
-    ],
-    items: [
-      ...top.map(mk),
-      {
-        label: 'Rest of world',
-        iso: null,
-        emissionsShare: (restCo2 + unattributed) / worldG.co2,
-        gdpShare: restGdp / worldG.gdp,
-      },
-    ],
-    restItems: rest.map((r) => ({
-      label: r.country,
-      emissionsShare: r.co2 / worldG.co2,
-      gdpShare: r.gdp / worldG.gdp,
-    })),
-    sources: [owidSource],
-  });
-}
-
-// — per capita —
-{
-  const rows = [...countries]
-    .filter((r) => r.population >= 1e6 && r.co2_per_capita != null)
-    .sort((a, b) => b.co2_per_capita - a.co2_per_capita)
-    .slice(0, 10);
-  await writeData('emissions-per-capita.json', {
-    title: 'Fossil CO2 emissions per person',
-    metric: 'Territorial fossil CO2 per capita, countries with population ≥ 1 million',
-    unit: 'tonnes CO2 per person per year',
-    referenceYear: year,
-    worldAverage: Math.round(world.co2_per_capita * 100) / 100,
-    items: rows.map((r) => ({ label: r.country, value: Math.round(r.co2_per_capita * 100) / 100 })),
-    sources: [owidSource],
-  });
-}
-
 // — cumulative historical —
 {
   const rows = countries.filter((r) => r.cumulative_co2_including_luc != null);
@@ -417,13 +347,11 @@ const EU27 = new Set([
 {
   const rows = [...latestConsumption.values()].filter((r) => r.consumption_co2 > 0);
   const total = rows.reduce((s, r) => s + r.consumption_co2, 0);
-  const top = top9PlusRest(rows, Object.assign((r) => r.consumption_co2, { key: 'consumption' }));
   await writeData('consumption-by-country.json', {
     title: 'Consumption-based CO2 emissions by country',
     metric: 'Trade-adjusted (consumption) CO2: emissions embedded in goods are counted where they are consumed, not produced',
     unit: 'share of global total',
     referenceYear: Math.max(...rows.map((r) => r.year)),
-    items: top.map((r) => ({ label: r.country, share: (r.consumption_co2 ?? r.consumption) / total })),
     // Full per-country list (for building consumption shares of any segment,
     // including an EU-27 aggregate).
     allItems: rows
@@ -464,11 +392,11 @@ const EU27 = new Set([
   // against EDGAR's ~3 GtCO2e F-gas estimate (2023): consistent.
   const fgases = world.total_ghg - co2Fossil - ch4 - n2o;
   const items = [
-    { label: 'Carbon dioxide — fossil fuels & industry', valueMtCO2e: co2Fossil, residual: false },
-    { label: 'Carbon dioxide — land-use change', valueMtCO2e: luc, residual: false },
-    { label: 'Methane', valueMtCO2e: ch4, residual: false },
-    { label: 'Nitrous oxide', valueMtCO2e: n2o, residual: false },
-    { label: 'Fluorinated gases (residual estimate)', valueMtCO2e: fgases, residual: true },
+    { label: 'Carbon dioxide — fossil fuels & industry', valueMtCO2e: co2Fossil },
+    { label: 'Carbon dioxide — land-use change', valueMtCO2e: luc },
+    { label: 'Methane', valueMtCO2e: ch4 },
+    { label: 'Nitrous oxide', valueMtCO2e: n2o },
+    { label: 'Fluorinated gases (residual estimate)', valueMtCO2e: fgases },
   ];
   const total = items.reduce((s, x) => s + x.valueMtCO2e, 0);
   await writeData('emissions-by-gas.json', {
@@ -477,7 +405,7 @@ const EU27 = new Set([
     unit: 'share of global total',
     referenceYear: year,
     worldTotalMtCO2e: Math.round(total),
-    items: items.map((x) => ({ ...x, valueMtCO2e: Math.round(x.valueMtCO2e), share: x.valueMtCO2e / total })),
+    items: items.map((x) => ({ label: x.label, valueMtCO2e: Math.round(x.valueMtCO2e), share: x.valueMtCO2e / total })),
     sources: [owidSource],
   });
 }

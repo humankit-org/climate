@@ -96,7 +96,6 @@
       ],
       "daily": "electricity · steel · cement",
       "source": "iea-coal",
-      "note": "2024 data are preliminary. Industry covers cement, chemicals, paper and other heat.",
       "dailyLife": [
         {
           "label": "electricity",
@@ -135,7 +134,6 @@
       ],
       "daily": "driving · flights · shipping · plastic",
       "source": "iea-oil",
-      "note": "Other includes heating, industry, power and rail. Petrochemical carbon is not burned immediately; it ends up in plastic and fibres.",
       "dailyLife": [
         {
           "label": "driving",
@@ -178,7 +176,6 @@
       ],
       "daily": "heating · cooking · power · fertiliser",
       "source": "iea-gas",
-      "note": "Power and buildings are headline figures; industry and other are derived by subtraction.",
       "dailyLife": [
         {
           "label": "electricity",
@@ -204,7 +201,6 @@
       "uses": [],
       "daily": "concrete · roads · buildings",
       "source": "usgs-cement",
-      "note": "Cement is an input to concrete. No global end-use split is published.",
       "dailyLife": [
         {
           "label": "construction",
@@ -218,7 +214,6 @@
       "uses": [],
       "daily": "oil & gas extraction",
       "source": "owid",
-      "note": "Gas burned off at wells and refineries instead of being captured.",
       "dailyLife": [
         {
           "label": "oil & gas extraction",
@@ -232,7 +227,6 @@
       "uses": [],
       "daily": "chemicals · metals · minerals",
       "source": "owid",
-      "note": "Process emissions from industry that are not from fuel combustion.",
       "dailyLife": [
         {
           "label": "chemicals",
@@ -267,7 +261,6 @@
       ],
       "daily": "beef · soy · palm oil · timber",
       "source": "fao-fra",
-      "note": "These are shares of deforested area, not of CO₂. Oil palm is 7% and is included in cropland.",
       "dailyLife": [
         {
           "label": "beef",
@@ -291,7 +284,6 @@
       "uses": [],
       "daily": "electricity · driving · heating · cement",
       "source": "owid",
-      "note": "The fuel mix behind this gas. Land-use CO₂ is shown separately.",
       "dailyLife": [
         {
           "label": "electricity",
@@ -334,7 +326,6 @@
       ],
       "daily": "beef · soy · palm oil · timber",
       "source": "fao-fra",
-      "note": "These are shares of deforested area, not of CO₂.",
       "dailyLife": [
         {
           "label": "beef",
@@ -377,7 +368,6 @@
       ],
       "daily": "beef & dairy · gas leaks · landfills",
       "source": "unep-methane",
-      "note": "Anthropogenic methane only. Uncertainty is large.",
       "dailyLife": [
         {
           "label": "gas leaks",
@@ -424,7 +414,6 @@
       ],
       "daily": "fertiliser · manure · food",
       "source": "unep-n2o",
-      "note": "Agriculture covers direct and indirect soil emissions. Non-agricultural slices are approximate.",
       "dailyLife": [
         {
           "label": "fertiliser",
@@ -467,7 +456,6 @@
       ],
       "daily": "air conditioning · fridges · heat pumps",
       "source": "unep-hfc",
-      "note": "HFC consumption, not current emissions. The Kigali phase-down is changing the mix.",
       "dailyLife": [
         {
           "label": "air conditioning",

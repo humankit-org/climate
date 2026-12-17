@@ -10,7 +10,6 @@ interface Item {
   pop: number;
   perCapita: number | null;
   color: string;
-  detail: string;
   group?: "EU" | "ROW";
   members?: Item[];
   memberCount?: number;
@@ -148,6 +147,7 @@ const compactBars = [...items].sort(
 
 <script>
   import { annularPath, arcLabelPoint, buildArcs } from "../lib/ring";
+  import { escape, pct } from "../lib/format";
 
   type Item = {
     id: string;
@@ -157,7 +157,6 @@ const compactBars = [...items].sort(
     pop: number;
     perCapita: number | null;
     color: string;
-    detail: string;
     group?: "EU" | "ROW";
     members?: Item[];
     memberCount?: number;
@@ -171,11 +170,6 @@ const compactBars = [...items].sort(
   const INNER_R = 186;
   const INNER_INNER = 134;
   const LABEL_RADIUS = (OUTER_R + OUTER_INNER) / 2;
-  const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
-  const escape = (value: string) =>
-    value.replace(/[&<>"]/g, (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
-    );
 
   document.querySelectorAll<HTMLElement>("[data-cumulative-explorer]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-ce-data]");

@@ -47,7 +47,6 @@ const countryData = buildCountryData(
 	FUEL_COLORS,
 );
 
-const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 const fmtInt = (value: number) => Math.round(value).toLocaleString("en-US");
 
 // Full timeline for the popup range slider: PAGES2k proxy 1000–1849, then
@@ -96,7 +95,6 @@ const euCumulativeMembers = byCountry.euItems.map((item) => ({
 	pop: item.populationShare,
 	perCapita: item.perCapitaT,
 	color: colorFor(item.label),
-	detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
 }));
 const euCumulativeShare = euCumulativeMembers.reduce(
 	(sum, item) => sum + item.share,
@@ -122,7 +120,6 @@ const cumulativeNamed = cumulative.items
 			pop: source?.populationShare ?? 0,
 			perCapita: source?.perCapitaT ?? null,
 			color: colorFor(item.label),
-			detail: `${pct(item.share)} of all-time CO₂`,
 		};
 	});
 const euCumulativeItem = {
@@ -133,7 +130,6 @@ const euCumulativeItem = {
 	pop: euCumulativePop,
 	perCapita: euPerCapita,
 	color: colorFor("European Union"),
-	detail: `${pct(euCumulativeShare)} of all-time CO₂`,
 	group: "EU" as const,
 	members: euCumulativeMembers,
 };
@@ -178,7 +174,6 @@ const cumulativeRestMembers = restCumulativeSource
 		pop: item.populationShare,
 		perCapita: item.perCapitaT,
 		color: colorFor(item.label),
-		detail: `${pct(item.cumulativeShare ?? 0)} of all-time CO₂`,
 	}))
 	.sort((a, b) => b.share - a.share);
 const restTop = cumulativeRestMembers.slice(0, 12);
@@ -194,7 +189,6 @@ const restCumulativeItem = {
 	pop: restCumulativePop,
 	perCapita: restPerCapita,
 	color: colorFor("Rest of world"),
-	detail: `${pct(restCumulativeShare)} of all-time CO₂`,
 	group: "ROW" as const,
 	memberCount: cumulativeRestMembers.length,
 	members: [
@@ -207,7 +201,6 @@ const restCumulativeItem = {
 			pop: restBundlePop,
 			perCapita: restPerCapita,
 			color: colorFor("Other countries"),
-			detail: `${pct(restBundleShare)} of all-time CO₂`,
 		},
 	],
 };
@@ -235,7 +228,6 @@ const sectorContributors = Object.fromEntries(
 				return {
 					label: name,
 					share,
-					valueMt,
 					mix: mix.share,
 					relative: mix.share / sector.share,
 					color: colorFor(name),
@@ -266,13 +258,6 @@ const sectorItems = sectorBaseItems.map((item) => ({
 	},
 }));
 
-type UseSource = {
-	name: string;
-	publisher: string;
-	year: number;
-	url: string;
-	license: string;
-};
 type UseEntry = {
 	metric: string;
 	year: number | string;
@@ -283,12 +268,11 @@ type UseEntry = {
 		tier: "primary" | "secondary" | "tertiary";
 	}[];
 	source: UseSource | null;
-	note: string;
 };
 const useSource = (key?: string): UseSource | null => {
 	if (!key) return null;
 	const source = useData.sources[key as keyof typeof useData.sources];
-	return source ? { ...source, year: source.year } : null;
+	return source ?? null;
 };
 const useFor = (key: string): UseEntry | null => {
 	const context =
@@ -302,7 +286,6 @@ const useFor = (key: string): UseEntry | null => {
 		daily: context.daily,
 		dailyLife: context.dailyLife,
 		source: useSource(context.source),
-		note: context.note,
 	};
 };
 
@@ -382,24 +365,18 @@ const everydayBudgets = [
 	{
 		id: "eu",
 		label: "EU",
-		t: perCapitaOf("European Union") ?? globalPerCapita,
 		perDay:
 			((perCapitaOf("European Union") ?? globalPerCapita) * 1000) / 365.25,
-		region: "EU",
 	},
 	{
 		id: "us",
 		label: "US",
-		t: perCapitaOf("United States") ?? globalPerCapita,
 		perDay: ((perCapitaOf("United States") ?? globalPerCapita) * 1000) / 365.25,
-		region: "US",
 	},
 	{
 		id: "world",
 		label: "World",
-		t: globalPerCapita,
 		perDay: (globalPerCapita * 1000) / 365.25,
-		region: "world",
 	},
 ];
 
@@ -600,11 +577,7 @@ const derivedEveryday = [
 				>
 					<ScienceSlide
 						fuel={fuelItems}
-						fuelYear={byFuel.referenceYear}
-						fuelTotal={byFuel.worldTotalMt}
 						gas={gasItems}
-						gasYear={byGas.referenceYear}
-						gasTotal={byGas.worldTotalMtCO2e}
 						cumulativeExplorer={cumulativeExplorer}
 						cumulativeYear={cumulative.referenceYear}
 						cumulativeSourceName={cumulative.sources[0].name}
@@ -722,27 +695,10 @@ const derivedEveryday = [
 										label: fact.label,
 										value: fact.value,
 										unit: fact.unit,
-										detail: fact.detail,
-										sourceLabel: source
-											? `${source.publisher} ${source.year}`
-											: "",
 										sourceName: source?.name ?? "",
 										sourceAnchor: source ? sourceAnchor(source.name) : "",
 									};
 								}),
-							},
-							ocean: {
-								value: beyond.ocean.value,
-								unit: beyond.ocean.unit,
-								trend: beyond.ocean.trend,
-								acid: beyond.ocean.acid,
-								driver: beyond.ocean.driver,
-								consequence: beyond.ocean.consequence,
-								points: [
-									{ label: "≈1750", value: 100 },
-									{ label: "1985", value: 110 },
-									{ label: "2024", value: 130 },
-								],
 							},
 							co2: {
 								ppm: co2conc.anchor.ppm,
@@ -804,6 +760,7 @@ const derivedEveryday = [
 	</div>
 
 	<script>
+		import { escape } from "../lib/format";
 		// ---------- emulated counters ----------
 		const counterEls = [
 			...document.querySelectorAll<HTMLElement>("[data-counter]"),
@@ -851,20 +808,9 @@ const derivedEveryday = [
 					label: string;
 					value: string;
 					unit: string;
-					detail: string;
-					sourceLabel: string;
 					sourceName: string;
 					sourceAnchor: string;
 				}[];
-			};
-			ocean: {
-				value: string;
-				unit: string;
-				trend: string;
-				acid: string;
-				driver: string;
-				consequence: string;
-				points: { label: string; value: number }[];
 			};
 			co2: { ppm: number; date: string; trend: number; preindustrial: number };
 		};
@@ -875,18 +821,11 @@ const derivedEveryday = [
 		const statSourceLinks: Record<string, StatSourceLink[]> = statSourcesEl
 			? JSON.parse(statSourcesEl.textContent || "{}")
 			: {};
-		const escapeHtml = (value: string) =>
-			value.replace(
-				/[&<>"]/g,
-				(char) =>
-					({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ??
-					char,
-			);
 		const sourceLinksHtml = (id: string) =>
 			(statSourceLinks[id] ?? [])
 				.map(
 					(source) =>
-						`<a class="source-link" href="/about#${source.anchor}" title="${escapeHtml(source.name)}">source</a>`,
+						`<a class="source-link" href="/about#${source.anchor}" title="${escape(source.name)}">source</a>`,
 				)
 				.join(" · ");
 		const statFacts: Record<
@@ -969,7 +908,7 @@ const derivedEveryday = [
 								if (!fact.sourceAnchor) {
 									return `<div class="stat-water-row">${row}</div>`;
 								}
-								return `<a class="stat-water-row" href="/about#${fact.sourceAnchor}" title="${escapeHtml(fact.sourceName)}">${row}</a>`;
+								return `<a class="stat-water-row" href="/about#${fact.sourceAnchor}" title="${escape(fact.sourceName)}">${row}</a>`;
 							})
 							.join("")}</div>
           </div>
@@ -1034,7 +973,7 @@ const derivedEveryday = [
 			if (statSource) {
 				const method = card?.dataset.note ?? "";
 				statSource.innerHTML = [
-					method ? escapeHtml(method) : "",
+					method ? escape(method) : "",
 					sourceLinksHtml(id),
 				]
 					.filter(Boolean)

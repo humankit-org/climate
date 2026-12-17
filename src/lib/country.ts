@@ -32,7 +32,6 @@ export interface CountryDetail {
 export interface CountryRow {
   id: string;
   label: string;
-  iso?: string;
   group?: "EU" | "ROW";
   color: string;
   share: number;
@@ -51,8 +50,6 @@ export interface CountryData {
   items: CountryNode[];
   details: Record<string, CountryDetail>;
   table: CountryRow[];
-  sectorColors: Record<string, string>;
-  fuelColors: Record<string, string>;
 }
 
 const EU27 = new Set([
@@ -319,12 +316,10 @@ export function buildCountryData(
 
   const row = (
     item: SourceItem,
-    iso?: string,
     group?: "EU" | "ROW",
   ): CountryRow => ({
     id: slug(item.label),
     label: item.label,
-    iso,
     group,
     color: colorFor(item.label),
     share: item.emissionsShare,
@@ -341,9 +336,9 @@ export function buildCountryData(
   const table = [
     ...byCountry.items
       .filter((item) => item.iso !== "EUU" && item.label !== "Rest of world")
-      .map((item) => row(item, item.iso ?? undefined)),
-    ...byCountry.euItems.map((item) => row(item, undefined, "EU")),
-    ...byCountry.restItems.map((item) => row(item, undefined, "ROW")),
+      .map((item) => row(item)),
+    ...byCountry.euItems.map((item) => row(item, "EU")),
+    ...byCountry.restItems.map((item) => row(item, "ROW")),
   ].sort((a, b) => b.share - a.share);
 
   return {
@@ -353,8 +348,6 @@ export function buildCountryData(
     items,
     details,
     table,
-    sectorColors,
-    fuelColors,
   };
 }
 

@@ -1,5 +1,6 @@
 ---
 import { WARMING_COLORS } from "../lib/colors";
+import { fmtSigned as fmt } from "../lib/format";
 
 interface Segment {
   id: string;
@@ -7,9 +8,6 @@ interface Segment {
   warmingC: number;
   low?: number;
   high?: number;
-  detail?: { label: string; warmingC?: number; shareOfGas?: number; low?: number; high?: number }[];
-  detailNote?: string;
-  detailSource?: { name: string; url?: string };
 }
 interface DriverPoint {
   year: number;
@@ -21,10 +19,6 @@ interface DriverPoint {
   aerosol: number;
   landUse: number;
   net: number;
-  netLow?: number;
-  netHigh?: number;
-  ghg?: number;
-  natural?: number;
 }
 interface Props {
   data: {
@@ -116,15 +110,6 @@ const SHORT_DRIVER: Record<string, string> = {
   "aerosol-cooling": "Aerosols",
   "land-use": "Land use",
 };
-const DRIVER_NOTE: Record<string, string> = {
-  co2: "fossil fuels & land use",
-  ch4: "livestock, leaks, waste",
-  n2o: "fertiliser & industry",
-  fgases: "coolants & foams",
-  "other-warming": "ozone, soot, contrails, water vapour",
-  "aerosol-cooling": "sulphur from coal & oil",
-  "land-use": "reflectivity & irrigation",
-};
 
 type DriverKey =
   | "co2"
@@ -150,7 +135,6 @@ const driverValues = DRIVER_CATEGORIES.map((category) => {
     values: driverPoints.map((point) => point[category.key]),
     color: WARMING_COLORS[category.id] ?? "#8b949e",
     label: segment?.label ?? SHORT_DRIVER[category.id] ?? category.id,
-    note: DRIVER_NOTE[category.id] ?? "",
   };
 });
 
@@ -239,35 +223,22 @@ const lastWithoutAerosols = lastDriver
   ? lastDriver.net - lastDriver.aerosol
   : 0;
 
+// The AR6 sub-source figures for "Other" and "Aerosols" are 2010–2019
+// estimates and do not add up to the 2025 series, so their definitions stay
+// qualitative on the chart (the attribution JSON keeps the details for
+// checking). The tooltip only reads label and value.
 const descriptions = Object.fromEntries(
-  driverValues.map((category) => {
-    const segment = segments.find((item) => item.id === category.id);
-    // The AR6 sub-source figures for "Other" and "Aerosols" are 2010–2019
-    // estimates and do not add up to the 2025 series. Keep the definition
-    // qualitative rather than pairing mismatched periods.
-    const isAggregate =
-      category.id === "other-warming" || category.id === "aerosol-cooling";
-    const aggregateNote =
-      category.id === "other-warming"
-        ? "Ozone, black carbon, contrails and stratospheric water vapour."
-        : category.id === "aerosol-cooling"
-          ? "Aerosol–radiation and aerosol–cloud interactions."
-          : "";
-    return [
-      category.id,
-      {
-        label: segment?.label ?? category.label,
-        value: lastDriver ? lastDriver[category.key] : 0,
-        year: lastDriver?.year ?? 2025,
-        note: segment?.detailNote || aggregateNote,
-        detail: isAggregate ? [] : (segment?.detail ?? []),
-        source: segment?.detailSource ?? null,
-      },
-    ];
-  }),
+	driverValues.map((category) => {
+		const segment = segments.find((item) => item.id === category.id);
+		return [
+			category.id,
+			{
+				label: segment?.label ?? category.label,
+				value: lastDriver ? lastDriver[category.key] : 0,
+			},
+		];
+	}),
 );
-
-const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
 ---
 
 <div class:list={["warming-root", rangeSlider && "has-range"]} data-warming-root>
@@ -542,10 +513,10 @@ const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
 </div>
 
 <script>
+  import { fmtSigned as fmt, escape } from "../lib/format";
   type Description = {
     label: string;
     value: number;
-    year: number;
   };
   type SeriesDatum = [number, number];
   type SeriesConfig = {
@@ -559,8 +530,6 @@ const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
     endYear: number;
   };
 
-  const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
-
   document.querySelectorAll<HTMLElement>("[data-warming-root]").forEach((root) => {
     const dataEl = root.querySelector<HTMLScriptElement>("[data-warming-data]");
     if (!dataEl) return;
@@ -568,11 +537,6 @@ const fmt = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
     const waterfall = root.querySelector<HTMLElement>("[data-wf]");
     const tip = root.querySelector<HTMLElement>("[data-wf-tip]");
     let activeDriver: string | null = null;
-
-    const escape = (value: string) =>
-      value.replace(/[&<>"]/g, (char) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] ?? char,
-      );
 
     const hideDriverTip = () => {
       if (tip) tip.hidden = true;

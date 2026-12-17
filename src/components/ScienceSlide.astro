@@ -8,7 +8,6 @@ interface FuelItem {
 	label: string;
 	short: string;
 	share: number;
-	emissionsMt: number;
 	color: string;
 	use?: UseEntry | null;
 }
@@ -16,7 +15,6 @@ interface GasItem {
 	label: string;
 	short: string;
 	share: number;
-	valueMtCO2e: number;
 	color: string;
 	use?: UseEntry | null;
 }
@@ -31,16 +29,11 @@ interface UseEntry {
 		year: number;
 		license: string;
 	} | null;
-	note: string;
 }
 
 interface Props {
 	fuel: FuelItem[];
-	fuelYear: number;
-	fuelTotal: number;
 	gas: GasItem[];
-	gasYear: number;
-	gasTotal: number;
 	cumulativeExplorer: {
 		id: string;
 		label: string;
@@ -49,7 +42,6 @@ interface Props {
 		pop: number;
 		perCapita: number | null;
 		color: string;
-		detail: string;
 	}[];
 	cumulativeYear: number;
 	cumulativeSourceName: string;
@@ -96,10 +88,6 @@ interface Props {
 		aerosol: number;
 		landUse: number;
 		net: number;
-		netLow?: number;
-		netHigh?: number;
-		ghg?: number;
-		natural?: number;
 	}[];
 	warmingCurrent: {
 		humanInducedWarming: { valueC: number; period: string };
@@ -109,11 +97,7 @@ interface Props {
 
 const {
 	fuel,
-	fuelYear,
-	fuelTotal,
 	gas,
-	gasYear,
-	gasTotal,
 	cumulativeExplorer,
 	cumulativeYear,
 	cumulativeSourceName,
@@ -124,7 +108,6 @@ const {
 	warmingCurrent,
 } = Astro.props;
 
-const gt = (value: number) => `${(value / 1000).toFixed(1)} Gt`;
 const fuelMax = Math.max(...fuel.map((item) => item.share));
 const gasMax = Math.max(...gas.map((item) => item.share));
 ---

@@ -3,48 +3,6 @@
   "metric": "Trade-adjusted (consumption) CO2: emissions embedded in goods are counted where they are consumed, not produced",
   "unit": "share of global total",
   "referenceYear": 2023,
-  "items": [
-    {
-      "label": "China",
-      "share": 0.30218017049691276
-    },
-    {
-      "label": "United States",
-      "share": 0.1511776607957604
-    },
-    {
-      "label": "India",
-      "share": 0.0707845051761699
-    },
-    {
-      "label": "Russia",
-      "share": 0.03913225588737158
-    },
-    {
-      "label": "Japan",
-      "share": 0.031793249677370454
-    },
-    {
-      "label": "Germany",
-      "share": 0.021388890566581362
-    },
-    {
-      "label": "Indonesia",
-      "share": 0.02026684365286305
-    },
-    {
-      "label": "South Korea",
-      "share": 0.019729617142752648
-    },
-    {
-      "label": "Iran",
-      "share": 0.01860837737693576
-    },
-    {
-      "label": "Rest of world",
-      "share": 0.3249384292272822
-    }
-  ],
   "allItems": [
     {
       "label": "China",
