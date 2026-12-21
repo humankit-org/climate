@@ -89,8 +89,11 @@ button {
   color: inherit;
 }
 
-.brandbar .brand a:hover {
+.brandbar .brand a:hover,
+.brandbar .brand a:focus-visible {
   color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .brandbar .brand span {
