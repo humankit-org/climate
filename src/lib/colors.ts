@@ -3,7 +3,7 @@
  * across slides, modes, and reorderings.
  */
 
-export const COUNTRY_COLORS: Record<string, string> = {
+const COUNTRY_COLORS: Record<string, string> = {
   China: "#ef6a5b",
   "United States": "#6cb6ff",
   India: "#eac54f",
@@ -79,7 +79,7 @@ export const FUEL_COLORS: Record<string, string> = {
   "Land-use change": "#57ab5a",
 };
 
-export const GAS_COLORS: Record<string, string> = {
+const GAS_COLORS: Record<string, string> = {
   "Carbon dioxide — fossil fuels & industry": "#ef6a5b",
   "Carbon dioxide — land-use change": "#57ab5a",
   Methane: "#ff9d5c",
@@ -97,7 +97,7 @@ export const WARMING_COLORS: Record<string, string> = {
   "land-use": "#56d4bc",
 };
 
-export const USE_COLORS: Record<string, string> = {
+const USE_COLORS: Record<string, string> = {
   "Electricity & heat": "#6cb6ff",
   Power: "#6cb6ff",
   Industry: "#57ab5a",

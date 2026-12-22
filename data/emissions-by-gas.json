@@ -3,32 +3,32 @@
   "metric": "Global GHG in CO2-equivalents (100-year warming), all incl. land-use-related emissions. F-gases estimated as the residual of total GHG minus fossil CO2, methane and N2O.",
   "unit": "share of global total",
   "referenceYear": 2024,
-  "worldTotalMtCO2e": 59019,
+  "worldTotalMtCO2e": 58716,
   "items": [
     {
       "label": "Carbon dioxide — fossil fuels & industry",
-      "valueMtCO2e": 38599,
-      "share": 0.6540036170782292
+      "valueMtCO2e": 38647,
+      "share": 0.6582146814176798
     },
     {
       "label": "Carbon dioxide — land-use change",
-      "valueMtCO2e": 4586,
-      "share": 0.07769557775266114
+      "valueMtCO2e": 4282,
+      "share": 0.07292990617556536
     },
     {
       "label": "Methane",
       "valueMtCO2e": 9499,
-      "share": 0.16094696841720516
+      "share": 0.16177860315114329
     },
     {
       "label": "Nitrous oxide",
       "valueMtCO2e": 2936,
-      "share": 0.049743026412587175
+      "share": 0.05000005535163917
     },
     {
       "label": "Fluorinated gases (residual estimate)",
-      "valueMtCO2e": 3400,
-      "share": 0.05761081033931735
+      "valueMtCO2e": 3351,
+      "share": 0.05707675390397246
     }
   ],
   "sources": [
@@ -38,7 +38,7 @@
       "url": "https://github.com/owid/co2-data",
       "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
       "license": "CC-BY 4.0",
-      "fetchedAt": "2026-07-27"
+      "fetchedAt": "2026-12-22"
     }
   ]
 }

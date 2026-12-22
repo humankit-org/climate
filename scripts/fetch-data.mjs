@@ -91,7 +91,8 @@ const COLS = [
 async function parseOwidCo2() {
   const latest = new Map(); // iso -> latest row with co2
   const latestConsumption = new Map(); // iso -> latest row with consumption_co2
-  let world = null;
+  let world = null; // latest World row with fossil CO2 + population
+  let worldGas = null; // latest World row with complete GHG gas columns
   let header = null;
   for await (const line of linesOf(OWID_CO2_URL)) {
     if (!header) { header = splitCsvLine(line); continue; }
@@ -100,24 +101,26 @@ async function parseOwidCo2() {
     const iso = get('iso_code');
     const row = {};
     for (const c of COLS) row[c] = c === 'country' || c === 'iso_code' ? get(c) : num(get(c));
-    if (get('country') === 'World') { world = row; continue; }
+    if (get('country') === 'World') {
+      if (row.co2 != null && row.population != null && (!world || row.year > world.year)) world = row;
+      if (
+        row.co2 != null &&
+        row.land_use_change_co2 != null &&
+        row.methane != null &&
+        row.nitrous_oxide != null &&
+        row.total_ghg != null &&
+        (!worldGas || row.year > worldGas.year)
+      ) worldGas = row;
+      continue;
+    }
     if (!/^[A-Z]{3}$/.test(iso) || iso.startsWith('OWID')) continue; // skip aggregates
     if (row.co2 != null && (!latest.get(iso) || row.year > latest.get(iso).year)) latest.set(iso, row);
     if (row.consumption_co2 != null && (!latestConsumption.get(iso) || row.year > latestConsumption.get(iso).year)) {
       latestConsumption.set(iso, row);
     }
   }
-  return { latest, latestConsumption, world };
+  return { latest, latestConsumption, world, worldGas };
 }
-
-const top9PlusRest = (items, valueFn) => {
-  const sorted = [...items].sort((a, b) => valueFn(b) - valueFn(a));
-  const top = sorted.slice(0, 9);
-  const rest = sorted.slice(9);
-  const restVal = rest.reduce((s, x) => s + valueFn(x), 0);
-  const restPop = rest.reduce((s, x) => s + (x.population ?? 0), 0);
-  return [...top, { country: 'Rest of world', iso_code: null, [valueFn.key]: restVal, population: restPop || null }];
-};
 
 /* ------------------------------------------------ 2. OWID sector breakdown */
 
@@ -138,7 +141,7 @@ async function parseSectors() {
   for await (const line of linesOf(OWID_SECTOR_URL)) {
     if (!header) { header = splitCsvLine(line); continue; }
     const f = splitCsvLine(line);
-    const year = Number(f[1] === 'OWID_WRL' ? f[2] : f[2]);
+    const year = Number(f[2]);
     if (f[0] === 'World') {
       if (!world || year > world.year) {
         world = { year };
@@ -188,17 +191,18 @@ async function parseNoaa() {
   let sxy = 0, sxx = 0;
   for (const p of window) { sxy += (p.decDate - mx) * (p.ppm - my); sxx += (p.decDate - mx) ** 2; }
   const trend = sxy / sxx;
-  // decimalDate 2026.5417 ≈ July 2026; convert to ISO month.
+  // decimalDate 2026.5417 ≈ July 2026 (month is 1-based in the file).
   const year = Math.floor(last.decDate);
-  const month = Math.round((last.decDate - year) * 12) + 1;
+  const month = Math.floor((last.decDate - year) * 12) + 1;
   return { last, isoMonth: `${year}-${String(month).padStart(2, '0')}`, trend };
 }
 
 /* ------------------------------------------------------------------ main */
 
 console.log('Fetching OWID CO2 dataset…');
-const { latest, latestConsumption, world } = await parseOwidCo2();
+const { latest, latestConsumption, world, worldGas } = await parseOwidCo2();
 if (!world) throw new Error('World row not found in OWID dataset');
+if (!worldGas) throw new Error('World GHG row with complete gas columns not found in OWID dataset');
 const year = world.year;
 const Mt = 1e6; // dataset CO2 values are in million tonnes
 console.log(`  latest World year: ${year}`);
@@ -302,16 +306,16 @@ const EU27 = new Set([
     ['Other industry', 'other_industry_co2'], ['Land-use change', 'land_use_change_co2'],
   ];
   const fuelMixOf = (rows) => {
-    const sums = FUEL_COLS.map(([label, k]) => [label, rows.reduce((s, r) => s + (r[k] ?? 0), 0)]);
-    const total = sums.reduce((s, [, v]) => s + v, 0);
+    const positive = FUEL_COLS
+      .map(([label, k]) => [label, rows.reduce((s, r) => s + (r[k] ?? 0), 0)])
+      .filter(([, v]) => v > 0);
+    const total = positive.reduce((s, [, v]) => s + v, 0);
     return total > 0
-      ? sums.filter(([, v]) => v > 0).map(([label, v]) => ({ label, share: v / total }))
+      ? positive.map(([label, v]) => ({ label, share: v / total }))
       : null;
   };
-  const SEC_COLS = null; // filled after sector parse (below)
   const items = {};
   const euRows = countries.filter((r) => EU27.has(r.iso_code));
-  const nonEuRows = countries.filter((r) => !EU27.has(r.iso_code));
   for (const r of countries) {
     const fm = fuelMixOf([r]);
     if (fm) items[r.country] = { fuelMix: fm };
@@ -320,25 +324,34 @@ const EU27 = new Set([
   if (euFm) items['European Union'] = { fuelMix: euFm };
   const restRows = globalThis.__restRows ?? [];
   const restFm = fuelMixOf(restRows);
-  if (restFm) items['Rest of world'] = { fuelMix: restFm };;
+  if (restFm) items['Rest of world'] = { fuelMix: restFm };
   // sector mixes added after parseSectors (see below) — this object is finalized there.
   globalThis.__breakdowns = { items, fuelYear: year };
 }
 
 // — cumulative historical —
 {
-  const rows = countries.filter((r) => r.cumulative_co2_including_luc != null);
+  // OWID's country cumulative series sums to slightly less than the World
+  // total (some territories and unallocated emissions have no series), so
+  // assign the world remainder to "Rest of world" to keep shares at 1.
+  const rows = countries
+    .filter((r) => r.cumulative_co2_including_luc != null)
+    .sort((a, b) => b.cumulative_co2_including_luc - a.cumulative_co2_including_luc);
   const total = world.cumulative_co2_including_luc;
-  const top = top9PlusRest(rows, Object.assign((r) => r.cumulative_co2_including_luc, { key: 'cumulative' }));
+  const top = rows.slice(0, 9);
+  const namedShare = top.reduce((s, r) => s + r.cumulative_co2_including_luc / total, 0);
   await writeData('cumulative-by-country.json', {
     title: 'Cumulative historical CO2 emissions by country',
     metric: 'All-time CO2 including land-use change (1750 → latest year), share of world total',
     unit: 'share of global total',
     referenceYear: year,
-    items: top.map((r) => ({
-      label: r.country,
-      share: (r.cumulative_co2_including_luc ?? r.cumulative) / total,
-    })),
+    items: [
+      ...top.map((r) => ({
+        label: r.country,
+        share: r.cumulative_co2_including_luc / total,
+      })),
+      { label: 'Rest of world', share: 1 - namedShare },
+    ],
     sources: [owidSource],
   });
 }
@@ -383,14 +396,16 @@ const EU27 = new Set([
 
 // — by gas (global) —
 {
-  const co2Fossil = world.co2; // GCP
-  const luc = world.land_use_change_co2; // GCP
-  const ch4 = world.methane; // Jones et al., MtCO2e
-  const n2o = world.nitrous_oxide; // Jones et al., MtCO2e
+  // Use the latest World row with complete gas columns: OWID's newest year may
+  // publish CO2 only, leaving methane/N2O/total_ghg null until later.
+  const co2Fossil = worldGas.co2; // GCP
+  const luc = worldGas.land_use_change_co2; // GCP
+  const ch4 = worldGas.methane; // Jones et al., MtCO2e
+  const n2o = worldGas.nitrous_oxide; // Jones et al., MtCO2e
   // F-gases are not a column in this dataset. Estimate as the residual of
   // total GHG (Jones et al.) minus fossil CO2, CH4 and N2O. Cross-checked
   // against EDGAR's ~3 GtCO2e F-gas estimate (2023): consistent.
-  const fgases = world.total_ghg - co2Fossil - ch4 - n2o;
+  const fgases = worldGas.total_ghg - co2Fossil - ch4 - n2o;
   const items = [
     { label: 'Carbon dioxide — fossil fuels & industry', valueMtCO2e: co2Fossil },
     { label: 'Carbon dioxide — land-use change', valueMtCO2e: luc },
@@ -403,7 +418,7 @@ const EU27 = new Set([
     title: 'Greenhouse gas emissions by gas',
     metric: 'Global GHG in CO2-equivalents (100-year warming), all incl. land-use-related emissions. F-gases estimated as the residual of total GHG minus fossil CO2, methane and N2O.',
     unit: 'share of global total',
-    referenceYear: year,
+    referenceYear: worldGas.year,
     worldTotalMtCO2e: Math.round(total),
     items: items.map((x) => ({ label: x.label, valueMtCO2e: Math.round(x.valueMtCO2e), share: x.valueMtCO2e / total })),
     sources: [owidSource],
@@ -447,12 +462,14 @@ const { world: secWorld, byCountry: secByCountry } = await parseSectors();
   const sectorMixOf = (isos) => {
     const rows = isos.map((iso) => secByCountry.get(iso)).filter(Boolean);
     if (!rows.length) return null;
-    const sums = sectorKeys.map((k) => [k, rows.reduce((s, r) => s + (r[k] ?? 0), 0)]);
-    const total = sums.reduce((s, [, v]) => s + v, 0);
+    const positive = sectorKeys
+      .map((k) => [k, rows.reduce((s, r) => s + (r[k] ?? 0), 0)])
+      .filter(([, v]) => v > 0);
+    const total = positive.reduce((s, [, v]) => s + v, 0);
     const years = [...new Set(rows.map((r) => r.year))].sort();
     return total > 0
       ? {
-          sectorMix: sums.filter(([, v]) => v > 0).map(([label, v]) => ({ label, share: v / total })),
+          sectorMix: positive.map(([label, v]) => ({ label, share: v / total })),
           sectorYear: years.at(-1),
           totalMtCO2e: Math.round(total / Mt),
         }
@@ -497,9 +514,9 @@ await writeData('co2-concentration.json', {
 
 /* -------------------------------- 4. HadCRUT5 global temperature series */
 
-const HADCRUT_URL = 'https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.0.2.0/analysis/diagnostics/HadCRUT.5.0.2.0.analysis.summary_series.global.annual.csv';
+const HADCRUT_URL = 'https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.2.0.0/analysis/diagnostics/HadCRUT.5.2.0.0.analysis.summary_series.global.annual.csv';
 const hadcrutSource = {
-  name: 'HadCRUT.5.0.2.0 global annual mean surface temperature anomalies (Met Office Hadley Centre / CRU, Morice et al. 2021)',
+  name: 'HadCRUT.5.2.0.0 global annual mean surface temperature anomalies (Met Office Hadley Centre / CRU, Morice et al. 2021)',
   publisher: 'Met Office Hadley Centre',
   url: 'https://www.metoffice.gov.uk/hadobs/hadcrut5/',
   rawUrl: HADCRUT_URL,
@@ -514,8 +531,10 @@ console.log('Fetching HadCRUT5 temperature series…');
   for await (const line of linesOf(HADCRUT_URL)) {
     if (!header) { header = line; continue; }
     const [y, anomaly] = line.split(',');
+    const year = Number(y);
     const a = Number(anomaly);
-    if (Number.isFinite(a)) rows.push({ year: Number(y), raw: a });
+    // The current calendar year is a partial row until the year closes.
+    if (Number.isFinite(a) && year < new Date().getUTCFullYear()) rows.push({ year, raw: a });
   }
   // Re-baseline from the file's native 1961–1990 reference to 1850–1900 by
   // subtracting this series' own 1850–1900 mean (the standard approach used

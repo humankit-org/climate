@@ -227,6 +227,7 @@ const sectorContributors = Object.fromEntries(
 				const share = valueMt / sector.valueMtCO2e;
 				return {
 					label: name,
+					valueMt,
 					share,
 					mix: mix.share,
 					relative: mix.share / sector.share,
@@ -433,6 +434,10 @@ const statSources = {
 		beyond.sources["eea-ocean"].name,
 		beyond.sources["noaa-oap"].name,
 	]),
+	water: sourceLinkList([
+		waterFacts.sources["fao-aquastat"].name,
+		waterFacts.sources["un-water"].name,
+	]),
 };
 const personPlace: Record<string, string> = {
 	"European Union": "the EU",
@@ -516,6 +521,8 @@ const derivedEveryday = [
 	title="HumanKit Climate Atlas — what actually drives climate change"
 	description="Greenhouse gas emissions in proportion: by country, source, sector and gas; warming attribution by driver; everyday actions; beyond-carbon pressures; sourced, emulated live estimates."
 >
+	<h1 class="sr-only">HumanKit Climate Atlas — global greenhouse gas emissions and warming drivers</h1>
+
 	<nav class="minimap" aria-label="Slide navigation" data-minimap>
 		{tabs.map((tab) => (
 			<div class="mm-group" data-tab={tab.id}>
@@ -775,7 +782,10 @@ const derivedEveryday = [
 			}));
 			let last = 0;
 			const tick = (time: number) => {
-				if (time - last > 250) {
+				// Only update counters while the Stats slide is active; the
+				// animation frame check itself is negligible, the locale
+				// formatting of five large numbers is not.
+				if (activeSlide?.id === "slide-stats" && time - last > 250) {
 					last = time;
 					const now = Date.now();
 					counters.forEach((counter) => {
@@ -914,19 +924,6 @@ const derivedEveryday = [
           </div>
         </div>`;
 			}
-			if (key === "ocean") {
-				const data = charts.ocean;
-				const max = Math.max(...data.points.map((point) => point.value), 1);
-				return `<div class="stat-chart">
-          <div class="stat-chart-head"><span>Hydrogen ions relative to 1750</span><span>index</span></div>
-          <div class="stat-ocean-bars">${data.points
-						.map(
-							(point) =>
-								`<div class="stat-ocean-bar"><span class="stat-ocean-bar-track"><span style="height:${(point.value / max) * 100}%"></span></span><b>${point.value}</b><small>${point.label}</small></div>`,
-						)
-						.join("")}</div>
-        </div>`;
-			}
 			const data = charts.co2;
 			const above = Math.round((data.ppm / data.preindustrial - 1) * 100);
 			return `<div class="stat-mini-grid">
@@ -946,6 +943,7 @@ const derivedEveryday = [
 		const statClose = document.querySelector<HTMLElement>("[data-stat-close]");
 		const statCardSlot =
 			document.querySelector<HTMLElement>("[data-stat-card]");
+		let statReturnFocus: HTMLElement | null = null;
 		let statCardHome: {
 			card: HTMLElement;
 			placeholder: HTMLElement;
@@ -960,11 +958,18 @@ const derivedEveryday = [
 			statOverlay.hidden = true;
 			statModal?.classList.remove("is-water");
 			document.body.classList.remove("stat-open");
+			statReturnFocus?.focus({ preventScroll: true });
+			statReturnFocus = null;
 		};
 		const openStat = (id: string, card?: HTMLElement) => {
 			if (!statOverlay || !statOverlay.hidden) return;
 			const fact = statFacts[id];
 			if (!fact) return;
+			statReturnFocus =
+				card ??
+				(document.activeElement instanceof HTMLElement
+					? document.activeElement
+					: null);
 			if (statBody) {
 				statBody.innerHTML =
 					fact.body.map((paragraph) => `<p>${paragraph}</p>`).join("") +
@@ -1011,8 +1016,34 @@ const derivedEveryday = [
 			if (event.target === statOverlay) closeStat();
 		});
 		document.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && statOverlay && !statOverlay.hidden)
+			if (!statOverlay || statOverlay.hidden) return;
+			if (event.key === "Escape") {
 				closeStat();
+				return;
+			}
+			if (event.key !== "Tab" || !statModal) return;
+			const focusable = [
+				...statModal.querySelectorAll<HTMLElement>(
+					'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+				),
+			].filter(
+				(element) =>
+					!element.hasAttribute("disabled") &&
+					element.getClientRects().length > 0,
+			);
+			if (!focusable.length) return;
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			const activeInside = statModal.contains(document.activeElement);
+			if (event.shiftKey) {
+				if (!activeInside || document.activeElement === first) {
+					event.preventDefault();
+					last.focus();
+				}
+			} else if (!activeInside || document.activeElement === last) {
+				event.preventDefault();
+				first.focus();
+			}
 		});
 
 		// ---------- deck navigation ----------
@@ -1062,7 +1093,7 @@ const derivedEveryday = [
 			dots.forEach((dot) => {
 				const isActive = dot.dataset.target === slide.dataset.slide;
 				dot.classList.toggle("active", isActive);
-				if (isActive) dot.setAttribute("aria-current", "true");
+				if (isActive) dot.setAttribute("aria-current", "page");
 				else dot.removeAttribute("aria-current");
 			});
 

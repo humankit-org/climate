@@ -229,6 +229,12 @@ const compactBars = [...items].sort(
     const zoomForShare = (share: number) => Math.min(1.55, 1.15 + 0.55 * (1 - share / 0.23));
 
     const renderRing = () => {
+      const active = document.activeElement as HTMLElement | null;
+      const activeArc =
+        active && svg.contains(active)
+          ? active.closest<HTMLElement>(".arc")
+          : null;
+      const focusId = activeArc?.dataset.id ?? null;
       const items = ringItems();
       const outer = buildArcs(
         items.map((item) => ({
@@ -294,6 +300,12 @@ const compactBars = [...items].sort(
         <g class="ring ring-outer">${outer.map((arc) => renderPath(arc, "outer")).join("")}</g>
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
+      if (focusId) {
+        const nextArc = svg.querySelector<SVGElement>(
+          `.arc.outer[data-id="${CSS.escape(focusId)}"]`,
+        );
+        nextArc?.focus({ preventScroll: true });
+      }
       if (innerLabel) {
         innerLabel.textContent = expanded
           ? `share of ${expanded.label} population`
@@ -474,6 +486,12 @@ const compactBars = [...items].sort(
       const ratio = group.pop > 0 ? group.share / group.pop : 0;
       const count = group.memberCount ?? group.members?.length ?? 0;
       const noun = group.group === "EU" ? "member states" : "countries";
+      // Sort by displayed cumulative share, but keep the remainder bundle last.
+      const members = [...(group.members ?? [])].sort(
+        (a, b) =>
+          Number(a.label === "Other countries") -
+            Number(b.label === "Other countries") || b.share - a.share,
+      );
       return `
       <div class="panel-kicker">Group · ${count} ${noun}</div>
       <h4>${escape(group.label)}</h4>
@@ -488,7 +506,7 @@ const compactBars = [...items].sort(
           ? "All members are listed."
           : "Largest members plus a remainder bundle."
       }</p>
-      <div class="ce-list">${(group.members ?? [])
+      <div class="ce-list">${members
         .map(
           (item) => `<button type="button" class="ce-row" data-ce-select="${item.id}">
             <span class="swatch" style="background:${item.color}"></span>

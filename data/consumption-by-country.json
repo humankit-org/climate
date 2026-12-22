@@ -2,607 +2,607 @@
   "title": "Consumption-based CO2 emissions by country",
   "metric": "Trade-adjusted (consumption) CO2: emissions embedded in goods are counted where they are consumed, not produced",
   "unit": "share of global total",
-  "referenceYear": 2023,
+  "referenceYear": 2024,
   "allItems": [
     {
       "label": "China",
       "iso": "CHN",
-      "share": 0.30218017049691276
+      "share": 0.30056092431033027
     },
     {
       "label": "United States",
       "iso": "USA",
-      "share": 0.1511776607957604
+      "share": 0.15029013350183465
     },
     {
       "label": "India",
       "iso": "IND",
-      "share": 0.0707845051761699
+      "share": 0.07339487032324513
     },
     {
       "label": "Russia",
       "iso": "RUS",
-      "share": 0.03913225588737158
+      "share": 0.04040790732614859
     },
     {
       "label": "Japan",
       "iso": "JPN",
-      "share": 0.031793249677370454
-    },
-    {
-      "label": "Germany",
-      "iso": "DEU",
-      "share": 0.021388890566581362
+      "share": 0.03181754404360247
     },
     {
       "label": "Indonesia",
       "iso": "IDN",
-      "share": 0.02026684365286305
+      "share": 0.020988836561829368
     },
     {
-      "label": "South Korea",
-      "iso": "KOR",
-      "share": 0.019729617142752648
+      "label": "Germany",
+      "iso": "DEU",
+      "share": 0.020866516790685713
     },
     {
       "label": "Iran",
       "iso": "IRN",
-      "share": 0.01860837737693576
+      "share": 0.019149211219589932
+    },
+    {
+      "label": "South Korea",
+      "iso": "KOR",
+      "share": 0.019144823932513044
     },
     {
       "label": "Saudi Arabia",
       "iso": "SAU",
-      "share": 0.018205471410696082
+      "share": 0.0174377001785957
     },
     {
       "label": "Mexico",
       "iso": "MEX",
-      "share": 0.01572460492128095
+      "share": 0.01586448525602511
     },
     {
       "label": "Canada",
       "iso": "CAN",
-      "share": 0.014471410389925077
+      "share": 0.014446342996172166
     },
     {
       "label": "United Kingdom",
       "iso": "GBR",
-      "share": 0.013557301475224218
-    },
-    {
-      "label": "Turkey",
-      "iso": "TUR",
-      "share": 0.013444050274849167
+      "share": 0.013637592151998806
     },
     {
       "label": "Brazil",
       "iso": "BRA",
-      "share": 0.013081056380700378
+      "share": 0.013204326858405831
+    },
+    {
+      "label": "Turkey",
+      "iso": "TUR",
+      "share": 0.013192627426200799
     },
     {
       "label": "Italy",
       "iso": "ITA",
-      "share": 0.011940445065249416
+      "share": 0.011563922979657753
     },
     {
       "label": "France",
       "iso": "FRA",
-      "share": 0.01133806223661407
+      "share": 0.011001798373806519
     },
     {
       "label": "Australia",
       "iso": "AUS",
-      "share": 0.010357962022800591
+      "share": 0.010188770614558208
     },
     {
       "label": "South Africa",
       "iso": "ZAF",
-      "share": 0.009056227286614515
+      "share": 0.009672698726514047
     },
     {
       "label": "Thailand",
       "iso": "THA",
-      "share": 0.008504750441141117
+      "share": 0.008503997191032554
     },
     {
       "label": "Taiwan",
       "iso": "TWN",
-      "share": 0.0082051315735969
+      "share": 0.008133423194538244
     },
     {
       "label": "Malaysia",
       "iso": "MYS",
-      "share": 0.007974287273790884
+      "share": 0.00805952913924325
     },
     {
       "label": "Poland",
       "iso": "POL",
-      "share": 0.007622148127281878
-    },
-    {
-      "label": "Spain",
-      "iso": "ESP",
-      "share": 0.007253615528568178
+      "share": 0.007656478181179782
     },
     {
       "label": "Egypt",
       "iso": "EGY",
-      "share": 0.007053582012447388
+      "share": 0.007273459741467384
+    },
+    {
+      "label": "Spain",
+      "iso": "ESP",
+      "share": 0.007120401367785035
     },
     {
       "label": "United Arab Emirates",
       "iso": "ARE",
-      "share": 0.006904398814116036
+      "share": 0.007079618913070323
     },
     {
       "label": "Vietnam",
       "iso": "VNM",
-      "share": 0.006896605661964398
-    },
-    {
-      "label": "Pakistan",
-      "iso": "PAK",
-      "share": 0.006126141241029976
-    },
-    {
-      "label": "Kazakhstan",
-      "iso": "KAZ",
-      "share": 0.005918815561110155
+      "share": 0.006960113627975993
     },
     {
       "label": "Philippines",
       "iso": "PHL",
-      "share": 0.0058892015829339305
+      "share": 0.006350170352286738
+    },
+    {
+      "label": "Pakistan",
+      "iso": "PAK",
+      "share": 0.006185881627407577
+    },
+    {
+      "label": "Kazakhstan",
+      "iso": "KAZ",
+      "share": 0.006148603483754278
     },
     {
       "label": "Belgium",
       "iso": "BEL",
-      "share": 0.00547204528133126
+      "share": 0.0054240112910557995
     },
     {
       "label": "Singapore",
       "iso": "SGP",
-      "share": 0.0052026527110608945
-    },
-    {
-      "label": "Argentina",
-      "iso": "ARG",
-      "share": 0.005167583526378525
+      "share": 0.005198686849106989
     },
     {
       "label": "Bangladesh",
       "iso": "BGD",
-      "share": 0.004671966882220616
+      "share": 0.005060059614677546
+    },
+    {
+      "label": "Argentina",
+      "iso": "ARG",
+      "share": 0.004773947792663436
     },
     {
       "label": "Ukraine",
       "iso": "UKR",
-      "share": 0.004628742720465282
+      "share": 0.004383203312815639
     },
     {
       "label": "Netherlands",
       "iso": "NLD",
-      "share": 0.004179022175943268
+      "share": 0.004236794852249831
     },
     {
       "label": "Hong Kong",
       "iso": "HKG",
-      "share": 0.004012471381388265
+      "share": 0.004077638425460614
     },
     {
       "label": "Nigeria",
       "iso": "NGA",
-      "share": 0.003709651754924624
-    },
-    {
-      "label": "Kuwait",
-      "iso": "KWT",
-      "share": 0.003405217832658144
-    },
-    {
-      "label": "Switzerland",
-      "iso": "CHE",
-      "share": 0.003293441764654653
+      "share": 0.0035073738844667284
     },
     {
       "label": "Colombia",
       "iso": "COL",
-      "share": 0.002907541569717302
+      "share": 0.0033367111764758643
     },
     {
-      "label": "Venezuela",
-      "iso": "VEN",
-      "share": 0.002797630291692953
+      "label": "Switzerland",
+      "iso": "CHE",
+      "share": 0.0032179509023945903
+    },
+    {
+      "label": "Kuwait",
+      "iso": "KWT",
+      "share": 0.003153383281263043
     },
     {
       "label": "Czechia",
       "iso": "CZE",
-      "share": 0.002783964442741331
+      "share": 0.00261338826179963
     },
     {
       "label": "Israel",
       "iso": "ISR",
-      "share": 0.002458182850116614
-    },
-    {
-      "label": "Chile",
-      "iso": "CHL",
-      "share": 0.0024536461222569106
+      "share": 0.002587202504340725
     },
     {
       "label": "Oman",
       "iso": "OMN",
-      "share": 0.0023201327262876016
+      "share": 0.002334754142916567
     },
     {
-      "label": "Qatar",
-      "iso": "QAT",
-      "share": 0.0022886261254459798
+      "label": "Chile",
+      "iso": "CHL",
+      "share": 0.0023273040327860036
+    },
+    {
+      "label": "Venezuela",
+      "iso": "VEN",
+      "share": 0.002234619144161701
     },
     {
       "label": "Peru",
       "iso": "PER",
-      "share": 0.00219555362260642
+      "share": 0.0021528886767293747
+    },
+    {
+      "label": "Qatar",
+      "iso": "QAT",
+      "share": 0.0021346497034097365
     },
     {
       "label": "Romania",
       "iso": "ROU",
-      "share": 0.0021779355322064675
+      "share": 0.002109650444971625
     },
     {
       "label": "Austria",
       "iso": "AUT",
-      "share": 0.0021283376852985437
+      "share": 0.0020664949922153254
     },
     {
       "label": "Morocco",
       "iso": "MAR",
-      "share": 0.0019458944268914513
+      "share": 0.001937497714954648
     },
     {
       "label": "Greece",
       "iso": "GRC",
-      "share": 0.0018701060222167736
-    },
-    {
-      "label": "Belarus",
-      "iso": "BLR",
-      "share": 0.001740878859930865
+      "share": 0.0018931557631775553
     },
     {
       "label": "Sweden",
       "iso": "SWE",
-      "share": 0.0017178890610835334
+      "share": 0.0017446226415745122
+    },
+    {
+      "label": "Belarus",
+      "iso": "BLR",
+      "share": 0.0017278460972805034
     },
     {
       "label": "Hungary",
       "iso": "HUN",
-      "share": 0.001578892625921822
-    },
-    {
-      "label": "Denmark",
-      "iso": "DNK",
-      "share": 0.001376910821763123
+      "share": 0.001544380237065264
     },
     {
       "label": "Ecuador",
       "iso": "ECU",
-      "share": 0.0013609626925385214
+      "share": 0.0013837889742509021
     },
     {
-      "label": "Finland",
-      "iso": "FIN",
-      "share": 0.0013209949550751219
-    },
-    {
-      "label": "Portugal",
-      "iso": "PRT",
-      "share": 0.0013209392897026101
-    },
-    {
-      "label": "Nepal",
-      "iso": "NPL",
-      "share": 0.0013159015734903014
+      "label": "Denmark",
+      "iso": "DNK",
+      "share": 0.001319773213129026
     },
     {
       "label": "Sri Lanka",
       "iso": "LKA",
-      "share": 0.0012925221170353878
+      "share": 0.0013000166247827917
     },
     {
-      "label": "New Zealand",
-      "iso": "NZL",
-      "share": 0.0011521618802471396
+      "label": "Portugal",
+      "iso": "PRT",
+      "share": 0.001291904282640623
     },
     {
-      "label": "Azerbaijan",
-      "iso": "AZE",
-      "share": 0.0011366312413163757
+      "label": "Nepal",
+      "iso": "NPL",
+      "share": 0.0012828813714824965
     },
     {
-      "label": "Ireland",
-      "iso": "IRL",
-      "share": 0.0011365199105713524
-    },
-    {
-      "label": "Dominican Republic",
-      "iso": "DOM",
-      "share": 0.001125498166814036
+      "label": "Finland",
+      "iso": "FIN",
+      "share": 0.0012758451563591867
     },
     {
       "label": "Cambodia",
       "iso": "KHM",
-      "share": 0.001087256055898499
+      "share": 0.0012215973174084932
+    },
+    {
+      "label": "New Zealand",
+      "iso": "NZL",
+      "share": 0.0011467375070965751
+    },
+    {
+      "label": "Dominican Republic",
+      "iso": "DOM",
+      "share": 0.0011175441125849607
+    },
+    {
+      "label": "Azerbaijan",
+      "iso": "AZE",
+      "share": 0.0010833839779863044
+    },
+    {
+      "label": "Ireland",
+      "iso": "IRL",
+      "share": 0.001074361066828178
     },
     {
       "label": "Norway",
       "iso": "NOR",
-      "share": 0.001084639783390449
+      "share": 0.001057915638539972
     },
     {
       "label": "Mongolia",
       "iso": "MNG",
-      "share": 0.0010188154803953652
+      "share": 0.0009839388042435279
     },
     {
       "label": "Bulgaria",
       "iso": "BGR",
-      "share": 0.0009827721516940406
-    },
-    {
-      "label": "Slovakia",
-      "iso": "SVK",
-      "share": 0.0009751181629736818
-    },
-    {
-      "label": "Kenya",
-      "iso": "KEN",
-      "share": 0.00097358736522961
+      "share": 0.0009543867007256273
     },
     {
       "label": "Jordan",
       "iso": "JOR",
-      "share": 0.0008855525786023587
+      "share": 0.0009431011635278482
+    },
+    {
+      "label": "Slovakia",
+      "iso": "SVK",
+      "share": 0.0009400659334746558
+    },
+    {
+      "label": "Kenya",
+      "iso": "KEN",
+      "share": 0.0009070647048963091
     },
     {
       "label": "Tunisia",
       "iso": "TUN",
-      "share": 0.0008399626385152774
+      "share": 0.0008465256618353624
     },
     {
       "label": "Ghana",
       "iso": "GHA",
-      "share": 0.0007340314346255148
-    },
-    {
-      "label": "Tanzania",
-      "iso": "TZA",
-      "share": 0.0007177493131658429
-    },
-    {
-      "label": "Bolivia",
-      "iso": "BOL",
-      "share": 0.0007132960833649071
+      "share": 0.0007553032022366889
     },
     {
       "label": "Guatemala",
       "iso": "GTM",
-      "share": 0.00070831403252511
+      "share": 0.0007489016261245012
     },
     {
-      "label": "Croatia",
-      "iso": "HRV",
-      "share": 0.0006599408238124439
+      "label": "Bolivia",
+      "iso": "BOL",
+      "share": 0.0007321526748309758
     },
     {
       "label": "Ethiopia",
       "iso": "ETH",
-      "share": 0.0006469986247034739
+      "share": 0.0006585621425413018
     },
     {
-      "label": "Trinidad and Tobago",
-      "iso": "TTO",
-      "share": 0.0006221162031907446
+      "label": "Tanzania",
+      "iso": "TZA",
+      "share": 0.0006582862125364661
+    },
+    {
+      "label": "Croatia",
+      "iso": "HRV",
+      "share": 0.0006536229954547431
     },
     {
       "label": "Bahrain",
       "iso": "BHR",
-      "share": 0.00061410038954906
-    },
-    {
-      "label": "Lithuania",
-      "iso": "LTU",
-      "share": 0.0005710432239112611
-    },
-    {
-      "label": "Slovenia",
-      "iso": "SVN",
-      "share": 0.0005492780632591869
+      "share": 0.0006092534506771668
     },
     {
       "label": "Panama",
       "iso": "PAN",
-      "share": 0.0005432105376554116
+      "share": 0.0005713130750122618
     },
     {
       "label": "Kyrgyzstan",
       "iso": "KGZ",
-      "share": 0.0005341927473085166
+      "share": 0.0005703197269948534
+    },
+    {
+      "label": "Lithuania",
+      "iso": "LTU",
+      "share": 0.0005606345838251212
     },
     {
       "label": "Senegal",
       "iso": "SEN",
-      "share": 0.0005297395175075806
+      "share": 0.0005472519785905911
+    },
+    {
+      "label": "Slovenia",
+      "iso": "SVN",
+      "share": 0.0005457067705635113
+    },
+    {
+      "label": "Trinidad and Tobago",
+      "iso": "TTO",
+      "share": 0.000537815172425211
     },
     {
       "label": "Cote d'Ivoire",
       "iso": "CIV",
-      "share": 0.0004972309399607485
-    },
-    {
-      "label": "Georgia",
-      "iso": "GEO",
-      "share": 0.0004276770570073811
-    },
-    {
-      "label": "Zimbabwe",
-      "iso": "ZWE",
-      "share": 0.000426396753439612
-    },
-    {
-      "label": "Laos",
-      "iso": "LAO",
-      "share": 0.0004126195737429666
-    },
-    {
-      "label": "Costa Rica",
-      "iso": "CRI",
-      "share": 0.00040891782647093863
+      "share": 0.0005249292411993852
     },
     {
       "label": "Botswana",
       "iso": "BWA",
-      "share": 0.0004038244448861182
+      "share": 0.00046367278012586553
+    },
+    {
+      "label": "Zimbabwe",
+      "iso": "ZWE",
+      "share": 0.0004452682488033262
+    },
+    {
+      "label": "Georgia",
+      "iso": "GEO",
+      "share": 0.00043056117954558477
+    },
+    {
+      "label": "Costa Rica",
+      "iso": "CRI",
+      "share": 0.00041894452634200295
     },
     {
       "label": "Mozambique",
       "iso": "MOZ",
-      "share": 0.0004015699972993944
-    },
-    {
-      "label": "Malta",
-      "iso": "MLT",
-      "share": 0.00039789608271362226
-    },
-    {
-      "label": "Latvia",
-      "iso": "LVA",
-      "share": 0.00037190035375065896
-    },
-    {
-      "label": "Paraguay",
-      "iso": "PRY",
-      "share": 0.00036530400710802266
+      "share": 0.0004043478290861958
     },
     {
       "label": "Tajikistan",
       "iso": "TJK",
-      "share": 0.00036240940773741437
+      "share": 0.00039849811298367955
+    },
+    {
+      "label": "Paraguay",
+      "iso": "PRY",
+      "share": 0.0003907720728482807
+    },
+    {
+      "label": "Malta",
+      "iso": "MLT",
+      "share": 0.0003893924228241023
+    },
+    {
+      "label": "Latvia",
+      "iso": "LVA",
+      "share": 0.0003611647833294129
     },
     {
       "label": "Zambia",
       "iso": "ZMB",
-      "share": 0.00035361427888056597
+      "share": 0.000338648894934822
     },
     {
       "label": "Estonia",
       "iso": "EST",
-      "share": 0.00035027435652986404
+      "share": 0.00033495143287002395
     },
     {
       "label": "El Salvador",
       "iso": "SLV",
-      "share": 0.0003132568838095844
-    },
-    {
-      "label": "Uruguay",
-      "iso": "URY",
-      "share": 0.00030009202321056765
+      "share": 0.000326149265715766
     },
     {
       "label": "Honduras",
       "iso": "HND",
-      "share": 0.00029107423286367246
+      "share": 0.00031392556650154565
+    },
+    {
+      "label": "Uruguay",
+      "iso": "URY",
+      "share": 0.00030236409929893096
     },
     {
       "label": "Cameroon",
       "iso": "CMR",
-      "share": 0.00028901461408073964
+      "share": 0.0002837940099734901
     },
     {
       "label": "Namibia",
       "iso": "NAM",
-      "share": 0.00026847409162392285
-    },
-    {
-      "label": "Brunei",
-      "iso": "BRN",
-      "share": 0.0002470429232069188
-    },
-    {
-      "label": "Uganda",
-      "iso": "UGA",
-      "share": 0.00024498330442398596
+      "share": 0.00027772354986710526
     },
     {
       "label": "Togo",
       "iso": "TGO",
-      "share": 0.0002406692380543293
-    },
-    {
-      "label": "Cyprus",
-      "iso": "CYP",
-      "share": 0.00024002908627044478
+      "share": 0.0002536900464459182
     },
     {
       "label": "Benin",
       "iso": "BEN",
-      "share": 0.00023474087588183336
+      "share": 0.00024508103029504514
+    },
+    {
+      "label": "Brunei",
+      "iso": "BRN",
+      "share": 0.0002445843562863409
+    },
+    {
+      "label": "Cyprus",
+      "iso": "CYP",
+      "share": 0.00023390586509920036
+    },
+    {
+      "label": "Uganda",
+      "iso": "UGA",
+      "share": 0.00023153286705761357
     },
     {
       "label": "Jamaica",
       "iso": "JAM",
-      "share": 0.00023195760725624843
+      "share": 0.00022151660788207863
     },
     {
       "label": "Mauritius",
       "iso": "MUS",
-      "share": 0.0002202400463425359
-    },
-    {
-      "label": "Armenia",
-      "iso": "ARM",
-      "share": 0.0002135880343273879
-    },
-    {
-      "label": "Luxembourg",
-      "iso": "LUX",
-      "share": 0.0002040692556278874
+      "share": 0.00022027492286031807
     },
     {
       "label": "Nicaragua",
       "iso": "NIC",
-      "share": 0.00019964385851320736
+      "share": 0.0002199989928554824
     },
     {
-      "label": "Madagascar",
-      "iso": "MDG",
-      "share": 0.00017865801307629696
+      "label": "Luxembourg",
+      "iso": "LUX",
+      "share": 0.00019969054449957686
+    },
+    {
+      "label": "Armenia",
+      "iso": "ARM",
+      "share": 0.00019839367347684918
     },
     {
       "label": "Guinea",
       "iso": "GIN",
-      "share": 0.00017810135935117998
+      "share": 0.00019497214141688682
     },
     {
-      "label": "Burkina Faso",
-      "iso": "BFA",
-      "share": 0.00016145741297018205
+      "label": "Madagascar",
+      "iso": "MDG",
+      "share": 0.0001743049840546949
     },
     {
       "label": "Albania",
       "iso": "ALB",
-      "share": 0.00014979551742898118
+      "share": 0.0001565626847437611
+    },
+    {
+      "label": "Burkina Faso",
+      "iso": "BFA",
+      "share": 0.00015206502566493963
+    },
+    {
+      "label": "Laos",
+      "iso": "LAO",
+      "share": 0.00010601230785786573
     },
     {
       "label": "Rwanda",
       "iso": "RWA",
-      "share": 0.00009788755756182214
+      "share": 0.00009486473566250452
     },
     {
       "label": "Malawi",
       "iso": "MWI",
-      "share": 0.00008998307466516094
+      "share": 0.00008655924251695074
     }
   ],
   "sources": [
@@ -612,7 +612,7 @@
       "url": "https://github.com/owid/co2-data",
       "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
       "license": "CC-BY 4.0",
-      "fetchedAt": "2026-07-27"
+      "fetchedAt": "2026-12-22"
     }
   ]
 }

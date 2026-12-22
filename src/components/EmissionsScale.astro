@@ -134,6 +134,7 @@ const sliderValue =
       return (
         <div
           class:list={["evx-row", item.valueKg > initialMax && "is-over"]}
+          data-id={item.id}
           data-value={item.valueKg}
           data-category={item.category}
         >
@@ -332,12 +333,14 @@ const sliderValue =
     // When the chart is partly above or below the viewport, disable its own
     // scrolling so the wheel/touch scrolls the page to reveal the chart.
     const chartFullyVisible = () => {
+      // Allow a few pixels of sub-pixel/scroll-padding drift so a chart that
+      // visually fills the viewport still owns wheel scaling.
       const rect = root.getBoundingClientRect();
       return (
         rect.width > 0 &&
         rect.height > 0 &&
-        rect.top >= -1 &&
-        rect.bottom <= window.innerHeight + 1
+        rect.top >= -4 &&
+        rect.bottom <= window.innerHeight + 4
       );
     };
 

@@ -23,8 +23,6 @@ interface DriverPoint {
 interface Props {
   data: {
     segments: Segment[];
-    observedWarmingC: { value: number; low: number; high: number };
-    totalHumanInfluenceC: { value: number; low: number; high: number };
     referencePeriod: string;
   };
   current: {
@@ -208,8 +206,6 @@ const negativeAreas = driverValues
     return area;
   });
 
-const positiveTotal = positiveBase[positiveBase.length - 1] ?? 0;
-const negativeTotal = negativeBase[negativeBase.length - 1] ?? 0;
 const netPoints = driverPoints
   .map((point) => `${dx(point.year).toFixed(1)},${dy(point.net).toFixed(1)}`)
   .join(" ");

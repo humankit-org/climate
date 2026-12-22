@@ -70,7 +70,6 @@ const screenReaderRows = data.items
 		<button type="button" class="group-open" data-group-open hidden>
 			See components →
 		</button>
-		<div class="ring-selection" data-ring-selection hidden></div>
 		<div class="ring-wrap">
 			<svg
 				class="country-svg"
@@ -384,9 +383,6 @@ const screenReaderRows = data.items
 				"[data-axis-label-detail]",
 			);
 			const innerLabel = root.querySelector<HTMLElement>(".rc-inner strong");
-			const selectionBadge = root.querySelector<HTMLElement>(
-				"[data-ring-selection]",
-			);
 			const tip = root.querySelector<HTMLElement>("[data-ring-tip]");
 			const panel = root.querySelector<HTMLElement>("[data-panel-content]");
 			const consumptionNote = root.querySelector<HTMLElement>(
@@ -464,6 +460,12 @@ const screenReaderRows = data.items
 			};
 
 			const renderRing = () => {
+				const active = document.activeElement as HTMLElement | null;
+				const activeArc =
+					active && svg.contains(active)
+						? active.closest<HTMLElement>(".arc")
+						: null;
+				const focusId = activeArc?.dataset.id ?? null;
 				const visible = visibleNodes();
 				const outer = buildArcs(
 					visible.map(({ node }) => ({
@@ -547,6 +549,12 @@ const screenReaderRows = data.items
         <g class="ring ring-outer">${outer.map((arc) => renderPath(arc, "outer")).join("")}</g>
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
+				if (focusId) {
+					const nextArc = svg.querySelector<HTMLElement>(
+						`.arc.outer[data-id="${CSS.escape(focusId)}"]`,
+					);
+					nextArc?.focus({ preventScroll: true });
+				}
 
 				if (axisTitle) axisTitle.textContent = "Outer ring";
 				if (axisDetail) {
@@ -561,7 +569,6 @@ const screenReaderRows = data.items
 						? `share of ${expanded.label} population`
 						: "share of world population";
 				}
-				if (selectionBadge) selectionBadge.hidden = true;
 			};
 
 			const animateAngles = (toOuter: number, toInner: number) => {
@@ -795,12 +802,14 @@ const screenReaderRows = data.items
 			};
 
 			const groupListHTML = (group: Node, query = "") => {
+				const listValue = (row: CountryRow) =>
+					mode === "consumed" ? (row.trade ?? row.share) : row.share;
 				const rows = data.table
 					.filter((row) => row.group === group.group)
 					.filter((row) =>
 						row.label.toLowerCase().includes(query.toLowerCase()),
 					)
-					.sort((a, b) => b.share - a.share);
+					.sort((a, b) => listValue(b) - listValue(a));
 				const shown = query ? rows : rows.slice(0, 30);
 				return {
 					rows: shown.map(rowHTML).join(""),
@@ -811,11 +820,13 @@ const screenReaderRows = data.items
 
 			const groupHTML = (group: Node) => {
 				const share = valueOf(group);
-				const members = ringMembers(group);
 				const count = group.memberCount ?? group.members?.length ?? 0;
 				const noun = group.group === "EU" ? "member states" : "countries";
-				const pop = sum(members.map((node) => node.pop));
-				const mt = sum(members.map((node) => node.mt));
+				// Use the group node's own totals: for Rest of world this includes
+				// unallocated international aviation & shipping, which are not in
+				// any single member's country series.
+				const pop = group.pop;
+				const mt = group.mt;
 				const ratio = pop > 0 ? share / pop : 0;
 				const list = groupListHTML(group, groupQuery);
 				return `
@@ -858,7 +869,7 @@ const screenReaderRows = data.items
           ${expanded ? `<span>${escape(expanded.label)}</span><span class="crumb-sep">/</span>` : ""}
           <span class="crumb-current">${escape(node.label)}</span>
         </div>
-        <div class="panel-kicker">${node.group ? "Group detail" : "Country detail"}</div>
+        <div class="panel-kicker">${isGroupNode(node) ? "Group detail" : "Country detail"}</div>
         <h2>${escape(node.label)}</h2>
         <div class="stat-grid">
           <div class="stat"><b>${pct(share)}</b><span>${

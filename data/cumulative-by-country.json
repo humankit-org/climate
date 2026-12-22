@@ -2,47 +2,47 @@
   "title": "Cumulative historical CO2 emissions by country",
   "metric": "All-time CO2 including land-use change (1750 → latest year), share of world total",
   "unit": "share of global total",
-  "referenceYear": 2024,
+  "referenceYear": 2025,
   "items": [
     {
       "label": "United States",
-      "share": 0.20372201860127964
+      "share": 0.1982587259095539
     },
     {
       "label": "China",
-      "share": 0.13070919516115595
+      "share": 0.12583438691234528
     },
     {
       "label": "Russia",
-      "share": 0.08250782276640133
+      "share": 0.07680842237267613
     },
     {
       "label": "Brazil",
-      "share": 0.05067930096782515
-    },
-    {
-      "label": "India",
-      "share": 0.03837629216818401
+      "share": 0.048552550974248064
     },
     {
       "label": "Germany",
-      "share": 0.03449295344537447
+      "share": 0.034823391738393675
+    },
+    {
+      "label": "India",
+      "share": 0.034023078551577525
     },
     {
       "label": "Indonesia",
-      "share": 0.0315960293355898
+      "share": 0.03183529740606419
     },
     {
       "label": "United Kingdom",
-      "share": 0.02899211876558068
+      "share": 0.028827498852889433
     },
     {
-      "label": "Canada",
-      "share": 0.027636479572946328
+      "label": "Japan",
+      "share": 0.027067439309262267
     },
     {
       "label": "Rest of world",
-      "share": 0.3712877892156625
+      "share": 0.39396920797298973
     }
   ],
   "sources": [
@@ -52,7 +52,7 @@
       "url": "https://github.com/owid/co2-data",
       "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
       "license": "CC-BY 4.0",
-      "fetchedAt": "2026-07-27"
+      "fetchedAt": "2026-12-22"
     }
   ]
 }

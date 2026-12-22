@@ -302,7 +302,7 @@ const initial = budgets[0];
             (candidate) => candidate.dataset.evScalePanel === "large",
           );
           const rows = panel?.querySelector<HTMLElement>("[data-evx-rows]");
-          const flight = panel?.querySelector<HTMLElement>('[data-value="1580"]');
+          const flight = panel?.querySelector<HTMLElement>('[data-id="flight"]');
           if (!rows || !flight) return;
           const rowsRect = rows.getBoundingClientRect();
           const flightRect = flight.getBoundingClientRect();

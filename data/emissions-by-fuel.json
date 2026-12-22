@@ -2,43 +2,43 @@
   "title": "CO2 emissions by source",
   "metric": "Global CO2 by fuel/source, including land-use change",
   "unit": "share of global total",
-  "referenceYear": 2024,
-  "worldTotalMt": 43184,
+  "referenceYear": 2025,
+  "worldTotalMt": 43347,
   "items": [
     {
       "label": "Coal",
-      "emissionsMt": 15805,
-      "share": 0.36599717006875315
+      "emissionsMt": 15721,
+      "share": 0.3626714046883502
     },
     {
       "label": "Oil",
-      "emissionsMt": 12471,
-      "share": 0.28877757010869376
+      "emissionsMt": 12837,
+      "share": 0.2961332222096289
     },
     {
       "label": "Gas",
-      "emissionsMt": 8010,
-      "share": 0.18548100402166653
+      "emissionsMt": 8090,
+      "share": 0.18662094529263024
     },
     {
       "label": "Cement",
-      "emissionsMt": 1473,
-      "share": 0.03410557147808702
+      "emissionsMt": 1477,
+      "share": 0.03406755736497481
     },
     {
       "label": "Flaring",
-      "emissionsMt": 416,
-      "share": 0.009626416100300648
+      "emissionsMt": 462,
+      "share": 0.010657134518547752
     },
     {
       "label": "Other industry",
-      "emissionsMt": 424,
-      "share": 0.009827138181081885
+      "emissionsMt": 409,
+      "share": 0.009442992623770784
     },
     {
       "label": "Land-use change",
-      "emissionsMt": 4586,
-      "share": 0.10618513004141711
+      "emissionsMt": 4352,
+      "share": 0.10040674330209731
     }
   ],
   "sources": [
@@ -48,7 +48,7 @@
       "url": "https://github.com/owid/co2-data",
       "rawUrl": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
       "license": "CC-BY 4.0",
-      "fetchedAt": "2026-07-27"
+      "fetchedAt": "2026-12-22"
     }
   ]
 }

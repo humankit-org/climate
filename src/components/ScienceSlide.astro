@@ -433,8 +433,6 @@ const gasMax = Math.max(...gas.map((item) => item.share));
 						return;
 					}
 					if (panel.classList.contains("is-expanded")) return;
-					// Let the warming waterfall keep its own click-to-inspect behaviour.
-					if (target.closest(".wf-seg")) return;
 					open(panel);
 				});
 				panel.addEventListener("keydown", (event) => {

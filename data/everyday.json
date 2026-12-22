@@ -273,10 +273,10 @@
       "id": "laundry",
       "label": "One 60°C laundry load",
       "detail": "1.09 kWh, US grid",
-      "valueKg": 0.47,
+      "valueKg": 0.42,
       "category": "home",
       "source": "bosch",
-      "note": "EU grid ≈0.28 kg."
+      "note": "1.09 kWh × US grid 384 g/kWh ≈ 0.42 kg; EU grid ≈0.23 kg."
     },
     {
       "id": "shower",
@@ -761,10 +761,10 @@
       "id": "war-day",
       "label": "One day of the war in Ukraine",
       "detail": "Ukraine, 2022–24 · rough",
-      "valueKg": 70000000,
+      "valueKg": 239700000,
       "category": "large",
       "source": "uncg",
-      "note": "≈70 kt CO2e/day, 2022–24 average. Very rough; no comparable public estimate for other conflicts."
+      "note": "≈175 Mt CO2e over 24 months (UNCG 4th assessment) → ≈240 kt CO2e/day average. Very rough; no comparable public estimate for other conflicts."
     },
     {
       "id": "private-flight",

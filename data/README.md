@@ -14,11 +14,14 @@ opening its file and following the `rawUrl` / `url` to the origin.
   - `cumulative-by-country.json` — all-time CO2 incl. land-use change (OWID)
   - `consumption-by-country.json` — trade-adjusted CO2 (OWID; lags ~1 year)
   - `emissions-by-fuel.json` — global CO2 by fuel/source (OWID)
-  - `emissions-by-gas.json` — global GHG by gas, CO2e (OWID; F-gases = residual estimate)
+  - `emissions-by-gas.json` — global GHG by gas, CO2e (OWID; F-gases = residual estimate).
+    Uses the latest World row with complete CH₄/N₂O/total_ghg columns, so it may
+    lag the fossil-CO₂ year when OWID publishes CO₂ first.
   - `emissions-by-sector.json` — global GHG by sector (OWID / Climate Watch)
   - `emissions-rate.json` — fossil CO2 per year/second, drives a live counter (OWID)
   - `co2-concentration.json` — Mauna Loa ppm anchor + 10-year trend (NOAA GML)
-  - `temperature-series.json` — annual global temperature anomaly, re-baselined (HadCRUT5)
+  - `temperature-series.json` — annual global temperature anomaly, re-baselined
+    (HadCRUT 5.2.0.0; the partial current calendar year is excluded)
   - `temperature-reconstruction.json` — PAGES2k proxy median, 1000–1849, re-baselined to 1850–1900
   - `plastic-production.json` — global plastics production rate (OWID / Geyer et al.)
 - **Curated** — hand-maintained, transcribed from the cited source.
@@ -50,8 +53,9 @@ opening its file and following the `rawUrl` / `url` to the origin.
     everyday water comparisons (FAO AQUASTAT / World Bank, UN-Water, US EPA,
     Water Footprint Network, UNU-INWEH, Mekonnen & Hoekstra, Nature Food).
 
-  The three new curated files store `sources` as an object keyed by the source
-  id used by their items, rather than as an array.
+  The curated files `use-context`, `beyond-carbon`, `water-facts` and
+  `everyday` store `sources` as an object keyed by the source id used by their
+  items, rather than as an array.
 
 ## Verifying a number
 

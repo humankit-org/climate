@@ -207,6 +207,12 @@ const labels = arcs
 			let rotationRaf = 0;
 
 			const renderRing = () => {
+				const active = document.activeElement as HTMLElement | null;
+				const activeArc =
+					active && svg.contains(active)
+						? active.closest<HTMLElement>(".arc")
+						: null;
+				const focusId = activeArc?.dataset.id ?? null;
 				const arcs = buildArcs(
 					data.items.map((item) => ({
 						id: item.id,
@@ -248,6 +254,12 @@ const labels = arcs
 					.join("")}</g>
         <g class="ring-labels" pointer-events="none">${labels}</g>
       `;
+				if (focusId) {
+					const nextArc = svg.querySelector<HTMLElement>(
+						`.arc[data-id="${CSS.escape(focusId)}"]`,
+					);
+					nextArc?.focus({ preventScroll: true });
+				}
 			};
 
 			const contributorRows = (
