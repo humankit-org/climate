@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://climate.humankit.org/sitemap.xml
